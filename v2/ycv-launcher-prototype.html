@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eaf7ff">
+<title>YouCam Video — Launcher</title>
+<style>
+/* ───────────────────────── 2.2 CSS skeleton ───────────────────────── */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+*::before, *::after { box-sizing:border-box; }
+
+html, body {
+  width:100%; height:100%; background:#000; overflow:hidden; touch-action:manipulation;
+  -webkit-text-size-adjust:100%;
+  /* SF Pro — -apple-system resolves to SF Pro Text / Display on Apple platforms */
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", system-ui, sans-serif;
+  letter-spacing:0;            /* Figma: only 3 text styles carry .2px — see each rule below */
+}
+button, input, textarea { font-family:inherit; letter-spacing:inherit; }
+
+:root {
+  /* colour tokens — project doc §3 (ycv_new_library) */
+  --bg:            #ffffff;
+  --card:          #ffffff;
+  --card-2:        #ffffff;
+  --accent:        #49c6ef;
+  --accent-2:      #28b1de;
+  --accent-deep:   #03ade2;
+  --accent-icon:   #029acb;
+  --border:        #c9ced7;
+  --border-subtle: rgba(235,235,236,.7);
+  --text:          #212127;
+  --text-muted:    #676779;
+  --on-accent:     #ffffff;
+  --pf-pink:       #f23b77;
+  --m-text-a10:    rgba(33,33,39,.1);
+  --m-text-a20:    rgba(33,33,39,.2);
+  --m-blue-a30:    rgba(73,198,239,.3);
+  --m-blue-a40:    rgba(73,198,239,.4);
+
+  /* safe area — desktop defaults; phones get these from JS (2.3) */
+  --safe-top: 44px;
+  --safe-bot: 0px;
+}
+
+.device-wrap { display:flex; align-items:center; justify-content:center; min-height:100vh; background:#000; }
+
+.phone-frame {
+  position:relative; width:320px; height:693px; background:var(--bg);
+  border-radius:44px; overflow:hidden; display:flex; flex-direction:column;
+  box-shadow:0 0 0 1px rgba(255,255,255,.13), 0 0 0 8px #161616,
+             0 0 0 9px rgba(255,255,255,.07), 0 40px 80px rgba(0,0,0,.9);
+}
+
+/* background — Figma bg_banner_light exported as a PNG (1280x2772 = 4x of 320x693) */
+.bg-wash {
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:#f7fdff url("assets/images/launcher/bg_banner_light.png") center top / 100% 100% no-repeat;
+}
+
+/* status bar: desktop only (PHONE_STATUS_BAR = none, project doc §0.4).
+   Drawn as an overlay inside the safe-top band so the header below never shifts. */
+.status-bar { display:none; position:absolute; left:0; right:0; top:0; z-index:40;
+  height:var(--safe-top); align-items:flex-start; padding-top:var(--sb-offset, 0px); pointer-events:none; }
+@media (min-width:481px) { .status-bar { display:flex; } }
+.status-bar .sb-inner {
+  height:44px; width:100%; display:flex; align-items:center; justify-content:space-between;
+  padding:0 22px 0 26px; color:var(--text);
+  font-size:13.8px; font-weight:600; line-height:17.9px; letter-spacing:0;
+}
+.sb-right { display:flex; align-items:center; gap:4px; }
+
+/* header — Figma `top` is 88px tall: 44 status band + 44 header row */
+.hdr {
+  position:relative; z-index:20; flex-shrink:0;
+  height:calc(var(--safe-top) + 44px);
+  padding:var(--safe-top) 15px 0;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.hdr-logo { display:block; width:117.5px; height:16px; }
+.hdr-logo svg, .hdr-logo img { display:block; width:100%; height:100%; object-fit:contain; }
+.credit-pill {
+  display:flex; align-items:center; gap:4px; height:24px; padding:0 8px 0 4px;
+  border-radius:12px; background:rgba(255,255,255,.72);
+  box-shadow:0 0 0 .6px var(--border-subtle), 0 1px 3px rgba(33,33,39,.06);
+  font-size:11px; font-weight:600; line-height:14px; letter-spacing:-.078px; color:var(--text);
+}
+.credit-pill svg { display:block; width:16px; height:16px; }
+
+/* scroll area */
+.scroll-area {
+  position:relative; z-index:10;
+  flex:1; min-height:0; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+.scroll-area::-webkit-scrollbar { display:none; }
+
+/* ───────────────────────── composer (input_launcher) ───────────────────────── */
+.composer { padding:0 16px 0; display:flex; flex-direction:column; align-items:center; }
+.composer-title {
+  height:36px; display:flex; align-items:center; justify-content:center;
+  width:100%; font-size:15px; font-weight:700; letter-spacing:.2px; white-space:nowrap;   /* Figma: SF Pro Bold 15 / +.2 */
+  background-image:linear-gradient(90deg, #00599e 0%, #1bade2 100%);   /* Figma 1946-112273 */
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.input-wrap { width:288px; padding-top:2px; }
+.input-card {
+  background:var(--card); border-radius:16px; padding:8px 0;
+  filter:drop-shadow(0 4px 6px rgba(213,60,255,.1));
+}
+.input-type { padding:0 12px 8px; min-height:22px; display:flex; align-items:flex-start; gap:4px; }
+/* Figma 1875-436165: the picked sub-chip shows as a #28b1de semibold command token. It is
+   not part of the textarea's value — the user keeps typing to the right of it. */
+.slash {
+  flex:0 0 auto; height:20px; display:flex; align-items:center; white-space:nowrap;
+  font-size:13px; font-weight:600; line-height:1.5; letter-spacing:.2px;
+  color:var(--accent-2); user-select:none; -webkit-user-select:none;
+}
+.slash[hidden] { display:none; }
+.prompt {
+  flex:1 1 auto; min-width:0; border:0; outline:0; resize:none; background:transparent; display:block;
+  /* longhands, not the `font:` shorthand: `inherit` is not a legal family inside it, so the
+     whole declaration was being dropped and the textarea fell back to the browser's 13.3px */
+  font-family:inherit; font-weight:400; font-size:13px; line-height:1.5;
+  letter-spacing:.2px; color:var(--text);
+  height:20px; max-height:80px; overflow:hidden;   /* one line (13 x 1.5); grows on input */
+}
+.prompt::placeholder { color:var(--text); opacity:.5; }
+
+.input-bar-l { display:flex; align-items:center; gap:4px; min-width:0; }
+.attach-row { display:none; gap:4px; align-items:center; }      /* Figma: pics, 40x24, gap 4 */
+.attach-row.on { display:flex; }
+/* Figma non1: a 40x24 chip — #212127 @6% fill, r6, padding 4 — holding a 16x16 thumb (r4),
+   a 2px gap, then a 14x14 remove glyph (10px, #676779). */
+.attach {
+  flex-shrink:0; width:40px; height:24px; padding:4px; border-radius:6px;
+  background:rgba(33,33,39,.06); display:flex; align-items:center; gap:2px;
+}
+.attach .th { position:relative; width:16px; height:16px; border-radius:4px; overflow:hidden; flex-shrink:0;
+  isolation:isolate; background:var(--m-text-a10); }
+.attach .th .pst, .attach .th video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.attach .th .pst { z-index:0; }
+.attach .th video { z-index:1; opacity:0; transition:opacity .3s; }
+.attach .th video.live { opacity:1; }
+.attach .x {
+  width:14px; height:14px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:500; line-height:1; color:var(--text-muted); cursor:pointer;
+}
+.input-bar { width:286px; display:flex; align-items:center; justify-content:space-between; padding:0 8px 0 10px; }
+.icon-btn {
+  width:22px; height:22px; display:flex; align-items:center; justify-content:center;
+  color:var(--text); cursor:pointer; background:none; border:0; padding:0;
+}
+.icon-btn svg { display:block; }
+.input-bar-r { display:flex; align-items:center; gap:6px; }
+.send {
+  width:26px; height:26px; border-radius:30px; background:var(--accent-2);
+  display:flex; align-items:center; justify-content:center; opacity:.5;
+  border:0; padding:0; cursor:pointer; transition:opacity .18s, transform .12s;
+}
+.send.on { opacity:1; }
+.send:active { transform:scale(.92); }
+.send svg { display:block; }
+
+/* chips — Figma agent_pill: NO stroke, drop shadow only.
+   #chips itself does not scroll. The selected topic pill is PINNED in .chips-pin and the
+   pills to its right scroll inside .chips-scroll, so the black pill never moves. */
+.chips {
+  width:100%; padding:8px 0 6px 0; display:flex; align-items:center; position:relative;
+  margin-bottom:10px;          /* 6 padding + 10 = the 16px input_launcher pb */
+}
+.chips-pin { display:none; flex:0 0 auto; margin:0 2px 0 16px; position:relative; z-index:2; }
+.chips.has-pin .chips-pin { display:flex; }
+.chips-scroll {
+  flex:1 1 auto; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+  /* 16px gutter on BOTH sides: a scroll container's own padding survives to the scroll end,
+     so the last pill still clears the screen edge when the strip is scrolled all the way. */
+  /* the right gutter lives on .chips-row, not here: the pills sit in an inner flex wrapper,
+     and a scroll container's right padding is dropped at the scroll end when it does. */
+  padding:5px 0 5px 16px; margin:-5px 0;      /* vertical room so pill shadows are not clipped */
+}
+.chips.has-pin .chips-scroll { padding-left:2px; }   /* 2 + 2 = Figma's 4px gap after the pin */
+.chips-scroll::-webkit-scrollbar { display:none; }
+/* while the pinned strip overflows, its ends fade in and out: left once something has been
+   scrolled under the pinned pill, right while pills remain off-screen.
+   A mask (not a colour overlay) because the backdrop is an image, not a flat colour.
+   Longhands with -webkit-, never the `mask:` shorthand — it can fail to parse. */
+.chips.has-pin .chips-scroll {
+  transition:-webkit-mask-image .18s linear, mask-image .18s linear;
+}
+.chips.has-pin .chips-scroll.fade-l {
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px);
+          mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px);
+}
+.chips.has-pin .chips-scroll.fade-r {
+  -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(90deg, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+.chips.has-pin .chips-scroll.fade-l.fade-r {
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+/* nothing picked yet: the strip still runs off the right edge, so it fades out there too
+ */
+.chips:not(.has-pin) .chips-scroll { transition:-webkit-mask-image .18s linear, mask-image .18s linear; }
+.chips:not(.has-pin) .chips-scroll.fade-r {
+  -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(90deg, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+/* ...and on the left once pills have been scrolled off that side, same as the right */
+.chips:not(.has-pin) .chips-scroll.fade-l {
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px);
+          mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px);
+}
+.chips:not(.has-pin) .chips-scroll.fade-l.fade-r {
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+/* the pills live in an inner row so a FLIP slide can move them without touching scrollLeft */
+.chips-row { display:flex; gap:4px; align-items:center; will-change:transform;
+             /* max-content so the row's own box wraps the pills — otherwise it is stretched to
+                the scroller's width, the pills overflow it and its padding adds no scroll room */
+             width:max-content; padding-right:16px; }
+.chip {
+  /* Figma agent_pill: 25 tall, radius 30, padding 6/10, text 11px with a 13px box,
+     row gap 4. Height + align-items reproduces the 6px top/bottom exactly. */
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:4px;
+  height:25px; padding:0 10px; border-radius:30px; white-space:nowrap;
+  font-size:11px; font-weight:500; line-height:13px; letter-spacing:.2px; color:var(--text);
+  background:var(--card); border:0; cursor:pointer;
+  box-shadow:0 0 4px var(--m-text-a10), 0 1px 3px rgba(33,33,39,.08);
+  transition:background .15s, color .15s, box-shadow .15s;
+}
+.chip:active { transform:scale(.97); }
+/* C_2 selected topic: #212127 fill, white text, no border — Figma padding is 0/8 */
+.chip.topic-on { padding:0 8px; background:var(--text); color:#fff;
+                 box-shadow:0 1px 3px rgba(33,33,39,.12); }
+/* C_2 sub-chip: white fill + 1px stroke. INSET so the stroke sits inside the 25x pill,
+   the way Figma measures it — an outer ring would make every pill 2px wider. */
+.chip.sub      { box-shadow:inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 3px rgba(33,33,39,.08); }
+/* C_2 selected sub-chip (Figma 1946-112273): white fill + 1px #28b1de stroke, #28b1de
+   semibold label with a leading check. Inset ring so the pill keeps its 25px box. */
+.chip.sub-on   { background:var(--card); color:var(--accent-2); font-weight:600; padding:0 8px;
+                 box-shadow:inset 0 0 0 1px var(--accent-2); }
+.chip.sub-on::after  { content:'\2713'; font-size:11px; line-height:13px; }   /* Figma: check sits AFTER the label */
+.chip .x { font-size:11px; opacity:.9; }
+
+/* ───────────────────────── tiles ───────────────────────── */
+.tiles { padding:0 14px; }
+.tiles-top { display:flex; gap:8px; }
+/* overflow stays VISIBLE so the HOT badge is not clipped by the 14px corner radius */
+.tile-wide {
+  position:relative; flex:1 1 0; height:62px; border-radius:14px;
+  display:flex; align-items:center; cursor:pointer; border:0; padding:0; text-align:left;
+  transition:transform .12s;
+}
+.tile-wide:active { transform:scale(.975); }
+.tile-new { background:linear-gradient(180deg, #4ec2ef 0%, #2fb0e4 100%); padding-left:21px; gap:6px; }
+.tile-new .lbl { font-size:12px; font-weight:600; line-height:14px; color:#fff; }   /* Figma: Semibold 12/14 */
+.tile-new svg { display:block; width:22px; height:22px; flex-shrink:0; }
+.tile-mv {
+  background:var(--card); padding:6px 8px; gap:6px;
+  box-shadow:0 0 0 .6px var(--border-subtle), 0 2px 6px rgba(33,33,39,.05);
+}
+.tile-mv .thumb {
+  display:block;
+  position:relative; width:37.5px; height:50px; border-radius:8px; flex-shrink:0;
+  overflow:hidden; isolation:isolate; background:rgba(2,154,203,.07);
+}
+.tile-mv .thumb .pst {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; padding:5px; z-index:0;
+}
+.tile-mv .thumb video {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  z-index:1; opacity:0; transition:opacity .3s;
+}
+.tile-mv .thumb video.live { opacity:1; }
+/* AI MV thumb: a loading ring until the clip plays; after that a still of the clip sits under
+   the video, so a clip the browser pauses or drops (the agent layer opening over it) never
+   falls back to the feature icon. */
+.tile-mv .thumb.mv .pst { object-fit:cover; padding:0; opacity:0; }
+.tile-mv .thumb.mv.seen .pst { opacity:1; }
+.tile-mv .thumb.mv .ring {
+  position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; z-index:0;
+  border-radius:50%; border:2px solid rgba(2,154,203,.22); border-top-color:#49C6EF;
+  animation:mvspin .8s linear infinite;
+}
+.tile-mv .thumb.mv.seen .ring { display:none; }
+@keyframes mvspin { to { transform:rotate(360deg) } }
+.tile-mv .lbl { position:relative; z-index:2; font-size:12px; font-weight:600; line-height:14px; color:var(--text); }
+.hot-badge { position:absolute; top:0; right:0; width:14px; height:14px; z-index:3; }
+.hot-badge svg { display:block; width:14px; height:14px; }
+
+/* Figma: 66x64 tiles, 4 across. 320 - 16 gutters = 288 inside, 4x66 + 3x8 = 288, so the
+   grid sits 2px inside .tiles' own 14px padding and the columns land on 66 exactly. */
+.tiles-grid {
+  margin:14px 2px 0; display:grid; grid-template-columns:repeat(4, 1fr);
+  column-gap:8px; row-gap:8px;
+}
+.tile {
+  position:relative; height:64px; border-radius:14px; background:var(--card);
+  box-shadow:0 0 0 .6px var(--border-subtle), 0 2px 6px rgba(33,33,39,.05);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  padding:4px 3px 5px; border:0; cursor:pointer; transition:transform .12s;
+}
+.tile:active { transform:scale(.95); }
+.tile .ico { width:30px; height:30px; flex-shrink:0; }
+.tile .ico svg, .tile .ico img { display:block; width:30px; height:30px; object-fit:contain; }
+.tile .lbl {
+  font-size:9.5px; font-weight:600; line-height:1.18;   /* Figma: SF Pro Semibold 9.5 / 0 */
+  color:var(--text); text-align:center; width:100%;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+
+/* ───────────────────────── content sections ───────────────────────── */
+.sec { margin-top:16px; }
+.sec-tt {
+  margin:0 16px 6px; height:18px; display:flex; align-items:center; justify-content:space-between;
+}
+.sec-tt h2 { font-size:15px; font-weight:700; line-height:18px; color:var(--text); }
+.sec-tt h2.sm { font-size:14px; }                    /* Figma: "AI Tools" alone is 14 */
+.see-all {
+  display:inline-flex; align-items:center; gap:2px; font-size:11.85px; font-weight:500;
+  color:var(--accent-2); background:none; border:0; cursor:pointer; padding:0;   /* ycv/dark-blue */
+}
+.rail {
+  display:flex; padding:0 16px; overflow-x:auto; overflow-y:hidden;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+.rail::-webkit-scrollbar { display:none; }
+/* no trailing spacer: the container's own padding-right survives to the scroll end, so the
+   last card stops exactly 16px from the screen edge. A spacer would add gap + 16 on top. */
+.hf {
+  flex:0 0 auto; border:0; padding:0; background:none; cursor:pointer; text-align:left;
+  transition:transform .12s;
+}
+.hf:active { transform:scale(.97); }
+/* 2.6 — a playing video is composited over later siblings on iOS, so poster / video / label
+   each get an explicit layer inside an isolated stacking context. */
+.card {
+  display:block;                 /* it is a <span>; inline would drop width/height */
+  position:relative; overflow:hidden; border-radius:10px; isolation:isolate;   /* Figma pic r=10 */
+  background:var(--m-text-a10);
+}
+.card .pst, .card video {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+}
+.card .pst   { z-index:0; }
+.card video  { z-index:1; opacity:0; transition:opacity .3s; }
+.card video.live { opacity:1; }
+
+/* HF_item — pic 90x120, caption BELOW at y125, SF Pro Regular 10, #96b0b9 */
+.rail .hf       { width:90px; align-self:flex-start; }
+.rail .hf .card { width:90px; height:120px; }
+.hf .cap {
+  position:relative; z-index:2; -webkit-transform:translateZ(0); transform:translateZ(0);
+  margin-top:5px; font-size:10px; font-weight:400; line-height:12px; letter-spacing:0;
+  color:var(--text-muted);        /* ycv/main-text_sub #676779 */
+}
+
+/* HF_item_varying_width — pic 286x161, caption OVER the image in a 24px scrim bar */
+.rail.wide .hf       { width:286px; }
+.rail.wide .hf .card { width:286px; height:161px; }
+.cap-over {
+  position:absolute; left:0; right:0; bottom:0; height:24px; padding:6px; z-index:2;
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end;
+  background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.3) 100%);
+  font-size:10px; font-weight:600; line-height:12px; letter-spacing:0; color:#fff;
+  -webkit-transform:translateZ(0); transform:translateZ(0);
+}
+.rail.g8 { gap:8px; } .rail.g10 { gap:10px; }
+
+.divider { height:1.2px; margin:16px 16px 0; background:var(--m-blue-a30); }   /* Figma: m-blue-alpha-30 */
+.scroll-pad { height:24px; }
+
+/* ───────────────────────── agent prototype layer ─────────────────────────
+   The AI Agent prototype is a separate file. It is shown in an iframe that covers the whole
+   frame (its own bottom bar included), so both prototypes behave as one without the page
+   ever navigating away. */
+.agent-layer {
+  position:absolute; inset:0; z-index:35; background:var(--bg);
+  visibility:hidden; pointer-events:none; opacity:0;
+  transition:opacity .2s ease, visibility 0s linear .2s;     /* fade in, don't snap */
+}
+.agent-layer.on { visibility:visible; pointer-events:auto; opacity:1; transition-delay:0s; }
+/* The agent prototype is designed 390 wide. Lay it out at 390 and scale it to this 320 frame
+   (x 320/390), so it keeps its own proportions instead of being squeezed. */
+.agent-layer { overflow:hidden; }
+/* While the agent frame is loading or switching view it stays covered by the layer's own
+   white, with a ring — so whatever view it was last on never flashes by. */
+.agent-layer.wait iframe { opacity:0; pointer-events:none; }
+.agent-layer.wait::after {
+  content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px;
+  border-radius:50%; border:2.5px solid rgba(2,154,203,.2); border-top-color:#49C6EF;
+  animation:mvspin .8s linear infinite, lfade .2s linear .35s both;   /* only on a slow load */
+}
+.agent-layer iframe { transition:opacity .12s linear; }
+.agent-layer iframe { display:block; border:0; width:121.875%; height:121.875%;
+  transform:scale(.8205128); transform-origin:0 0; }
+
+/* ───────────────────────── tab bar ───────────────────────── */
+.tab-bar {
+  position:relative; z-index:30; flex-shrink:0;
+  background:var(--bg); filter:drop-shadow(0 -2px 8px rgba(129,166,199,.2));   /* Figma YCV_tabbar: #81A6C7 20% */
+  padding-bottom:var(--safe-bot);
+}
+/* version A sits 10px lower so the ＋ stands proud, with a lighter shadow */
+/* the 10px strip is pulled back out of the flow, so the scroll area keeps its height */
+body[data-ab="a"] .tab-bar { background:transparent; filter:none; padding-top:10px; margin-top:-10px; }
+body[data-ab="a"] .tab-bar::before {
+  content:""; position:absolute; left:0; right:0; top:10px; bottom:0; z-index:0;
+  background:var(--bg); box-shadow:0 -4px 15px rgba(129,166,199,.3);
+}
+body[data-ab="a"] .tab-items { position:relative; z-index:1; }
+.tab-items { display:flex; gap:10px; justify-content:center; padding:4px 16px 22px; }   /* Figma items: pt 4 / px 16 / pb 22 */
+.tab {
+  flex:1 1 0; min-width:0; height:42px; padding-top:6px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  background:none; border:0; cursor:pointer; color:var(--text-muted); position:relative;
+}
+.tab.on { color:var(--accent-deep); }
+.tab .ico { display:flex; align-items:center; justify-content:center; }
+.tab .ico svg { display:block; }
+.tab .i-on, .tab .i-off { display:none; }           /* tabs with a separate default icon */
+.tab.on .i-on, .tab:not(.on) .i-off { display:block; }
+.tab .lbl { font-size:9px; font-weight:500; letter-spacing:-.24px; text-align:center; line-height:1.1; }
+.tab .dot {
+  position:absolute; top:3px; left:calc(50% + 10px); width:6px; height:6px;
+  border-radius:50%; background:#e62d82;
+}
+/* the badge means "something new in AI Agent" — once you are on it, there is nothing to flag */
+.tab.on .dot { display:none; }
+
+/* ─────────────────── media picker sheet (matches the AI Agent one) ─────────────────── */
+.lpick-scrim { position:absolute; inset:0; z-index:70; background:rgba(0,0,0,.35); animation:lfade .2s both; }
+@keyframes lfade { from { opacity:0 } to { opacity:1 } }
+@keyframes lpickin { from { transform:translateY(100%) } to { transform:translateY(0) } }
+.lpick {
+  position:absolute; left:0; right:0; top:80px; bottom:0; z-index:71; overflow:hidden;
+  display:flex; flex-direction:column; background:#fff; border-radius:14px 14px 0 0;
+  animation:lpickin .3s cubic-bezier(.2,.8,.2,1) both;
+}
+.lpk-hd { display:flex; align-items:center; gap:14px; padding:12px 14px; border-bottom:1px solid #EFEFF2; }
+.lpk-x { border:0; background:none; padding:0; font-size:20px; line-height:1; color:var(--text); cursor:pointer; }
+.lpk-tab { font-size:17px; font-weight:700; color:#9C9CA8; }
+.lpk-tab.on { color:var(--text); }
+.lpk-tab.on::after { content:"⌄"; margin-left:4px; font-size:13px; vertical-align:2px; }
+.lpk-cam { margin-left:auto; display:flex; }
+.lpk-cam svg { width:24px; height:24px; display:block; }
+.lpk-seg { display:flex; border-bottom:1px solid #EFEFF2; }
+.lpk-seg button {
+  flex:1; position:relative; padding:11px 0; border:0; background:none; cursor:pointer;
+  font-size:14px; font-weight:600; color:var(--text-muted);
+}
+.lpk-seg button.on { color:#03ADE2; }
+.lpk-seg button.on::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2.5px; background:#03ADE2; }
+.lpk-up { display:none; }   /* upgrade banner removed, as in the AI Agent picker */
+.lpk-up-off { display:flex; align-items:center; gap:10px; padding:12px 14px; }
+.lpk-up b { display:block; font-size:14px; font-weight:600; color:var(--text); }
+.lpk-up i { display:block; font-style:normal; font-size:12px; color:var(--text-muted); margin-top:2px; }
+.lpk-up > button {
+  margin-left:auto; flex-shrink:0; height:32px; padding:0 18px; border:0; border-radius:16px;
+  background:#F5A623; color:#fff; font-size:14px; font-weight:700; cursor:pointer;
+}
+.lpk-grid { flex:1; overflow-y:auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; align-content:start; }
+.lgi {
+  position:relative; display:block; width:100%; height:0; padding-top:100%;
+  border:0; padding-left:0; padding-right:0; background:#EEF0F3; cursor:pointer; overflow:hidden;
+}
+.lgi img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.lgi::after {
+  content:""; position:absolute; left:0; right:0; bottom:0; height:34px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,.28) 45%, rgba(0,0,0,.62) 100%);
+}
+.lgi .rz { position:absolute; left:5px; bottom:5px; z-index:1; color:#fff; font-size:9px; font-weight:600; }
+.lgi .du { position:absolute; right:5px; bottom:5px; z-index:1; color:#fff; font-size:10px; font-weight:700; }
+.lgi.on::before {
+  content:"Imported"; position:absolute; top:4px; left:4px; z-index:2; padding:2px 7px; border-radius:4px;
+  background:rgba(73,198,239,.62); color:#fff; font-size:11px; font-weight:600; text-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.lpick[data-f="v"] .lgi:not(.vid),
+.lpick[data-f="p"] .lgi.vid,
+.lpick[data-f="l"] .lgi { display:none; }
+.lpk-empty { display:none; grid-column:1/-1; padding:48px 0; text-align:center; color:#9C9CA8; font-size:13px; }
+.lpick[data-f="l"] .lpk-empty { display:block; }
+.lpk-sf { padding:12px 14px calc(10px + max(6px, var(--safe-bot))); border-top:1px solid #EFEFF2; }
+.lpk-top { display:flex; align-items:center; gap:10px; }
+.lpk-t b { display:block; font-size:17px; font-weight:700; color:var(--text); }
+.lpk-t i { display:block; font-style:normal; font-size:12px; color:var(--text-muted); margin-top:2px; }
+.lpk-next {
+  margin-left:auto; height:34px; padding:0 20px; border:0; border-radius:17px;
+  background:#49C6EF; color:#fff; font-size:15px; font-weight:600; cursor:pointer;
+}
+.lpk-next[disabled] { opacity:.4; }
+.lpk-tray { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:12px 10px 2px 2px; }
+.lpk-tray::-webkit-scrollbar { display:none; }
+.lpk-tray:empty { display:none; }
+.lpk-th { position:relative; flex:0 0 auto; width:46px; height:46px; }
+.lpk-th img { width:100%; height:100%; object-fit:cover; border-radius:2px; display:block; }
+.lpk-rm {
+  position:absolute; top:-6px; right:-6px; width:18px; height:18px; padding:0; border-radius:50%;
+  background:#fff; border:1.2px solid #49C6EF; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 1px 3px rgba(33,33,39,.2); cursor:pointer;
+}
+.lpk-rm svg { width:10px; height:10px; }
+
+/* ─────────────────── launcher version A (ycv_new_library 4577:221906) ───────────────────
+   Same page, same flow. A swaps the two wide tiles, puts AI Agent in the icon grid and
+   replaces the middle tab with a floating ＋. B is what this prototype has always shown. */
+.a-only { display:none !important; }
+body[data-ab="a"] .a-only { display:flex !important; }
+body[data-ab="a"] .b-only { display:none !important; }
+/* the "New" pill both A tiles carry */
+.n-badge {
+  position:absolute; top:-1px; right:-1px; min-width:14px; height:14px; padding:0 4px;
+  border-radius:20px; background:linear-gradient(90deg,#03ADE2,#56DEF2);
+  color:#fff; font-size:7px; font-weight:800; line-height:14px; letter-spacing:-.12px; text-align:center;
+}
+.tile .n-badge { top:-1px; right:-1px; }
+/* middle tab in A: a 44px gradient disc standing 10px proud of the bar */
+.tab.fab { overflow:visible; }
+.tab .fab-btn { display:none; }
+/* the AI Agent tab now uses the real SVG glyph, tinted by currentColor */
+body[data-ab="a"] .tab.fab .ico,
+body[data-ab="a"] .tab.fab .lbl { display:none; }
+body[data-ab="a"] .tab.fab .fab-btn {
+  display:flex; align-items:center; justify-content:center;
+  /* 10px proud of the white bar: the row sits 4px below its top edge */
+  position:absolute; left:50%; top:-14px; margin-left:-22px; width:44px; height:44px;
+  border-radius:50%; background:linear-gradient(180deg,#0189D5,#00EAF3);
+  box-shadow:0 8px 14px rgba(1,160,220,.35); color:#fff;
+}
+body[data-ab="a"] .tab.fab .fab-btn svg { width:14px; height:14px; display:block; }
+/* the A/B switch itself — prototype furniture, not part of the design */
+.ab-switch {
+  margin:0 auto; display:none; border-radius:9px; overflow:hidden;   /* hidden: locked to version B */
+  background:rgba(33,33,39,.12); border:.6px solid rgba(235,235,236,.7);
+}
+.ab-switch button {
+  width:24px; height:18px; border:0; background:none; cursor:pointer;
+  color:var(--text); font-size:10px; font-weight:700; opacity:.5; line-height:1;
+}
+.ab-switch button.on { background:var(--text); color:#fff; opacity:1; }
+
+@media (max-width:480px) {
+  html, body { background:var(--bg); height:100lvh; }
+  .device-wrap { display:block; min-height:0; height:100lvh; background:var(--bg); }
+  .phone-frame {
+    width:320px !important;
+    height:calc(100lvh / var(--mob-scale, 1)) !important;
+    border-radius:0 !important; box-shadow:none !important; transform-origin:top left;
+  }
+  /* PHONE_STATUS_BAR = none → never drawn on the phone (Safari has a real one,
+     the wrapper app leaves the band empty by design) */
+  .status-bar { display:none !important; }
+}
+
+/* fixed-size prototype: no text inflation, no double-tap zoom */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body, .phone-frame { touch-action:manipulation; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="device-wrap">
+  <div class="phone-frame" id="frame">
+
+    <div class="bg-wash" aria-hidden="true"></div>
+
+    <div class="status-bar" aria-hidden="true">
+      <div class="sb-inner">
+        <span>9:41</span>
+        <span class="sb-right">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><rect x="0" y="7.5" width="3" height="3.5" rx=".6" fill="#212127"/><rect x="4.3" y="5.3" width="3" height="5.7" rx=".6" fill="#212127"/><rect x="8.6" y="2.8" width="3" height="8.2" rx=".6" fill="#212127"/><rect x="12.9" y="0" width="3" height="11" rx=".6" fill="#212127"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M7.5 9.9 9.3 7.9a2.6 2.6 0 0 0-3.6 0L7.5 9.9Z" fill="#212127"/><path d="M3.6 5.6a5.9 5.9 0 0 1 7.8 0" stroke="#212127" stroke-width="1.5" stroke-linecap="round"/><path d="M1 3a9.4 9.4 0 0 1 13 0" stroke="#212127" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3" stroke="#212127" stroke-opacity=".35"/><rect x="2" y="2" width="18" height="8" rx="1.8" fill="#212127"/><path d="M23 4.2v3.6a1.9 1.9 0 0 0 0-3.6Z" fill="#212127" fill-opacity=".4"/></svg>
+        </span>
+      </div>
+    </div>
+
+    <header class="hdr">
+      <span class="hdr-logo" id="logo" role="img" aria-label="YouCam Video"></span>
+      <!-- prototype only: flip between the two launcher designs -->
+      <div class="ab-switch" id="ab-switch" role="group" aria-label="Launcher version">
+        <button type="button" data-v="a">A</button><button type="button" data-v="b">B</button>
+      </div>
+      <span class="credit-pill" id="credit"><span id="credit-ico"></span>168</span>
+    </header>
+
+    <div class="scroll-area" id="scroll-area">
+
+      <!-- composer (C_1 default ⇄ C_2 filled) -->
+      <section class="composer">
+        <div class="composer-title">What will you create with AI Agent?</div>
+        <div class="input-wrap">
+          <div class="input-card">
+            <div class="input-type">
+              <!-- C_2: the picked sub-chip becomes a blue /slash token; the user types after it -->
+              <span class="slash" id="slash" hidden></span>
+              <textarea class="prompt" id="prompt" rows="2"
+                placeholder="Describe the video you want to make"
+                aria-label="Describe the video you want to make"></textarea>
+            </div>
+            <div class="input-bar">
+              <span class="input-bar-l">
+                <button class="icon-btn" id="btn-add" aria-label="Add photo or video">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2v11.6M2.2 8h11.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+                <span class="attach-row" id="attach-row"></span>
+              </span>
+              <span class="input-bar-r">
+                <button class="icon-btn" id="btn-mic" aria-label="Voice input">
+                  <svg width="14" height="18" viewBox="0 0 14 18" fill="none" aria-hidden="true"><rect x="4.6" y="1" width="4.8" height="9.4" rx="2.4" stroke="currentColor" stroke-width="1.4"/><path d="M1.8 8.4a5.2 5.2 0 0 0 10.4 0M7 13.6V17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </button>
+                <button class="send" id="btn-send" aria-label="Send">
+                  <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M6.5 11.5v-10M2 6l4.5-4.5L11 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="chips" id="chips">
+        <span class="chips-pin" id="chips-pin"></span>
+        <div class="chips-scroll" id="chips-scroll"><span class="chips-row" id="chips-row" role="group" aria-label="Agent topics"></span></div>
+      </div>
+
+      <!-- tiles -->
+      <section class="tiles">
+        <div class="tiles-top">
+          <button class="tile-wide tile-new b-only" id="tile-new">
+            <span id="tile-new-ico"></span><span class="lbl">New Project</span>
+          </button>
+          <button class="tile-wide tile-mv" id="tile-mv">
+            <span class="thumb" id="mv-thumb"></span>
+            <span class="lbl">AI MV</span>
+            <span class="hot-badge" id="hot-badge" aria-hidden="true"></span>
+          </button>
+          <!-- version A only: the second wide tile is AI Auto-Edit, not New Project -->
+          <button class="tile-wide tile-mv a-only" id="tile-auto">
+            <span class="thumb" id="auto-thumb"></span>
+            <span class="lbl">AI Auto-Edit</span>
+            <span class="n-badge" aria-hidden="true">N</span>
+          </button>
+        </div>
+        <div class="tiles-grid" id="tiles-grid"></div>
+      </section>
+
+      <!-- content sections, built from DATA below -->
+      <div id="sections"></div>
+
+      <div class="scroll-pad"></div>
+    </div>
+
+    <!-- ycv-ai-agent-prototype-main/index.html is loaded in here on demand (AI Agent / Projects) -->
+    <div class="agent-layer" id="agent-layer" aria-hidden="true"></div>
+
+    <nav class="tab-bar">
+      <div class="tab-items" id="tabs"></div>
+    </nav>
+
+  </div>
+</div>
+
+<script>
+/* ═══════════════ icons exported from Figma (4B — inline, per-instance ids) ═══════════════ */
+var ICON = {};
+ICON.logo = '<svg width="119" height="18" viewBox="0 0 119 18" fill="none" xmlns="http://www.w3.org/2000/svg"><g filter="url(#lg_f0)"><path d="M11.6933 1.65527C11.8607 1.65527 12.0256 1.71235 12.1591 1.81641C12.3119 1.91965 12.4151 2.07912 12.4511 2.26758C12.4905 2.4747 12.4416 2.69209 12.3173 2.86328L7.8036 8.92773V14.627C7.80344 15.0433 7.47684 15.3691 7.06044 15.3691C6.65815 15.369 6.31843 15.0295 6.31825 14.627V8.96387L1.78798 2.86621C1.55764 2.50637 1.63742 2.03281 1.94911 1.81445C2.06714 1.71672 2.2367 1.65528 2.41005 1.65527C2.65361 1.65527 2.87435 1.77427 3.00087 1.97266L7.04286 7.43848L11.1142 1.9541C11.2287 1.77355 11.4496 1.65534 11.6933 1.65527ZM14.6522 5.72168C17.1799 5.72181 19.2362 7.88608 19.2362 10.5459C19.236 13.2056 17.1797 15.369 14.6522 15.3691C12.1246 15.3691 10.0684 13.2056 10.0683 10.5459C10.0683 7.886 12.1245 5.72168 14.6522 5.72168ZM27.8378 5.70312C28.2646 5.7032 28.5993 6.02906 28.5995 6.44531V11.377C28.5992 13.5786 26.7995 15.369 24.5878 15.3691C22.4063 15.3691 20.631 13.5787 20.6308 11.377V6.44531C20.631 6.02903 20.9576 5.70315 21.3739 5.70312C21.7903 5.70312 22.1169 6.02902 22.1171 6.44531V11.377C22.1173 12.7664 23.2035 13.8672 24.5907 13.8838C25.9915 13.8673 27.0944 12.7664 27.0946 11.377V6.44531C27.0948 6.04272 27.4354 5.70312 27.8378 5.70312ZM37.1151 1.6582C38.6833 1.65825 40.2311 2.18536 41.4735 3.14258C41.6519 3.28831 41.7565 3.49671 41.7675 3.71875C41.777 3.9094 41.7161 4.08529 41.5966 4.2168C41.4608 4.40314 41.2444 4.51362 41.0116 4.51367C40.8435 4.51367 40.6792 4.4563 40.5497 4.35254C39.5495 3.57446 38.3606 3.16211 37.1161 3.16211C34.0738 3.16228 31.5986 5.57988 31.5985 8.55078C31.5985 11.4813 34.0737 13.866 37.1161 13.8662C38.3988 13.8662 39.6026 13.4445 40.5058 12.6807L40.5194 12.6699L40.5331 12.6602C40.6692 12.5689 40.8257 12.5215 40.9852 12.5215C41.2298 12.5215 41.449 12.6364 41.58 12.8311C41.7071 12.964 41.7737 13.1487 41.7636 13.3457C41.7521 13.5708 41.6411 13.7819 41.4667 13.9092C40.2459 14.8493 38.6984 15.3691 37.1161 15.3691C33.2444 15.369 30.0946 12.3103 30.0946 8.55078C30.0947 4.70562 33.1787 1.67792 37.1151 1.6582ZM51.2255 5.72168C51.6415 5.72176 51.9675 6.0476 51.9677 6.46387V14.627C51.9676 15.0294 51.6279 15.3691 51.2255 15.3691C50.8227 15.3691 50.4824 15.0294 50.4823 14.627V14.0811C49.6399 14.8987 48.5283 15.3691 47.3837 15.3691C44.8561 15.3691 42.7999 13.2056 42.7997 10.5459C42.7997 7.886 44.856 5.72169 47.3837 5.72168C48.5331 5.72168 49.6446 6.18643 50.4823 6.99414V6.46387C50.4825 6.04755 50.8091 5.72168 51.2255 5.72168ZM63.9755 5.74023C66.1671 5.74023 67.9511 7.52334 67.9511 9.71484V14.6455C67.951 15.0447 67.6176 15.3691 67.2079 15.3691C66.8087 15.3691 66.4834 15.0447 66.4833 14.6455V9.71484C66.4496 8.3119 65.3478 7.20703 63.9755 7.20703C62.6031 7.20723 61.4862 8.33248 61.4862 9.71484V14.7002C61.4862 14.7202 61.4862 14.7671 61.453 14.8682C61.3727 15.1076 61.1689 15.231 61.1015 15.2715C60.9655 15.3406 60.8455 15.3691 60.7255 15.3691L60.6142 15.3623L60.6015 15.3604C60.3884 15.3261 60.2269 15.1942 60.1962 15.168L60.1747 15.1494L60.1571 15.127C59.9898 14.9154 59.9796 14.7111 59.9823 14.6377V9.71484C59.9823 8.33236 58.8656 7.20703 57.4931 7.20703C56.1207 7.20724 55.0048 8.33249 55.0048 9.71484V14.6455C55.0047 14.8908 54.8825 15.1112 54.6767 15.2402C54.6403 15.2691 54.5795 15.31 54.5048 15.333C54.4293 15.3691 54.358 15.3691 54.3173 15.3691H54.1893L54.1727 15.3672C53.8987 15.3366 53.6494 15.122 53.5526 14.833L53.537 14.7861V6.46387C53.5371 6.06467 53.8624 5.74023 54.2616 5.74023C54.678 5.7403 55.0047 6.05798 55.0048 6.46387V6.61816C55.6986 6.05391 56.5732 5.74032 57.4931 5.74023C58.7832 5.74023 59.984 6.36744 60.7284 7.4043C61.4875 6.36753 62.6924 5.74035 63.9755 5.74023ZM14.6522 7.18848C12.9727 7.18848 11.5536 8.72621 11.5536 10.5459C11.5538 12.3866 12.9437 13.8838 14.6522 13.8838C16.3607 13.8837 17.7507 12.3866 17.7509 10.5459C17.7509 8.7263 16.3316 7.18861 14.6522 7.18848ZM47.3837 7.18848C45.675 7.18849 44.285 8.69478 44.285 10.5459C44.2852 12.3866 45.6751 13.8838 47.3837 13.8838C49.0923 13.8838 50.4821 12.3866 50.4823 10.5459C50.4823 8.69477 49.0924 7.18848 47.3837 7.18848Z" fill="#212127"/></g><g filter="url(#lg_f1)"><path d="M95.0869 1.69214C94.8281 1.69214 94.6182 1.77514 94.4581 1.94163C94.2975 2.10835 94.2175 2.32108 94.2175 2.58006V6.92716C93.872 6.49553 93.422 6.1443 92.867 5.87276C92.3117 5.60168 91.7073 5.46579 91.0539 5.46579C90.2398 5.46579 89.4934 5.68161 88.8152 6.11323C88.1369 6.5451 87.6034 7.14606 87.2149 7.91682C86.8261 8.68758 86.6321 9.55368 86.6321 10.5158C86.6321 11.4777 86.8292 12.3443 87.2244 13.1148C87.6186 13.8858 88.1549 14.4868 88.8337 14.9184C89.5119 15.3503 90.2704 15.5659 91.1094 15.5659C91.7505 15.5659 92.3518 15.4115 92.9132 15.1034C93.4744 14.7953 93.9092 14.4192 94.2175 13.975V14.493C94.2175 14.7519 94.2975 14.9647 94.4581 15.1312C94.6182 15.2976 94.8281 15.3809 95.0869 15.3809C95.3459 15.3809 95.5589 15.2946 95.7254 15.1219C95.8919 14.9493 95.9749 14.7396 95.9749 14.493V2.58006C95.9749 2.32108 95.8919 2.10835 95.7254 1.94163C95.5589 1.77514 95.3459 1.69214 95.0869 1.69214ZM89.768 13.4941C89.3176 13.1981 88.9661 12.7911 88.7135 12.2732C88.4604 11.7552 88.3342 11.1697 88.3342 10.5158C88.3342 9.87479 88.4604 9.2921 88.7135 8.76774C88.9661 8.24362 89.3176 7.83358 89.768 7.5376C90.218 7.24139 90.7329 7.09364 91.3126 7.09364C91.8926 7.09364 92.4073 7.24139 92.858 7.5376C93.3079 7.83358 93.6592 8.24362 93.9123 8.76774C94.1649 9.2921 94.2916 9.87479 94.2916 10.5158C94.2916 11.1697 94.1649 11.7552 93.9123 12.2732C93.6592 12.7911 93.3079 13.1981 92.858 13.4941C92.4073 13.7898 91.8926 13.938 91.3126 13.938C90.7329 13.938 90.218 13.7898 89.768 13.4941ZM108.7 7.8649C109.132 7.08773 109.72 6.48369 110.466 6.05182C111.213 5.6202 112.036 5.40438 112.936 5.40438C113.837 5.40438 114.66 5.6202 115.406 6.05182C116.152 6.48369 116.741 7.08773 117.173 7.8649C117.605 8.64159 117.821 9.51077 117.821 10.4732C117.821 11.4348 117.605 12.2983 117.173 13.0627C116.741 13.8275 116.152 14.4254 115.406 14.857C114.66 15.2889 113.837 15.5045 112.936 15.5045C112.036 15.5045 111.213 15.2889 110.466 14.857C109.72 14.4254 109.132 13.8275 108.7 13.0627C108.268 12.2983 108.052 11.4348 108.052 10.4732C108.052 9.51077 108.268 8.64159 108.7 7.8649ZM110.226 12.2303C110.504 12.7482 110.88 13.1523 111.355 13.4419C111.829 13.7319 112.356 13.8766 112.936 13.8766C113.516 13.8766 114.044 13.7319 114.518 13.4419C114.993 13.1523 115.37 12.7482 115.647 12.2303C115.924 11.7123 116.063 11.1268 116.063 10.4732C116.063 9.80698 115.924 9.21219 115.647 8.68783C115.37 8.16371 114.993 7.75675 114.518 7.46671C114.044 7.17738 113.516 7.03224 112.936 7.03224C112.356 7.03224 111.829 7.17738 111.355 7.46671C110.88 7.75675 110.504 8.16371 110.226 8.68783C109.949 9.21219 109.81 9.80698 109.81 10.4732C109.81 11.1268 109.949 11.7123 110.226 12.2303ZM102.31 15.6057C99.6505 15.6057 97.4849 13.3897 97.4849 10.6665C97.4849 7.92254 99.6505 5.68994 102.312 5.68994C104.836 5.68994 106.895 7.67234 107.1 10.3005L107.102 10.3285V10.4035C107.102 10.8344 106.747 11.1726 106.295 11.1726H99.1346C99.381 12.7814 100.714 13.9933 102.312 13.9933C102.406 13.9976 102.481 13.9995 102.554 13.9995C104.132 13.9995 104.876 13.1561 105.298 12.522C105.32 12.4885 105.343 12.4594 105.367 12.4338C105.517 12.2386 105.751 12.1228 105.997 12.1228C106.436 12.1228 106.794 12.48 106.794 12.9195C106.794 13.0456 106.764 13.1692 106.706 13.2807L106.705 13.293L106.663 13.3618C105.326 15.3738 103.571 15.6057 102.366 15.6057H102.31ZM105.319 9.57862C104.907 8.23725 103.701 7.30261 102.312 7.30261C100.898 7.30261 99.6946 8.21899 99.256 9.57862H105.319ZM83.4905 6.86365C83.4905 6.61701 83.5738 6.40736 83.7403 6.23471C83.907 6.06206 84.1131 5.9755 84.3601 5.9755C84.6191 5.9755 84.8318 6.06206 84.9981 6.23471C85.1649 6.40736 85.2481 6.61701 85.2481 6.86365V14.8732C85.2481 15.1201 85.1649 15.3297 84.9981 15.5024C84.8318 15.675 84.6191 15.7611 84.3601 15.7611C84.1131 15.7611 83.907 15.675 83.7403 15.5024C83.5738 15.3297 83.4905 15.1201 83.4905 14.8732V6.86365ZM85.3469 3.83382C85.3469 4.3858 84.8994 4.83327 84.3473 4.83327C83.7952 4.83327 83.3477 4.3858 83.3477 3.83382C83.3477 3.28184 83.7952 2.83437 84.3473 2.83437C84.8994 2.83437 85.3469 3.28184 85.3469 3.83382ZM70.9241 3.41823C70.9241 3.15925 71.0166 2.94984 71.2016 2.78929C71.3864 2.62921 71.5902 2.54881 71.8122 2.54881C72.1822 2.54881 72.4535 2.74613 72.6262 3.14076L76.6594 12.6676L80.4707 3.1225C80.557 2.94984 80.6709 2.81419 80.8129 2.7153C80.9545 2.61687 81.112 2.56755 81.2847 2.56755C81.5314 2.56755 81.7442 2.64771 81.9232 2.80779C82.1016 2.96834 82.1913 3.16566 82.1913 3.39973C82.1913 3.52329 82.1604 3.65871 82.0985 3.8067L77.3808 14.9612C77.2947 15.1462 77.1711 15.288 77.0112 15.3866C76.8506 15.4855 76.6841 15.5346 76.5114 15.5346C76.3509 15.5225 76.2 15.4699 76.0582 15.3774C75.9161 15.2849 75.802 15.1523 75.7159 14.9797L70.9979 3.8067C70.9488 3.70828 70.9241 3.57855 70.9241 3.41823Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#lg_p0)"/></g><defs><filter id="lg_f0" x="0" y="0" width="69.6" height="17.03" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="bg"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="ha"/><feOffset/><feGaussianBlur stdDeviation="0.8276"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0"/><feBlend mode="normal" in2="bg" result="e1"/><feBlend mode="normal" in="SourceGraphic" in2="e1" result="shape"/></filter><filter id="lg_f1" x="70.65" y="1.42" width="47.45" height="14.62" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="bg"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="ha"/><feOffset/><feGaussianBlur stdDeviation="0.1379"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.66 0"/><feBlend mode="normal" in2="bg" result="e1"/><feBlend mode="normal" in="SourceGraphic" in2="e1" result="shape"/></filter><linearGradient id="lg_p0" x1="72" y1="2.48" x2="72.13" y2="15.04" gradientUnits="userSpaceOnUse"><stop stop-color="#74FBFF"/><stop offset="0.9995" stop-color="#28B1DE"/></linearGradient></defs></svg>';
+
+ICON.credit = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8.001" cy="8.001" r="7.619" fill="url(#cr_p0)" stroke-width="0.762" stroke="#F8973D"/><path d="M7.85703 3.87983C9.36166 3.69508 10.7742 4.35579 11.6212 5.48875L10.4403 6.50449C9.92442 5.74906 9.01651 5.29989 8.04602 5.41905C6.66133 5.58915 5.67643 6.84976 5.84637 8.23447C6.0164 9.61925 7.27703 10.6041 8.6618 10.4341C9.36852 10.3473 9.96884 9.97486 10.3669 9.44847L11.6922 10.2657C11.0524 11.1782 10.044 11.8268 8.85079 11.9733C6.6158 12.2477 4.58157 10.6585 4.30715 8.42347C4.03282 6.18853 5.62211 4.15432 7.85703 3.87983Z" fill="white" stroke-width="0.381" stroke="white"/><defs><linearGradient id="cr_p0" x1="22.29" y1="11.05" x2="13.22" y2="24.49" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE035"/><stop offset="0.248" stop-color="#FFAA46"/><stop offset="0.529" stop-color="#FF9D0B" stop-opacity="0.86"/><stop offset="1" stop-color="#EAC91C"/></linearGradient></defs></svg>';
+
+ICON.hot = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="14" height="14" rx="7" fill="url(#hot_p0)"/><path d="M7.14959 3.5C7.14959 3.5 6.01871 5.02484 6.66349 6.46549C7.16993 7.59705 5.75534 7.91827 5.42574 7.04509C5.01833 5.96577 5.6315 5.14712 5.6315 5.14712C4.84732 5.90547 4.375 6.6265 4.375 7.76158C4.37499 9.27397 5.55025 10.5 7 10.5C8.44975 10.5 9.62501 9.27397 9.625 7.76158C9.625 6.92131 9.3721 6.41443 9.0185 6.01332C8.8587 5.81259 8.67222 5.63671 8.46472 5.49102C7.90465 5.01635 7.48653 4.81182 7.14959 3.5Z" fill="white"/><defs><linearGradient id="hot_p0" x1="0" y1="7" x2="14" y2="7" gradientUnits="userSpaceOnUse"><stop stop-color="#D24CFB"/><stop offset="1" stop-color="#F36EFA"/></linearGradient></defs></svg>';
+
+ICON.plus_thumb = '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="11" fill="white"/><path d="M11 5.5C11.3037 5.5 11.5497 5.74614 11.5498 6.0498V10.4502H15.9502C16.2539 10.4503 16.5 10.6963 16.5 11C16.5 11.3037 16.2539 11.5497 15.9502 11.5498H11.5498V15.9502C11.5497 16.2539 11.3037 16.5 11 16.5C10.6963 16.5 10.4503 16.2539 10.4502 15.9502V11.5498H6.0498C5.74614 11.5497 5.50001 11.3037 5.5 11C5.5 10.6963 5.74614 10.4503 6.0498 10.4502H10.4502V6.0498C10.4503 5.74614 10.6963 5.50001 11 5.5Z" fill="#28B1DE" stroke-width="0.338" stroke="#28B1DE"/></svg>';
+
+/* nav icons — ink swapped to currentColor so the active tab recolours (2.7) */
+ICON.nav_home = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.5578 4.59425C11.3545 3.79768 12.6455 3.79769 13.4422 4.59425L19.2023 10.3544C19.5848 10.737 19.8 11.2556 19.8 11.7966V17.6802C19.7999 18.8067 18.8867 19.7199 17.7602 19.72H14.4C13.9582 19.72 13.6 19.3619 13.6 18.92V15.1997C13.5999 14.3162 12.8836 13.5997 12 13.5997C11.1164 13.5997 10.4001 14.3162 10.4 15.1997V18.92C10.4 19.3619 10.0418 19.72 9.6 19.72H6.23984C5.11332 19.7199 4.20011 18.8067 4.2 17.6802V11.7966C4.2 11.2556 4.41518 10.737 4.79765 10.3544L10.5578 4.59425Z" fill="currentColor"/></svg>';
+ICON.nav_home_off = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.0183 5.01845L18.7783 10.7784C19.0483 11.0485 19.2 11.4148 19.2 11.7967V17.6802C19.2 18.4755 18.5553 19.1202 17.76 19.1202H13.6V15.2002C13.6 14.3166 12.8837 13.6002 12 13.6002C11.1164 13.6002 10.4 14.3166 10.4 15.2002V19.1202H6.24005C5.44476 19.1202 4.80005 18.4755 4.80005 17.6802V11.7967C4.80005 11.4148 4.95176 11.0485 5.22182 10.7784L10.9818 5.01845C11.5442 4.45609 12.4559 4.45609 13.0183 5.01845Z" stroke-width="1.2" stroke-linejoin="round" stroke="currentColor"/></svg>';   // Icon_home_default.svg, ink -> currentColor
+ICON.nav_tpl = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.4 19.2H14.4C15.2836 19.2 16 18.4837 16 17.6V6.4C16 5.51639 15.2836 4.8 14.4 4.8H6.4C5.51633 4.8 4.8 5.51639 4.8 6.4V17.6C4.8 18.4837 5.51633 19.2 6.4 19.2Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10.7287 9.40438C10.6294 9.13181 10.2439 9.13181 10.1446 9.40438L9.67807 10.6838C9.58347 10.9428 9.37948 11.1468 9.12052 11.2414L7.84106 11.7073C7.56849 11.8072 7.56849 12.1927 7.84106 12.292L9.12052 12.7585C9.37948 12.8531 9.58347 13.0571 9.67807 13.3161L10.1446 14.5955C10.2439 14.8681 10.6294 14.8681 10.7287 14.5955L11.1952 13.3161C11.2898 13.0571 11.4938 12.8531 11.7527 12.7585L13.0322 12.292C13.3048 12.1927 13.3048 11.8072 13.0322 11.7073L11.7527 11.2414C11.4938 11.1468 11.2898 10.9428 11.1952 10.6838L10.7287 9.40438Z" fill="currentColor"/><path d="M18.3046 17.1979L20.3751 9.47049C20.6038 8.61695 20.0973 7.73961 19.2438 7.5109L18.0847 7.20032" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>';
+ICON.nav_agent = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18.2435 12.0961V12.2378C18.2435 14.2227 18.2435 16.1675 17.6269 16.7841C17.0102 17.4008 16.0178 17.4008 14.033 17.4008H11.2259L8.56326 19.7306C8.47021 19.812 8.35078 19.8569 8.22715 19.8569C7.94525 19.8569 7.71673 19.6283 7.71673 19.3464V17.4008C7.06454 17.4008 6.73844 17.4008 6.47087 17.3291C5.74409 17.1345 5.17642 16.5668 4.9818 15.8401C4.91016 15.5725 4.91016 15.2464 4.91016 14.5942L4.91016 9.78441C4.91016 7.79955 4.91016 6.80712 5.52677 6.1905C6.14339 5.57388 7.13582 5.57388 9.12068 5.57388H12.6295" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M18.5135 2.55226C18.3894 2.21154 17.9075 2.21154 17.7833 2.55226L17.2002 4.15158C17.082 4.47528 16.827 4.73026 16.5033 4.84851L14.904 5.43089C14.5633 5.55579 14.5633 6.03765 14.904 6.16182L16.5033 6.74493C16.827 6.86318 17.082 7.11817 17.2002 7.44187L17.7833 9.04119C17.9075 9.3819 18.3894 9.3819 18.5135 9.04119L19.0966 7.44187C19.2149 7.11817 19.4699 6.86318 19.7936 6.74493L21.3929 6.16182C21.7336 6.03766 21.7336 5.5558 21.3929 5.43089L19.7936 4.84851C19.4699 4.73026 19.2149 4.47528 19.0966 4.15158L18.5135 2.55226Z" fill="currentColor"/><path d="M13.6038 11.1236C14.0759 11.3962 14.0759 12.0776 13.6038 12.3501L10.7282 14.0103C10.2561 14.2829 9.66602 13.9422 9.66602 13.3971V10.0766C9.66602 9.5315 10.2561 9.1908 10.7282 9.46336L13.6038 11.1236Z" fill="currentColor"/></svg>';
+ICON.nav_proj = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 4.8H17.6C18.4836 4.8 19.2 5.51639 19.2 6.4V17.6C19.2 18.4837 18.4836 19.2 17.6 19.2H6.4C5.51633 19.2 4.8 18.4837 4.8 17.6V6.4C4.8 5.51639 5.51633 4.8 6.4 4.8Z"/><path d="M8 4.8V19.2"/><path d="M4.8 8.4H8"/><path d="M4.8 12H19.2"/><path d="M4.8 15.6H8"/><path d="M16 4.8V19.2"/><path d="M16 8.4H19.2"/><path d="M16 15.6H19.2"/></g></svg>';
+ICON.nav_set = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.1368 5.70877C10.1809 5.24505 10.3963 4.81441 10.7409 4.501C11.0855 4.18759 11.5346 4.01392 12.0004 4.01392C12.4662 4.01392 12.9153 4.18759 13.2599 4.501C13.6045 4.81441 13.8199 5.24505 13.864 5.70877C13.8905 6.00834 13.9888 6.29711 14.1505 6.55065C14.3122 6.80418 14.5327 7.01502 14.7932 7.16532C15.0536 7.31561 15.3465 7.40094 15.6469 7.41407C15.9474 7.42721 16.2466 7.36776 16.5192 7.24077C16.9425 7.0486 17.4221 7.02079 17.8648 7.16276C18.3074 7.30474 18.6815 7.60634 18.914 8.00886C19.1466 8.41138 19.221 8.88603 19.1229 9.34043C19.0248 9.79483 18.7611 10.1965 18.3832 10.4672C18.1371 10.6399 17.9362 10.8693 17.7975 11.136C17.6588 11.4027 17.5864 11.6989 17.5864 11.9996C17.5864 12.3002 17.6588 12.5964 17.7975 12.8632C17.9362 13.1299 18.1371 13.3593 18.3832 13.532C18.7611 13.8027 19.0248 14.2043 19.1229 14.6587C19.221 15.1131 19.1466 15.5878 18.914 15.9903C18.6815 16.3928 18.3074 16.6944 17.8648 16.8364C17.4221 16.9784 16.9425 16.9506 16.5192 16.7584C16.2466 16.6314 15.9474 16.5719 15.6469 16.5851C15.3465 16.5982 15.0536 16.6835 14.7932 16.8338C14.5327 16.9841 14.3122 17.195 14.1505 17.4485C13.9888 17.702 13.8905 17.9908 13.864 18.2904C13.8199 18.7541 13.6045 19.1847 13.2599 19.4982C12.9153 19.8116 12.4662 19.9852 12.0004 19.9852C11.5346 19.9852 11.0855 19.8116 10.7409 19.4982C10.3963 19.1847 10.1809 18.7541 10.1368 18.2904C10.1103 17.9907 10.0121 17.7018 9.85028 17.4482C9.68849 17.1946 9.46797 16.9837 9.20737 16.8334C8.94678 16.683 8.6538 16.5977 8.35325 16.5847C8.0527 16.5716 7.75343 16.6312 7.48079 16.7584C7.0575 16.9506 6.57785 16.9784 6.13519 16.8364C5.69253 16.6944 5.31853 16.3928 5.08597 15.9903C4.85342 15.5878 4.77896 15.1131 4.87708 14.6587C4.97519 14.2043 5.23887 13.8027 5.61679 13.532C5.86288 13.3593 6.06377 13.1299 6.20246 12.8632C6.34114 12.5964 6.41355 12.3002 6.41355 11.9996C6.41355 11.6989 6.34114 11.4027 6.20246 11.136C6.06377 10.8693 5.86288 10.6399 5.61679 10.4672C5.2394 10.1963 4.97619 9.79485 4.87831 9.34076C4.78043 8.88667 4.85487 8.41241 5.08717 8.01014C5.31948 7.60788 5.69304 7.30636 6.13526 7.16417C6.57748 7.02198 7.05677 7.04928 7.47999 7.24077C7.75259 7.36776 8.05178 7.42721 8.35223 7.41407C8.65267 7.40094 8.94553 7.31561 9.20602 7.16532C9.4665 7.01502 9.68694 6.80418 9.84868 6.55065C10.0104 6.29711 10.1087 6.00834 10.1352 5.70877" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M14.4 12C14.4 13.3255 13.3255 14.4 12 14.4C10.6745 14.4 9.6 13.3255 9.6 12C9.6 10.6745 10.6745 9.6 12 9.6C13.3255 9.6 14.4 10.6745 14.4 12Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>';
+
+/* 12 tool-tile icons, exported from the ycv_new_library tile_square instances */
+var TILE_SVG = {};
+TILE_SVG.reshape = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21.7544 20.1562C21.5644 20.5558 21.3572 20.9459 21.1294 21.3193C19.7704 23.5476 17.6758 25.3124 14.8521 25.3125C12.7537 25.3125 10.7761 23.7695 9.36087 21.6904C9.03519 21.212 8.73529 20.6972 8.46439 20.1562H9.73196C9.90902 20.4743 10.0961 20.7809 10.2945 21.0723C11.6284 23.0319 13.3104 24.2031 14.8521 24.2031C17.1333 24.203 18.9199 22.7895 20.1656 20.7471C20.2828 20.5549 20.3931 20.3571 20.4995 20.1562H21.7544ZM14.8521 4.6875C17.7229 4.68754 19.8416 5.61807 21.2261 7.31543C22.2912 8.62131 22.8791 10.3314 23.0874 12.2988H21.9566C21.7538 10.5316 21.2227 9.0817 20.3492 8.01074C19.2224 6.62942 17.4599 5.79594 14.8521 5.7959C12.4944 5.7959 10.8492 6.47033 9.77493 7.75879C8.91288 8.79288 8.36775 10.2841 8.17532 12.2988H7.04544C7.24212 10.0935 7.84009 8.33307 8.90579 7.05469C10.2558 5.43536 12.2698 4.6875 14.8521 4.6875Z" fill="#212127" stroke-width="0.1875" stroke-linecap="round" stroke-linejoin="round" stroke="#212127"/><g clip-path="url(#rs_c0)"><path d="M25.3594 18.2965C25.1408 18.515 24.7861 18.5146 24.5673 18.2958C24.3587 18.087 24.3488 17.7546 24.5383 17.5348L24.5673 17.5045L25.1847 16.8871L22.2948 16.8837C21.9861 16.8846 21.784 16.5847 21.7838 16.3229C21.7837 16.0612 21.9619 15.7858 22.2458 15.7602L22.2941 15.7588L25.1881 15.7512L24.566 15.129C24.3572 14.9202 24.3475 14.5879 24.537 14.368L24.5653 14.337C24.7739 14.1284 25.1062 14.1195 25.3262 14.3094L25.3573 14.3377L27.3378 16.3181L25.3594 18.2965Z" fill="#029ACB"/><path d="M4.79088 18.2965C5.00942 18.515 5.36414 18.5146 5.58292 18.2958C5.79153 18.087 5.80146 17.7546 5.61192 17.5348L5.58292 17.5045L4.96558 16.8871L7.85547 16.8837C8.16415 16.8845 8.36623 16.5847 8.36646 16.3229C8.36661 16.0611 8.18788 15.7863 7.90381 15.7609L7.85547 15.7581L4.96213 15.7512L5.5843 15.129C5.79309 14.9202 5.80278 14.5879 5.61331 14.368L5.58499 14.337C5.37639 14.1284 5.0441 14.1195 4.82403 14.3094L4.79295 14.3377L2.8125 16.3181L4.79088 18.2965Z" fill="#029ACB"/></g><path d="M16.9768 19.9485C17.0915 19.7029 17.3835 19.5967 17.6291 19.7112C17.8748 19.826 17.9812 20.1188 17.8664 20.3645C17.4636 21.2264 16.3952 21.7336 15.2795 21.7336C14.1635 21.7335 13.0955 21.2263 12.6926 20.3645C12.5777 20.1188 12.6842 19.826 12.9299 19.7112C13.1756 19.5963 13.4684 19.7028 13.5832 19.9485C13.7697 20.3469 14.3951 20.7511 15.2795 20.7512C16.1642 20.7512 16.7907 20.3469 16.9768 19.9485Z" fill="#212127"/><defs><clipPath id="rs_c0"><rect width="24.5253" height="5.80123" fill="white" transform="translate(2.8125 13.4175)"/></clipPath></defs></svg>';
+TILE_SVG.retouch = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#rt_c0)"><path d="M16.8681 22.3739C16.1823 23.2024 15.4714 23.5392 14.4082 23.5392C13.4097 23.5392 12.6715 23.1362 11.9923 22.3976V22.4709C11.9923 22.9833 11.8739 23.4849 11.6941 23.9293C11.1704 25.3909 17.4483 25.5952 17.1216 24.1336C17.0329 23.7365 16.8681 23.0871 16.8681 22.6418V22.3739Z" fill-rule="evenodd" clip-rule="evenodd" fill="#212127"/><path d="M14.7661 4.36572C19.2453 4.3884 23.2924 8.6307 23.2924 13.2124V13.2456L23.2993 13.7437C23.3081 14.6171 23.2844 15.4048 23.2065 16.2075C22.7994 16.0634 22.4622 15.8576 22.2885 15.5962C22.355 14.9612 22.4011 14.3177 22.3901 13.6001L22.3842 13.1499C22.315 9.21973 18.6726 5.41344 14.851 5.39404C14.5254 5.39414 14.2708 5.5026 13.9555 5.62158C13.5103 5.78958 12.9157 6.38206 12.8159 6.64795L12.3598 6.76221C11.0504 7.02759 9.50256 8.05832 8.4848 9.35791L8.37347 9.50244C7.40219 10.6125 6.91325 12.3691 6.8891 13.3726C6.87843 13.8174 6.97714 16.3712 7.74457 19.3413H9.93597L9.87738 19.2007C9.83433 19.0945 9.79344 18.9896 9.75726 18.8911L9.75433 18.8833L9.73676 18.8813C8.49751 18.7558 7.83514 17.6964 7.74457 15.9253L7.74066 15.8501L7.73969 15.8403C7.68471 15.1581 8.42027 14.6309 9.10004 14.5493L9.11859 14.5474V13.8472C9.13522 13.0092 9.92811 12.0917 10.9926 10.9995L11.2895 10.7036C11.6942 10.3124 12.1517 9.96673 12.5873 9.61084C13.385 9.95278 14.2129 10.6188 15.0952 10.9995L16.5766 11.6626C18.3351 12.2744 19.2865 13.1408 19.7162 14.4653C19.4301 14.9777 19.2313 15.5684 19.2026 15.9136L19.0883 15.3667C18.9573 14.011 17.7871 12.9626 15.9672 12.353L15.853 12.314L15.685 12.2524L15.4457 12.1626C15.21 12.0721 14.9622 11.9724 14.7104 11.8638C13.9373 11.5302 13.2519 11.1751 12.7114 10.8022L12.6166 10.7349L12.5668 10.7788L12.4252 10.9048L12.2856 11.0327L12.1479 11.1626L12.0131 11.2935L11.8803 11.4253C11.7933 11.513 11.708 11.601 11.6254 11.689L11.5034 11.8218L11.27 12.0845C11.2327 12.1278 11.1963 12.1714 11.1606 12.2144L10.9545 12.4692C10.5315 13.015 10.2079 13.2588 10.0805 13.8286C9.9532 14.3986 10.0805 16.2622 10.0805 16.2622L9.32953 15.6675C9.31438 15.6555 9.29683 15.6501 9.27972 15.6499C9.20027 15.6499 9.05819 15.5765 8.94086 15.6519C8.85522 15.7074 8.73424 15.8978 8.71234 15.9937C8.79916 17.2175 9.29457 17.9746 9.93207 17.9946L9.97211 17.9956L10.4223 18.0454L10.5356 18.2739C10.6338 18.7366 10.9916 19.6413 11.3334 20.0972L11.4477 20.2603H6.86566C6.71045 19.3696 5.977 16.4822 5.97699 13.1489V12.9771C5.97699 10.1363 9.17535 6.26926 12.1752 5.73096L12.2377 5.72412L12.2475 5.70947C12.5282 5.28723 12.9171 4.86781 13.4789 4.65576C13.912 4.4924 14.3602 4.40201 14.7104 4.36865L14.7387 4.36572H14.7661Z" fill="#212127" stroke-width="0.28125" stroke="#212127"/><path d="M17.1402 18.9546C17.2133 18.9547 17.2839 18.9825 17.3355 19.0317L23.7085 25.0854C23.7601 25.1347 23.7896 25.2015 23.7896 25.271C23.7895 25.3405 23.7601 25.4073 23.7085 25.4565L23.0786 26.0571C23.0248 26.1084 22.9538 26.1342 22.8833 26.1343C22.813 26.1342 22.7427 26.1082 22.689 26.0571L16.3159 20.0034C16.2083 19.9008 16.2083 19.7349 16.3159 19.6323L16.9458 19.0317C16.9974 18.9827 17.0674 18.9547 17.1402 18.9546ZM18.3716 21.2144L22.7954 25.4028L23.023 25.186L18.5992 20.9976L18.3716 21.2144Z" fill="#029ACB"/><path d="M15.638 16.1873C15.7498 16.1873 15.858 16.2049 15.9594 16.2364C16.4167 16.3797 16.7242 16.7959 16.7242 17.275C16.7242 17.3205 16.7625 17.3589 16.808 17.3589C16.8534 17.3589 16.8918 17.3205 16.8918 17.275C16.8882 16.677 17.3772 16.1873 17.9744 16.1873C18.0197 16.1873 18.0582 16.1489 18.0582 16.1034C18.0582 16.058 18.0197 16.0195 17.9744 16.0195C17.3772 16.023 16.8882 15.5334 16.8882 14.9354C16.8882 14.89 16.8499 14.8514 16.8044 14.8514C16.759 14.8514 16.7206 14.89 16.7206 14.9354C16.7206 15.5334 16.2318 16.023 15.6345 16.023C15.5891 16.023 15.5507 16.0616 15.5507 16.107C15.5507 16.1524 15.5891 16.1873 15.638 16.1873" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB"/><path d="M18.8928 18.0705C19.0859 18.0705 19.2728 18.1009 19.4479 18.1552C20.2379 18.4028 20.7689 19.1216 20.7689 19.9492C20.7689 20.0278 20.8352 20.0942 20.9137 20.0942C20.9921 20.0942 21.0584 20.0278 21.0584 19.9492C21.0523 18.9163 21.8969 18.0705 22.9284 18.0705C23.0067 18.0705 23.0731 18.0042 23.0731 17.9256C23.0731 17.8471 23.0067 17.7806 22.9284 17.7806C21.8969 17.7867 21.0523 16.941 21.0523 15.9082C21.0523 15.8296 20.986 15.7631 20.9076 15.7631C20.8291 15.7631 20.7628 15.8296 20.7628 15.9082C20.7628 16.941 19.9184 17.7867 18.8868 17.7867C18.8084 17.7867 18.742 17.8533 18.742 17.9317C18.742 18.0103 18.8084 18.0705 18.8928 18.0705" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB"/></g><defs><clipPath id="rt_c0"><rect width="22.5" height="22.5" fill="white" transform="translate(3.75 3.75)"/></clipPath></defs></svg>';
+TILE_SVG.body = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#bd_c0)"><path d="M12.1055 14.2615C12.3106 16.7224 10.5973 18.0567 10.2202 19.5649C9.76302 21.3937 10.2202 23.7123 10.5973 24.8434H19.6461C20.0232 23.7123 20.6157 21.8271 20.4002 20.3189C20.063 17.9583 18.0937 16.4763 18.3644 14.2615C18.3644 14.2615 14.0332 14.2615 12.1055 14.2615Z" stroke-width="1.03617" stroke-linecap="round" stroke-linejoin="round" stroke="#212127"/><path d="M16.6606 5.57373C16.5383 5.33585 17.9292 4.99905 18.1382 5.23682C18.5297 5.61747 18.8612 7.20239 19.269 7.87646C19.7177 8.11438 20.1106 8.83338 20.2085 9.49951C20.3307 10.3321 19.9631 11.284 18.7397 11.9976C18.4697 12.4602 18.5016 13.2157 18.3794 14.2856C17.7445 14.3506 16.0584 14.2931 15.1313 14.269C14.1573 14.294 12.7435 14.3494 12.1206 14.2856C11.9982 13.2156 11.7105 13.1548 11.7104 11.9976C10.4871 11.2839 10.1205 10.3321 10.2427 9.49951C10.3405 8.83344 10.9025 8.11445 11.3511 7.87646C11.7589 7.20241 12.0904 5.61752 12.4819 5.23682C12.6908 4.99892 13.9129 5.33582 13.7905 5.57373C13.6681 5.81203 13.2369 8.01522 13.2368 8.25342C13.2368 8.4337 13.8435 8.96218 15.2593 9.11865C16.6854 8.96231 17.3843 8.43374 17.3843 8.25342C17.3843 8.01554 16.7833 5.81312 16.6606 5.57373Z" stroke-width="1.03617" stroke-linecap="round" stroke-linejoin="round" stroke="#212127"/><path d="M15.2721 12.2339C15.5635 12.2339 15.8002 12.4699 15.8004 12.7612C15.8004 13.0528 15.5636 13.2896 15.2721 13.2896C14.9808 13.2893 14.7448 13.0526 14.7448 12.7612C14.7449 12.47 14.9809 12.2341 15.2721 12.2339ZM15.2731 10.5688C15.5644 10.5691 15.8004 10.8058 15.8004 11.0972C15.8002 11.3883 15.5642 11.6243 15.2731 11.6245C14.9817 11.6245 14.745 11.3885 14.7448 11.0972C14.7448 10.8056 14.9815 10.5688 15.2731 10.5688Z" fill="#212127"/><path d="M10.9287 19.1819C12.4855 19.9441 16.1712 20.7275 19.9075 18.8983" stroke-width="1.03617" stroke-linecap="round" stroke-linejoin="round" stroke="#212127"/><path d="M22.9591 8.13196C23.0671 8.2439 23.1646 8.35405 23.2523 8.46259M24.305 22.5253C24.371 22.3546 24.4183 22.1853 24.4489 22.0171M23.9102 10.2398C23.8922 10.5286 23.8177 10.8117 23.7038 11.0939M22.7182 12.763C22.636 12.8832 22.5528 13.0048 22.4697 13.128C22.3658 13.2821 22.2772 13.4348 22.2028 13.5861M22.003 15.8444C22.0916 16.1767 22.2223 16.5045 22.3782 16.8294M23.5335 18.8434C23.7153 19.1527 23.8874 19.462 24.0343 19.7727" stroke-width="1.14461" stroke-linecap="round" stroke-linejoin="round" stroke="#029ACB"/><path d="M7.10236 8.13196C6.99749 8.24487 6.90282 8.35597 6.81774 8.46541M5.80611 22.5253C5.74264 22.355 5.6972 22.1861 5.66771 22.0183M6.18636 10.2396C6.2035 10.5269 6.27456 10.8085 6.38333 11.0892M7.3335 12.7616C7.41295 12.8822 7.4934 13.0043 7.57373 13.128C7.67423 13.2828 7.75982 13.4361 7.83172 13.5881M8.02447 15.8395C7.93955 16.1719 7.81397 16.4997 7.66406 16.8246M6.54714 18.8469C6.37155 19.1573 6.20539 19.4677 6.06376 19.7794" stroke-width="1.14461" stroke-linecap="round" stroke-linejoin="round" stroke="#029ACB"/></g><defs><clipPath id="bd_c0"><rect width="22.5" height="20.625" fill="white" transform="translate(3.75 4.6875)"/></clipPath></defs></svg>';
+TILE_SVG.makeup = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#mk_c0)"><path d="M19.1295 19.9589C20.2294 19.9589 21.2785 20.036 22.1559 20.1776L22.3444 20.2089C22.3752 20.2142 22.4059 20.22 22.4362 20.2255L22.6139 20.2587L22.7858 20.2938C22.9816 20.3358 23.1637 20.3819 23.3307 20.4315L23.4694 20.4745C24.2167 20.7198 24.6305 21.0621 24.6305 21.5741C24.6302 22.0752 24.137 22.4556 23.3024 22.7206L23.1637 22.7626C23.0461 22.7967 22.922 22.8283 22.7926 22.8583L22.6344 22.8934L22.4713 22.9266C22.4436 22.932 22.4155 22.9371 22.3873 22.9423L22.2164 22.9716C22.1875 22.9764 22.1579 22.9815 22.1285 22.9862L21.9498 23.0135L21.7662 23.038L21.5787 23.0614L21.3854 23.0829L21.1891 23.1014C21.1559 23.1045 21.122 23.1074 21.0885 23.1102L20.8854 23.1268L20.6783 23.1415C20.6437 23.1437 20.6088 23.1453 20.5739 23.1473L20.361 23.1591L20.1442 23.1688L19.9244 23.1766L19.7008 23.1815L19.4742 23.1854L19.2448 23.1874H19.0133L18.7838 23.1854L18.5582 23.1815L18.3346 23.1766C18.2977 23.1755 18.2608 23.174 18.2242 23.1727L18.0065 23.1639L17.7916 23.1532L17.5807 23.1415C17.546 23.1393 17.5115 23.137 17.4772 23.1346L17.2721 23.119L17.0709 23.1014C17.0379 23.0984 17.005 23.0958 16.9723 23.0927L16.777 23.0721L16.5865 23.0497C16.5554 23.0459 16.5245 23.0419 16.4938 23.038L16.3102 23.0135C16.28 23.0092 16.2501 23.0044 16.2203 22.9999L16.0446 22.9716L15.8727 22.9423C15.8446 22.9371 15.8163 22.932 15.7887 22.9266L15.6256 22.8934L15.4674 22.8583C15.3121 22.8223 15.1652 22.783 15.027 22.7411L14.8912 22.6981L14.7623 22.6532C14.0474 22.3925 13.6308 22.0345 13.6305 21.5741C13.6305 20.9536 14.2375 20.5827 15.3102 20.3309L15.4752 20.2938C15.5031 20.2878 15.5317 20.2821 15.5602 20.2762L15.735 20.2421L15.9156 20.2089L16.1041 20.1776C16.9823 20.0359 18.0301 19.9589 19.1295 19.9589ZM19.1295 21.0126C18.0841 21.0126 17.0917 21.0852 16.2711 21.2177C15.6918 21.3108 15.2235 21.4304 14.9156 21.5604L14.8834 21.5741L14.9557 21.6044C15.132 21.6752 15.3605 21.7445 15.6324 21.8075L15.7262 21.828C16.6127 22.0219 17.8287 22.1346 19.1295 22.1346C20.4314 22.1346 21.648 22.0219 22.5348 21.828C22.8832 21.7518 23.1669 21.6661 23.3688 21.578L23.3766 21.5741L23.2858 21.536C23.0002 21.4239 22.5951 21.3204 22.1031 21.2362L21.9889 21.2177C21.1691 21.0853 20.1755 21.0126 19.1295 21.0126Z" fill="#212127"/><rect x="19.0473" y="8.29089" width="1.05318" height="3.73002" rx="0.52659" transform="rotate(40 19.0473 8.29089)" fill="#212127"/><path d="M14.6641 6.53149C17.1352 4.06765 21.1364 4.07449 23.6006 6.54614C26.0638 9.0174 26.0574 13.0181 23.586 15.4817C21.1146 17.945 17.1131 17.9399 14.6494 15.468C12.1851 12.996 12.1924 8.99547 14.6641 6.53149ZM22.8897 7.28931C20.8604 5.25404 17.5807 5.22447 15.5166 7.20435L15.4424 7.27759C13.3825 9.33119 13.3773 12.6638 15.4307 14.7239C17.4834 16.7835 20.8172 16.7894 22.877 14.7366C24.9369 12.6836 24.9426 9.34869 22.8897 7.28931Z" fill="#212127"/><rect x="21.4132" y="9.40552" width="1.05318" height="5.28419" rx="0.52659" transform="rotate(40 21.4132 9.40552)" fill="#212127"/><path d="M20.3441 17.0627V17.8879C21.3196 17.9428 22.2409 18.0616 23.053 18.2395C23.1703 18.2651 23.2854 18.2921 23.3978 18.3196L23.6185 18.3762C23.6547 18.3858 23.6912 18.3947 23.7269 18.4045L23.9378 18.4651C23.9724 18.4754 24.0073 18.4858 24.0413 18.4963L24.2415 18.5618C25.5544 19.0048 26.3341 19.6386 26.4896 20.6692L26.4915 20.6809L26.4974 20.7092C26.4995 20.7223 26.5001 20.7337 26.5003 20.7463V20.7561L26.5101 20.8469L26.515 20.9817L26.5257 22.5735C26.5153 23.2331 26.222 23.692 25.7425 24.0403C24.9526 24.4352 24.1396 24.8067 23.2083 24.9788C21.8592 25.2207 20.485 25.3127 19.1155 25.3127C18.3375 25.3127 17.5772 25.2813 16.8616 25.22C15.5945 25.1114 14.4834 24.9131 13.6585 24.6428C13.6467 24.6386 13.1285 24.45 12.9222 24.3372C12.6496 24.188 12.2159 23.8558 12.2044 23.8469C11.8854 23.5336 11.8083 23.1841 11.7874 22.6868V20.6174C12.0439 19.3952 13.1863 18.6901 15.0569 18.2659L15.1722 18.2405C15.9382 18.0727 16.7993 17.9576 17.7112 17.8987V17.0627H20.3441ZM19.0276 18.9846C17.6423 18.9846 16.3344 19.1469 15.2962 19.3743C14.9109 19.4584 14.5291 19.566 14.1566 19.6956C13.325 19.9973 12.9217 20.5102 12.8636 20.928L12.8626 20.9817L12.8538 22.595C12.8774 22.8493 13.2117 23.1671 13.7259 23.3733C14.7084 23.7494 15.875 24.0054 16.9212 24.1008C17.5959 24.1586 18.4031 24.1721 19.1595 24.1721C19.7904 24.1721 20.4276 24.1415 21.0023 24.1008C21.7042 24.0511 22.3287 23.8943 22.9026 23.7942C23.4119 23.7056 23.9106 23.5828 24.4017 23.4231C25.0419 23.1956 25.3746 22.8607 25.3792 22.5686L25.3704 21.1184L25.3665 20.9583L25.3607 20.9153C25.3108 20.5989 25.075 20.215 24.5569 19.9592C24.0411 19.7163 23.3725 19.5645 22.846 19.4329C21.808 19.2055 20.4137 18.9846 19.0276 18.9846Z" fill="#212127"/><rect x="5.85635" y="6.79431" width="2.36966" height="5.5292" fill="#28B1DE"/><path d="M8.09375 5.55676C8.31648 5.53197 8.54003 5.45779 8.72363 5.63391C8.95811 5.85899 8.9834 6.03297 8.9834 6.46497L8.98242 11.6915L9.02148 11.7013C9.04161 11.7071 9.06105 11.7137 9.08008 11.7198L9.13672 11.7384C9.21307 11.7662 9.28094 11.7983 9.34863 11.8429C9.53359 11.9649 9.67285 12.1394 9.67285 12.4288L9.68262 13.0636L9.67871 14.0558L9.69238 14.0597L9.7334 14.0743L9.87695 14.131L9.94629 14.1671C10.1922 14.3113 10.3241 14.5561 10.3242 14.8566L10.332 19.2531L10.3242 24.0187C10.3241 24.3189 10.2238 24.4309 10.042 24.5636C10.0039 24.5913 9.96597 24.6133 9.9248 24.6349C9.86905 24.6641 9.80222 24.6938 9.72559 24.7238C9.56632 24.7859 9.3646 24.8504 9.13867 24.9083C8.55609 25.0577 7.87702 25.1537 7.14453 25.1691C6.40063 25.185 5.67856 25.127 5.08008 25.0177C4.81626 24.9695 4.58568 24.9125 4.40918 24.8517C4.30563 24.816 4.21604 24.7778 4.1377 24.7325C4.07533 24.6964 4.01818 24.6552 3.96387 24.6017C3.8531 24.4923 3.77141 24.3523 3.75488 24.1613L3.75195 24.0988L3.75 23.9503L3.75098 23.6896L3.77344 21.9513L3.78516 14.9152L3.7793 14.8527C3.77812 14.8338 3.77809 14.816 3.77832 14.795C3.77959 14.6836 3.80424 14.5714 3.86133 14.462C3.94479 14.3024 4.05202 14.2115 4.19727 14.1271L4.29102 14.0861L4.34668 14.0626L4.36914 14.0548L4.38672 14.0499L4.4043 14.047L4.39941 13.4796L4.39746 12.7892C4.39748 12.6374 4.40663 12.5181 4.43945 12.3839C4.49518 12.1565 4.61113 11.9541 4.80469 11.8048C4.88582 11.7417 4.95186 11.713 5.02832 11.6896C5.05734 11.6807 5.08446 11.6745 5.11133 11.6691L5.10938 7.84387C5.11365 7.2228 5.28312 6.77782 5.84375 6.46497C6.50711 6.10441 7.40303 5.76037 8.09375 5.55676ZM9.14062 15.3175C7.83459 15.8642 6.43593 15.9009 4.9668 15.4347L4.95703 21.8263L4.94141 23.0392L4.93457 23.6329L5.05273 23.6593L5.31641 23.7228C5.57516 23.77 5.86542 23.8048 6.17383 23.8273C6.15586 23.7849 6.14276 23.7394 6.13867 23.6915L6.13672 23.6534V19.4757C6.13672 19.2285 6.33776 19.0284 6.58496 19.0284C6.81887 19.0286 7.01049 19.2078 7.03027 19.4366L7.03223 19.4757V23.6534C7.0322 23.725 7.01331 23.7917 6.9834 23.8517C7.02786 23.8513 7.07249 23.8536 7.11719 23.8527C7.74652 23.8394 8.45663 23.7577 8.94336 23.6329C9.00908 23.6161 9.0746 23.5975 9.13965 23.5782L9.14551 20.7736L9.14746 18.2286L9.14062 15.3175ZM5.56348 13.256L5.56934 13.8839L5.57129 14.3683C6.6112 14.6536 7.5776 14.6258 8.48828 14.2911V14.0343L8.49316 13.1447L8.48926 12.9249C7.43813 13.1692 6.48566 13.1766 5.63672 12.9337L5.56348 12.9113V13.256ZM7.45312 6.95129L6.38281 7.39954C6.25132 7.53116 6.16898 7.73259 6.16895 7.9259V11.8361C6.66204 11.9432 7.21503 11.9476 7.83105 11.8429L7.83594 6.82336L7.45312 6.95129Z" fill="#212127"/></g><defs><clipPath id="mk_c0"><rect width="22.7749" height="20.625" fill="white" transform="translate(3.75 4.6875)"/></clipPath></defs></svg>';
+TILE_SVG.aive = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.4374 7.90967C21.5005 7.90986 23.0497 9.81138 23.0497 11.896V12.8462L25.3046 11.0688C25.8285 10.6342 26.5313 10.5458 27.1406 10.8374H27.1415C27.7479 11.1272 28.1248 11.7267 28.1249 12.4028V20.2905C28.1248 20.9942 27.7083 21.6222 27.0644 21.8931C26.8499 21.9829 26.6252 22.0258 26.4023 22.0259C25.9572 22.0259 25.5203 21.8513 25.1913 21.52L23.0497 19.4966V21.064C23.0497 23.1486 21.5005 24.5843 19.4374 24.5845H10.1171C8.05387 24.5845 6.37494 22.9436 6.37494 20.8589V17.0093H7.64349V20.8599C7.64373 22.1583 8.83208 23.3159 10.1171 23.3159H19.4374C20.7223 23.3157 21.7673 22.1582 21.7675 20.8599V11.6909C21.7675 10.3925 20.7224 9.17844 19.4374 9.17822H13.5937V7.90967H19.4374ZM26.8564 12.4028C26.856 12.142 26.4008 12.0041 26.2021 12.1685L23.0497 14.6978V17.4839L26.1865 20.5093C26.3788 20.7019 26.8562 20.5617 26.8564 20.2905V12.4028Z" fill="#212127"/><path d="M17.2 15.6948C17.625 15.9402 17.625 16.5536 17.2 16.799L13.4031 18.9911C12.9781 19.2365 12.4468 18.9298 12.4468 18.4391V14.0548C12.4468 13.564 12.9781 13.2573 13.4031 13.5027L17.2 15.6948Z" fill="#212127"/><path d="M3.94016 8.63001C4.3037 8.63001 4.65576 8.68719 4.98544 8.78948C6.47317 9.25582 7.47312 10.6095 7.47312 12.168C7.47312 12.3159 7.59793 12.4409 7.7457 12.4409C7.89347 12.4409 8.01828 12.3159 8.01828 12.168C8.0068 10.2227 9.59725 8.63001 11.5398 8.63001C11.6872 8.63001 11.8123 8.50502 11.8123 8.35705C11.8123 8.20936 11.6872 8.08408 11.5398 8.08408C9.59725 8.09557 8.0068 6.50288 8.0068 4.55792C8.0068 4.40995 7.88199 4.28467 7.73422 4.28467C7.58645 4.28467 7.46164 4.40995 7.46164 4.55792C7.46164 6.50288 5.87148 8.09557 3.92868 8.09557C3.7812 8.09557 3.6561 8.22085 3.6561 8.36854C3.6561 8.51652 3.7812 8.63001 3.94016 8.63001Z" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB"/><path d="M1.10794 15.0479C1.32606 15.0479 1.5373 15.0822 1.73511 15.1436C2.62774 15.4234 3.22771 16.2355 3.22771 17.1706C3.22771 17.2594 3.3026 17.3344 3.39126 17.3344C3.47992 17.3344 3.55481 17.2594 3.55481 17.1706C3.54792 16.0035 4.50219 15.0479 5.6677 15.0479C5.75619 15.0479 5.83125 14.9729 5.83125 14.8841C5.83125 14.7955 5.75619 14.7203 5.6677 14.7203C4.50219 14.7272 3.54792 13.7716 3.54792 12.6046C3.54792 12.5158 3.47304 12.4407 3.38438 12.4407C3.29571 12.4407 3.22083 12.5158 3.22083 12.6046C3.22083 13.7716 2.26673 14.7272 1.10105 14.7272C1.01256 14.7272 0.9375 14.8024 0.9375 14.891C0.9375 14.9798 1.01256 15.0479 1.10794 15.0479" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB"/></svg>';
+TILE_SVG.faceswap = '<svg width="31" height="30" viewBox="0 0 31 30" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#fs_c0)"><path d="M17.2354 22.5809C17.2354 23.0033 17.4049 23.7317 17.4961 24.1083C17.8299 25.4936 11.0014 25.4937 11.5381 24.1083C11.7228 23.6869 11.8438 22.8822 11.8438 22.3964V22.327C12.5415 23.0274 13.4126 23.6229 14.4385 23.6229C15.5306 23.6228 16.5309 23.1126 17.2354 22.327V22.5809ZM14.8174 4.52429C19.2821 4.62823 23.2227 8.75156 23.2227 13.326V13.3593C23.2395 14.5523 23.2257 15.7443 23.0713 16.9296L22.4473 21.3319H16.9541C16.9541 21.3319 17.5122 20.332 17.8516 19.6542C18.1865 18.9851 18.6246 18.1081 18.6357 18.0858H19.1934C19.8415 18.0857 20.3878 17.402 20.4473 16.1581C20.4545 15.9638 20.4574 15.5342 20.167 15.5341C19.8308 15.5341 19.3605 16.1015 18.959 16.4198L18.8604 15.3954C18.6097 12.7996 18.1536 11.7414 14.3438 10.9393C13.4273 10.7463 12.8619 10.3545 12.3164 9.97839L12.2207 9.91101L12.1709 9.95496L11.8867 10.2118C10.9084 10.8914 9.08208 13.3595 10.4482 17.3553L9.13281 15.8026C9.11722 15.7903 9.09965 15.7841 9.08203 15.7841C7.87508 15.7841 8.88607 18.1571 9.76367 18.0848L10.2188 18.0858C10.2248 18.1051 10.5351 19.0958 10.8262 19.7665C11.1183 20.4395 11.7153 21.2409 11.7227 21.2509C10.7137 21.2509 7.98773 21.2509 6.8252 21.2509C6.19419 19.5736 5.73503 14.9615 5.75098 13.0028C5.75098 8.99114 8.72975 5.89706 12.0049 5.78113L12.0674 5.77527L12.0771 5.75964C12.8547 4.52416 13.8562 4.5122 14.8174 4.52429ZM14.7041 5.64343C14.1206 5.70788 13.0245 5.96237 12.791 6.58484L12.625 6.89832H12.2812C9.72556 6.89867 6.87229 9.793 6.87207 13.0184C6.87207 14.5154 7.12559 18.5014 7.56738 20.2958L10.0205 20.2635L9.86719 19.8788C9.76462 19.6155 9.66527 19.3506 9.57227 19.0839L9.55859 19.0448L9.47949 19.036C8.26437 18.8786 7.65097 17.803 7.63086 16.0399L7.62988 15.9794L7.62695 15.9276C7.60615 15.2784 8.25333 14.7608 8.89844 14.6757L8.91992 14.6737V13.9657C8.95524 12.1946 10.2193 9.56406 12.1406 8.52234C12.9988 9.07398 13.7624 9.38635 14.7051 9.79285L16.0645 10.5175C17.8745 11.1472 19.2523 13.0818 19.6797 14.4686L19.6943 14.5155L19.7607 14.4921C19.8714 14.4552 19.9753 14.432 20.0605 14.4286H20.1025C20.9903 14.4708 21.4621 15.2473 21.3604 16.0223L21.3643 15.9862L21.3633 16.0487C21.312 17.858 20.6484 18.9343 19.3623 19.0311L19.3418 19.0741L18.7002 20.2694H21.3643C21.9984 17.7999 22.1301 15.5957 22.1006 13.2059C22.0312 9.25164 18.5497 5.67971 14.7041 5.64343Z" fill="#212127"/></g><g clip-path="url(#fs_c1)"><path d="M14.8658 4.52475L14.8937 4.52209L15.0572 4.52415C19.5219 4.62809 23.4624 8.75125 23.4624 13.3257L23.4626 13.3595C23.4794 14.5525 23.466 15.7439 23.3115 16.9291L22.4796 21.2513H18.245C18.245 21.2513 18.9319 20.4445 19.2712 19.7667C19.6106 19.0888 19.8236 18.9596 19.8236 18.9596L20.2819 18.845C20.8548 18.7304 22.5347 17.4537 22.5942 16.2096C22.616 15.7513 22.2504 15.0638 21.7921 15.0638C21.5312 15.0638 21.4128 15.366 21.2531 15.774C21.0621 16.2619 20.8119 16.901 20.1879 17.3554C20.1879 17.3554 20.4171 16.5533 20.4171 15.0638C20.4171 13.5742 19.8236 11.2825 14.5733 10.9388C13.9286 10.8965 13.4819 10.5375 13.0651 10.2025C12.9336 10.0968 12.8051 9.99354 12.6743 9.90333L12.579 9.83624L12.5287 9.88016L12.2446 10.1367C11.2662 10.8163 9.68413 13.8258 10.281 16.5209C10.2107 16.4654 10.1015 16.3461 9.9752 16.2082C9.69601 15.9032 9.33339 15.5071 9.12366 15.5071C7.66646 15.5071 9.01157 18.1974 10.1325 18.1974L10.693 18.3095C10.693 18.3095 10.9595 19.0893 11.2534 19.7667C11.5474 20.444 12.1502 21.3316 12.1502 21.3316H7.06452C6.54554 19.6546 6.19328 14.9612 6.20926 13.0025C6.20926 10.828 9.12367 5.53093 12.2446 5.78116L12.3071 5.77496L12.3169 5.75999C12.5873 5.35336 13.0142 5.0562 13.5458 4.84396L13.6224 4.81421C14.0598 4.64926 14.5122 4.55837 14.8658 4.52475ZM14.9071 23.6233C15.9993 23.6233 16.9999 23.1128 17.7044 22.3271V22.5811C17.7044 23.0034 17.8737 23.7313 17.9649 24.1078C18.3005 25.4937 11.4688 25.4937 12.0068 24.1078C12.1916 23.6864 12.3132 22.8825 12.3132 22.3967V22.3271C13.0109 23.0275 13.8812 23.6233 14.9071 23.6233Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#fs_p0)"/></g><path d="M15.4457 19.0887C15.2542 19.2802 14.9434 19.2797 14.7517 19.088C14.5691 18.9052 14.5604 18.6142 14.7261 18.4217L14.7517 18.3947L15.2931 17.8533L11.6857 17.8506C11.4152 17.8514 11.2384 17.5883 11.2383 17.3589C11.2383 17.1297 11.3942 16.8896 11.6429 16.8673L11.685 16.8652L15.2951 16.8583L14.7503 16.3135C14.5675 16.1305 14.5594 15.839 14.7255 15.6464L14.7503 15.6202C14.9331 15.4374 15.2246 15.429 15.4174 15.5953L15.4436 15.6202L17.1789 17.3555L15.4457 19.0887Z" fill="#029ACB"/><defs><linearGradient id="fs_p0" x1="6.78" y1="4.52" x2="8.13" y2="13.65" gradientUnits="userSpaceOnUse"><stop stop-color="#5CD7F6"/><stop offset="0.9995" stop-color="#029ACB"/></linearGradient><clipPath id="fs_c0"><rect width="8.47917" height="20.625" fill="white" transform="translate(5.7504 4.52197)"/></clipPath><clipPath id="fs_c1"><rect width="9.39583" height="20.625" fill="white" transform="translate(14.2296 4.52197)"/></clipPath></defs></svg>';
+TILE_SVG.enhance = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.10785 8.10871C1.32587 8.10871 1.537 8.143 1.73471 8.20435C2.6269 8.48401 3.22657 9.29578 3.22657 10.2304C3.22657 10.3192 3.30142 10.3941 3.39003 10.3941C3.47865 10.3941 3.5535 10.3192 3.5535 10.2304C3.54662 9.06385 4.50041 8.10871 5.66534 8.10871C5.75378 8.10871 5.8288 8.03376 5.8288 7.94501C5.8288 7.85644 5.75378 7.78132 5.66534 7.78132C4.50041 7.78821 3.54662 6.83307 3.54662 5.66668C3.54662 5.57794 3.47177 5.50281 3.38315 5.50281C3.29454 5.50281 3.21968 5.57794 3.21968 5.66668C3.21968 6.83307 2.26606 7.78821 1.10097 7.78821C1.01252 7.78821 0.9375 7.86334 0.9375 7.95191C0.9375 8.04065 1.01252 8.10871 1.10785 8.10871" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB"/><path d="M22.4533 22.8059C22.7585 22.8059 23.0541 22.8539 23.3309 22.9397C24.58 23.3313 25.4195 24.4678 25.4195 25.7762C25.4195 25.9005 25.5243 26.0054 25.6484 26.0054C25.7724 26.0054 25.8772 25.9005 25.8772 25.7762C25.8676 24.1431 27.2029 22.8059 28.8338 22.8059C28.9576 22.8059 29.0626 22.7009 29.0626 22.5767C29.0626 22.4527 28.9576 22.3475 28.8338 22.3475C27.2029 22.3572 25.8676 21.02 25.8676 19.387C25.8676 19.2628 25.7628 19.1576 25.6387 19.1576C25.5147 19.1576 25.4099 19.2628 25.4099 19.387C25.4099 21.02 24.0748 22.3572 22.4437 22.3572C22.3198 22.3572 22.2148 22.4623 22.2148 22.5863C22.2148 22.7106 22.3198 22.8059 22.4533 22.8059Z" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB"/><path d="M7.56206 16.5028V8.40385H8.81928V11.8275H12.9726V8.40385H14.2354V16.5028H12.9726V12.9164H8.81928V16.5028H7.56206ZM15.7837 16.5028V8.40385H18.7078C19.5123 8.40385 20.1989 8.56288 20.7676 8.88092C21.3364 9.19897 21.7704 9.65733 22.0697 10.256C22.3728 10.8547 22.5244 11.5787 22.5244 12.4281V12.4393C22.5244 13.2962 22.3728 14.0277 22.0697 14.6338C21.7704 15.24 21.3364 15.704 20.7676 16.0257C20.2026 16.3438 19.516 16.5028 18.7078 16.5028H15.7837ZM17.0409 15.414H18.5675C19.1325 15.414 19.6133 15.298 20.0099 15.066C20.4103 14.834 20.7134 14.4972 20.9192 14.0557C21.1287 13.6142 21.2335 13.081 21.2335 12.4561V12.4449C21.2335 11.8238 21.1268 11.2925 20.9136 10.8509C20.704 10.4094 20.4009 10.0727 20.0043 9.84067C19.6077 9.60869 19.1288 9.49269 18.5675 9.49269H17.0409V15.414Z" fill="#212127" stroke-width="0.489" stroke-linejoin="round" stroke="#212127"/><path d="M23.4464 10.1991C24.681 10.6843 25.5519 11.4361 25.8556 12.4504C26.3005 13.937 25.6146 15.6379 24.0919 17.1757C22.5649 18.7177 20.1736 20.1218 17.1362 21.0312C14.2698 21.8892 10.7234 22.1515 8.50698 21.8957C6.04212 21.6112 4.24574 20.867 3.71068 19.0801C3.26345 17.5863 4.15317 15.8901 5.85417 14.3653L5.85056 15.1296C5.1531 15.8998 4.84774 16.5714 4.65642 17.0496C4.39903 17.6932 4.49201 18.3699 4.62272 18.8067C4.78765 19.3575 5.1435 19.7874 5.78156 20.1322C6.44597 20.4911 7.3732 20.7314 8.56492 20.869C10.6548 21.11 14.0799 20.8606 16.838 20.035C19.7704 19.157 22.0198 17.8168 23.4163 16.4067C24.1367 15.6792 24.6026 15.0522 24.8604 14.4495C25.1164 13.8506 25.1703 13.2676 25.0526 12.6201C24.9993 12.327 24.9054 12.0114 24.6717 11.6819C24.4693 11.3967 24.1568 11.0938 23.6606 10.786C23.5988 10.5839 23.5268 10.3874 23.4464 10.1991Z" fill="#029ACB" stroke-width="0.391" stroke="#029ACB"/></svg>';
+TILE_SVG.img2vid = '<svg width="30" height="31" viewBox="0 0 30 31" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M27.9731 11.5746L28.2247 13.1132L29.776 13.3474L28.3811 14.0574L28.6394 15.595L27.5258 14.4952L26.1341 15.2112L26.8407 13.8215L25.7223 12.7265L27.2726 12.9674L27.9731 11.5746Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F23B77" stroke-width="0.718" stroke-linejoin="round" stroke="#F23B77"/><path d="M2.70072 16.6204L3.87971 18.4193L5.94491 17.8445L4.60587 19.522L5.79268 21.3157L3.78612 20.5536L2.45441 22.237L2.55332 20.0884L0.543473 19.3351L2.61117 18.7694L2.70072 16.6204Z" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB" stroke-width="0.807" stroke-linejoin="round" stroke="#029ACB"/><path d="M20.288 24.1748C20.288 24.1748 19.6439 20.6186 19.8268 19.5639C20.0096 18.5092 22.0463 16.1793 23.0547 13.9105C24.8992 9.76079 22.5986 6.53563 20.2881 6.07206C17.6191 5.53657 15.8011 7.04422 15.2301 8.3775C14.9942 8.92829 15.647 9.9455 16.4813 9.29224C17.0607 8.83861 18.905 7.91643 20.2883 9.76079C22.0597 12.1227 17.436 17.5994 14.7317 17.5993" stroke-width="1.044" stroke-linecap="round" stroke="#212127"/><path d="M9.08707 24.2659C9.08707 24.2659 9.84765 20.0372 9.66484 18.9826C9.48202 17.9279 6.98444 16.1793 5.976 13.9105C4.13155 9.76078 6.43216 6.53563 8.74266 6.07206C11.4117 5.53657 13.2296 7.04422 13.8007 8.3775C14.0366 8.92829 13.3837 9.9455 12.5494 9.29223C11.9701 8.83861 10.1257 7.91643 8.74244 9.76078C6.97099 12.1227 11.8663 17.5994 14.5706 17.5993" stroke-width="1.044" stroke-linecap="round" stroke="#212127"/><circle cx="14.6628" cy="12.8969" r="2.52129" stroke-width="1.044" stroke="#212127"/></svg>';
+TILE_SVG.img2img = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14.7665 9.13031C14.9227 8.79502 14.5751 8.44748 14.2398 8.60366L12.6658 9.33659C12.347 9.48478 11.9792 9.48478 11.6605 9.3366L10.0869 8.60313C9.7511 8.44748 9.40356 8.79501 9.55974 9.13031L10.2927 10.7044C10.4409 11.0231 10.4408 11.3909 10.2927 11.7097L9.55974 13.2838C9.40355 13.6191 9.75109 13.9666 10.0864 13.8104L11.6604 13.0775C11.9792 12.9293 12.347 12.9293 12.6658 13.0775L14.2398 13.8104C14.5751 13.9666 14.9227 13.6191 14.767 13.2832L14.0336 11.7097C13.8854 11.3909 13.8854 11.0231 14.0336 10.7044L14.7665 9.13031Z" fill="#029ACB"/><path d="M18.3749 13.3693C18.8252 12.492 20.2131 12.5377 20.5926 13.4421L22.4471 20.3006C22.8979 21.3767 22.0232 22.5301 20.7568 22.5301H9.1558C7.74132 22.5301 6.8748 21.1198 7.61612 20.0245L10.3746 16.8125C10.8264 16.1448 11.8815 16.1116 12.3827 16.7493L13.7399 18.4779C14.0081 18.8192 14.5819 18.7713 14.777 18.3912L18.3749 13.3693Z" fill="#212127"/><rect x="5.34375" y="5.34375" width="19.3125" height="19.3125" rx="3.09375" stroke-width="1.3125" stroke="#212127"/></svg>';
+TILE_SVG.objrem = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24.7309 22.2739H17.9443C18.1097 22.1251 18.2633 21.9637 18.4037 21.791L24.2657 14.5185C24.6087 14.0856 24.7696 13.5361 24.7143 12.9864C24.6589 12.4368 24.3916 11.9304 23.9691 11.5747L18.6189 7.03081C18.4196 6.86208 18.1889 6.73449 17.9402 6.6554C17.6914 6.57631 17.4294 6.54728 17.1693 6.57C16.9093 6.59272 16.6563 6.66672 16.425 6.78776C16.1937 6.90879 15.9886 7.07444 15.8216 7.27517L9.27334 15.0247C8.67929 15.7403 8.38299 16.6571 8.44577 17.5852C8.50856 18.5133 8.92562 19.3817 9.61064 20.0107L12.0415 22.2739C12.8437 23.0179 13.8961 23.4333 14.99 23.4375H24.7309C24.8852 23.4375 25.0331 23.3762 25.1422 23.2671C25.2512 23.158 25.3125 23.01 25.3125 22.8557C25.3125 22.7014 25.2512 22.5534 25.1422 22.4443C25.0331 22.3352 24.8852 22.2739 24.7309 22.2739ZM16.7114 8.02569C16.7831 7.93983 16.8718 7.86969 16.9719 7.81964C17.0719 7.76959 17.1812 7.74071 17.2929 7.73479H17.3627C17.5544 7.73467 17.7399 7.80272 17.8861 7.92678L23.2305 12.4532C23.4228 12.6132 23.545 12.8421 23.571 13.0909C23.5971 13.3398 23.525 13.589 23.3701 13.7855L18.9794 19.2311L12.1346 13.4422L16.7114 8.02569ZM10.3841 19.1555C9.92162 18.7275 9.64089 18.1384 9.59978 17.5094C9.55866 16.8805 9.76029 16.2598 10.1631 15.7752L11.3553 14.3324L18.206 20.1503L17.4674 21.0696C17.1957 21.4135 16.856 21.6976 16.4695 21.904C16.083 22.1104 15.658 22.2347 15.2212 22.2692C14.7844 22.3036 14.3452 22.2473 13.9311 22.104C13.5171 21.9606 13.1371 21.7333 12.815 21.4361L10.3841 19.1555Z" fill="#212127" stroke-width="0.049" stroke-linejoin="round" stroke="#212127"/><path d="M3.3206 21.8027C3.57132 21.8027 3.81412 21.8421 4.04148 21.9127C5.0675 22.2343 5.75712 23.1678 5.75712 24.2427C5.75712 24.3447 5.8432 24.4309 5.94511 24.4309C6.04702 24.4309 6.1331 24.3447 6.1331 24.2427C6.12518 22.9011 7.22204 21.8027 8.56171 21.8027C8.66342 21.8027 8.7497 21.7165 8.7497 21.6144C8.7497 21.5126 8.66342 21.4262 8.56171 21.4262C7.22204 21.4341 6.12518 20.3357 6.12518 18.9944C6.12518 18.8923 6.0391 18.8059 5.9372 18.8059C5.83529 18.8059 5.74921 18.8923 5.74921 18.9944C5.74921 20.3357 4.65254 21.4341 3.31268 21.4341C3.21097 21.4341 3.12469 21.5205 3.12469 21.6224C3.12469 21.7244 3.21097 21.8027 3.3206 21.8027" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB"/><path d="M3.24759 9.58051C3.62367 9.58051 3.98787 9.63966 4.32892 9.74548C5.86795 10.2279 6.90238 11.6282 6.90238 13.2404C6.90238 13.3935 7.03149 13.5228 7.18436 13.5228C7.33722 13.5228 7.46634 13.3935 7.46634 13.2404C7.45447 11.2281 9.09976 9.58051 11.1093 9.58051C11.2618 9.58051 11.3912 9.45121 11.3912 9.29813C11.3912 9.14535 11.2618 9.01575 11.1093 9.01575C9.09976 9.02764 7.45447 7.38003 7.45447 5.368C7.45447 5.21492 7.32535 5.08533 7.17249 5.08533C7.01962 5.08533 6.8905 5.21492 6.8905 5.368C6.8905 7.38003 5.24551 9.02764 3.23572 9.02764C3.08315 9.02764 2.95374 9.15724 2.95374 9.31002C2.95374 9.4631 3.08315 9.58051 3.24759 9.58051" fill-rule="evenodd" clip-rule="evenodd" fill="#029ACB"/></svg>';
+TILE_SVG.aimv = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#mv_c0)"><path d="M23.4173 23.3237C22.8103 24.7535 21.1109 25.4001 19.6215 24.7679C18.1321 24.1356 17.4167 22.4641 18.0237 21.0342C18.6306 19.6044 20.33 18.9578 21.8194 19.59C23.3088 20.2222 24.0242 21.8938 23.4173 23.3237ZM23.4173 23.3237L26.714 15.5569C26.8539 16.2273 26.2184 18.5241 28.6315 20.0373" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round" stroke="#029ACB"/><path d="M17.7656 12.4719C18.469 12.4719 19.0626 12.4706 19.5332 12.5334C20.0223 12.5989 20.4771 12.744 20.8438 13.1086C21.2109 13.4738 21.3578 13.9271 21.4238 14.4153C21.4872 14.8843 21.4854 15.4757 21.4854 16.175V16.6829H20.1729V16.175C20.1729 15.4384 20.1718 14.9517 20.123 14.5911C20.0769 14.25 19.9994 14.1203 19.918 14.0393C19.8361 13.9579 19.7041 13.8803 19.3594 13.8342C18.9959 13.7857 18.5059 13.7844 17.7656 13.7844H4.125V17.6985C4.125 19.3927 4.1265 20.5972 4.25 21.511C4.37091 22.4054 4.59806 22.9225 4.97852 23.301C5.35955 23.68 5.88103 23.9071 6.78223 24.0276C7.70191 24.1505 8.91394 24.1516 10.6172 24.1516H13.6807C14.2767 24.1516 14.8126 24.1492 15.2969 24.1438V25.4553C14.7989 25.4609 14.2611 25.4641 13.6807 25.4641H10.6172C8.95087 25.4641 7.63527 25.4656 6.6084 25.3284C5.56297 25.1886 4.71856 24.8939 4.05273 24.2317C3.3866 23.569 3.08999 22.7281 2.94922 21.6868C2.81107 20.6646 2.8125 19.3554 2.8125 17.6985V12.4719H17.7656Z" fill="#212127"/><path d="M15 18.0586C15.625 18.4194 15.625 19.3215 15 19.6824L11.4844 21.7121C10.8594 22.073 10.0781 21.6219 10.0781 20.9002L10.0781 16.8407C10.0781 16.119 10.8594 15.668 11.4844 16.0288L15 18.0586Z" fill="#212127"/><path d="M21.3745 9.84129L20.7897 7.09024C20.4668 5.57089 18.9733 4.60101 17.4539 4.92396L4.61573 7.6528C3.09637 7.97575 2.12649 9.46923 2.44944 10.9886L3.03419 13.7396L21.3745 9.84129Z" stroke-width="2.625" stroke="#212127"/><g clip-path="url(#mv_c2)"><line x1="6.68541" y1="8.27406" x2="7.46508" y2="11.9421" stroke-width="1.219" stroke="#212127"/><line x1="11.2705" y1="7.29945" x2="12.0501" y2="10.9675" stroke-width="1.219" stroke="#212127"/><line x1="15.8555" y1="6.32496" x2="16.6352" y2="9.99302" stroke-width="1.219" stroke="#212127"/></g></g><defs><clipPath id="mv_c0"><rect width="29.9502" height="24.8219" fill="white" transform="translate(0 2.46423)"/></clipPath><clipPath id="mv_c2"><rect width="16.875" height="3.75" fill="white" transform="translate(2.42123 9.1803) rotate(-12)"/></clipPath></defs></svg>';
+TILE_SVG.seeall = '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="30" rx="15" fill="#029ACB" fill-opacity="0.1"/><circle cx="9.14" cy="15.68" r="1.714" fill="#212127"/><circle cx="15.14" cy="15.68" r="1.714" fill="#212127"/><circle cx="21.14" cy="15.68" r="1.714" fill="#212127"/></svg>';
+
+/* ═══════════════ data ═══════════════ */
+var TILES = [
+  { k:'reshape',  l:'Reshape',        hot:true },
+  { k:'retouch',  l:'Retouch' },
+  { k:'body',     l:'Body Reshape' },
+  { k:'makeup',   l:'Makeup' },
+  { k:'aive',     l:'AI Video Editor' },
+  { k:'faceswap', l:'Face Swap' },
+  { k:'enhance',  l:'Video Enhance' },
+  { k:'img2vid',  l:'Image to Video' },
+  { k:'img2img',  l:'Image to Image' },
+  { k:'objrem',   l:'Object Removal' },
+  { k:'aimv',     l:'AI MV', png:'icon_ai_mv.png' },
+  { k:'seeall',   l:'See all' }
+];
+
+/* Rails mirror the Figma Template node (1291:12774) exactly — same order, same titles,
+   same item list, same card sizes and gaps. Media comes from assets/images/launcher/<dir>/,
+   where every entry ships "<name>.jpg" (poster) + "<name>.mp4" (clip). */
+var LAUNCH = 'assets/images/launcher/';
+
+var SECTIONS = [
+  { title:'AI Tools', titleSm:true, dir:'AI Tools', gap:'g8', divider:true,
+    items:['AI Animation','AI Color','AI MV','Object Removal','AI Lighting','Face Swap',
+           'Image to Video','Video Denoise','Video Enhance','Video Expansion','AI Auto-Edit',
+           'Video Repair'] },
+
+  { title:'🧙‍♀️ Get Spooktacular!', wide:true, gap:'g10',
+    dir:'Category_ 13601600 - 🎬 Text to video motion prompter',
+    items:['Bubble Dream','Cat Belly Rub','Corn Chef','Egg Village','Fireworks',
+           'Fried Chicken Cat','Galaxy Fall','Geisha Purr-fection','Kitchen War','Meowboard',
+           'Polar Shred','Pride Party','Sky Bloom','The Corgi Express','Versailles Whiskers',
+           'Winter Elf'] },
+
+  { title:'🕺 Dance Moves', seeAll:true, gap:'g10',
+    dir:'04_Category_ 13601645 - 🕺 Dance Moves',
+    items:['B-Boy Dance','Dynamic Dance','Girls Hip Hop','Graceful Dance','Happy Dance','Hip Hop',
+           'Kawaii Dance ','Kungfu Dance','Love Dance','Playful Dance','Shaolin Kung Fu',
+           'Sway Dance','Y2K Dance'] },
+
+  { title:'Trending 🪄👻', gap:'g8',
+    dir:'02_Category_ 13601720 - Trending 🪄👻',
+    items:['Devil Transform','Digital Muse','Drape Ghost','Fear','Gloom Clown','Gothica',
+           'Halloween Spell','Haunting Doll','Holiday Fur-riends','Hooded Haunt','Killer Rush',
+           'Misty Witch','Pumpkin Pals','Pumpkin Transform','Spiderling','Spooklet',
+           'Vampire Aura','Witch Transform'] },
+
+  { title:'Gemini Trend', gap:'g8',
+    dir:'Category_ 13601784 - Summer Fun ☀️',
+    items:['Carrot Surreal','Melo Macaron','Milk Splash','Poolside Chic','Poolside Chill',
+           'Salad Mix','Summer It Girl','Summer Vacation','Sweet Editorial','Watermelon Surreal'] },
+
+  { title:'Holiday Season', gap:'g8',
+    dir:'03_Category_ 13601828 - 🫧 Aesthetic',
+    items:['Burning Bloom','Ethereal Bloom','Flower Dust','JuicyPop','Light Blooms',
+           'Meadow Mirage','Mediterranean Tea','Parisian Sweets','Shanghai Dream','When We Meet'] }
+];
+
+/* Red dot on the AI Agent tab: only when the agent has a new feature.
+   Off by default; set to true (or open with ?new=1) to show it. */
+var AGENT_HAS_NEW = /[?&]new=1(&|$)/.test(location.search);
+
+var TABS = [
+  { k:'nav_home',  l:'Home',      on:true },
+  { k:'nav_tpl',   l:'Templates' },
+  { k:'nav_agent', l:'AI Agent',  dot:AGENT_HAS_NEW, big:true, open:'agent' },   // chat screen of the agent prototype
+  { k:'nav_proj',  l:'Projects', open:'projects' },                   // its Projects screen
+  { k:'nav_set',   l:'Settings' }
+];
+
+/* Topic pills: the five from Figma C_1 (1278:138985), in Figma's order.
+   Sub-chips and the prompt each one types are lifted verbatim from the YCV AI Agent
+   prototype — https://ycv-ai-agent-prototype.vercel.app (its QUICK / VTOOLS tables and
+   quickPrompt()). "Video Editing" there is QUICK + VTOOLS, which is why it has 11. */
+var TOPICS = [
+  /* Vita 2026-12-10: Video Editing comes first in the chips row */
+  { l:'Video Editing', subs:[
+      /* the Tools half of Video Editing (Figma 1973-26106), after the Auto Edit set;
+         prompts match the agent prototype's toolScn / SCN.clips (Vita 2026-12-10) */
+      ['Video Enhance',        'Enhance the quality of my video'],
+      ['Object Removal',       'Remove the thing I don\u2019t want in this video'],
+      ['Relighting',           'Relight my video with warm sunset light'],
+      ['Video Denoise',        'Clean up the noise in my video'],
+      ['Video Expansion',      'Expand my video to 16:9'],
+      ['Long Video to Clips',  'Cut my long video into short clips'],
+      /* the launcher's own Video Editing features, names unchanged (Vita 2026-12-10).
+         Hidden for now (Vita 2026-12-10: 先 hide) — move them out of this comment to show them again.
+      ["Mosaic Blur", "Blur out the faces and plates in my video"],
+      ["Remove BG", "Remove the background from my video"],
+      ["Stabilize", "Stabilize my shaky video"],
+      ["Frame Interpolation", "Make my video smoother with frame interpolation"],
+      ["Speed", "Speed up the slow parts of my video"],
+      ["Reverse", "Play my video in reverse"],
+      ["Crop & Rotate", "Crop my video to 9:16 and straighten it"],
+      ["Filters", "Add a warm film filter to my video"],
+      ["Effects", "Add fun effects to my video"],
+      ["Stickers", "Add cute stickers to my video"],
+      ["Text", "Add a title text to my video"],
+      ["Adjust", "Brighten my video and boost the contrast"],
+      */
+    ] },
+  /* Vita 2026-12-10: Auto Edit is its own topic (the five styles); Video Editing keeps only tools */
+  { l:'Auto Edit', subs:[
+      ['Daily vlog',           'Make a daily vlog from my clips'],
+      ['Travel memo',          'Make a travel memo from my clips'],
+      ['Destination Guide',    'Make a destination guide from my clips'],
+      ['Kids & family',        'Make a sweet family video of the kids from my clips'],
+      ['Celebrate a moment',   'Make a birthday video from my clips']
+    ] },
+  /* AI Shorts: the nine Short styles from Figma 1465-9032 (Vita 2026-12-10) */
+  { l:'AI Shorts', subs:[
+      ['Cinematic Ad',          'Make a cinematic ad'],
+      ['Product Showcase Ad',   'Make a product showcase ad'],
+      ['Demo & Solution Ad',    'Make a demo & solution ad'],
+      ['UGC Demo',              'Make a UGC demo'],
+      ['Unboxing Ad',           'Make an unboxing ad'],
+      ['UGC Review',            'Make a UGC review'],
+      ['Pro Sports',            'Make a pro sports short'],
+      ['Action Short',          'Make an action short'],
+      ['Dance Short',           'Make a dance short']
+    ] },
+  { l:'Beauty', subs:[
+      ['Smoother',        'Smooth my skin all over'],
+      ['Face Smoother',   'Smooth the skin on my face'],
+      ['Eye Bag Removal', 'Remove my eye bags'],
+      ['Hair Color',      'Change my hair color in this video'],
+      ['Teeth Whitener',  'Whiten my teeth in this photo'],
+      ['Blush',           'Add a soft, natural blush in this photo']
+    ] },
+  { l:'AI Creation', subs:[
+      ['Image to Video',  'Turn this photo into a short video'],
+      ['Image to Image',  'Make a new image from this photo in a watercolor style'],
+      ['Motion Swap',     'Make me do the moves from this dance video'],
+      ['Text to Video',   'Make a cinematic video of an old wizard in a dark cave'],
+      ['Text to Image',   'Create an image of a surfer riding a wave at sunset'],
+      ['Restyle Video',   'Restyle my video to look like an anime']
+    ] },
+  { l:'Photo Editing', subs:[
+      ['Boost Color',        'Make the colors in my photo pop'],
+      ['Object Removal',     'Remove the thing I don\u2019t want in this shot'],
+      ['Enhance Quality',    'Enhance the quality of my photo'],
+      ['Replace Background', 'Replace the background in my photo'],
+      ['AI Lighting',        'Relight this photo with warm sunset light'],
+      ['AI Repair',  'Restore this old photo and fix the scratches']
+    ] },
+  /* AI MV: the three categories from Vita (2026-12-08); the prompts are sample copy and
+     match QUICK['AI MV'] / MVP in the agent prototype. */
+  { l:'AI MV', subs:[
+      ['Singing',         'Make a singing music video from my song'],
+      ['Storytelling',    'Make a storytelling music video from my song'],
+      ['Sing & Storying', 'Make a music video that mixes singing and story scenes from my song']
+    ] }
+];
+
+/* composer attachments (Figma non1) — the two sample clips in assets/images/.
+   Each ships a first-frame .jpg poster (made with ffmpeg) for when the clip cannot play. */
+var ATTACH = ['assets/images/agent_sample_01', 'assets/images/agent_sample_02'];
+
+/* ═══════════════ render ═══════════════ */
+(function () {                                   // Figma export: img_ycvlauncher_logo.png
+  var el = document.getElementById('logo'), im = document.createElement('img');
+  im.src = LAUNCH + 'img_ycvlauncher_logo.png'; im.alt = 'YouCam Video'; im.decoding = 'async';
+  im.onerror = function () { this.onerror = null; el.innerHTML = ICON.logo; };   // inline SVG fallback
+  el.appendChild(im);
+})();
+document.getElementById('credit-ico').innerHTML = ICON.credit;
+document.getElementById('hot-badge').innerHTML = ICON.hot;
+document.getElementById('tile-new-ico').innerHTML = ICON.plus_thumb;
+
+/* ═══════════════ launcher version A / B ═══════════════
+   B is this prototype's existing launcher. A follows ycv_new_library 4577:221906:
+   AI MV + AI Auto-Edit as the wide tiles, AI Agent as the first icon tile, and a
+   floating ＋ in the middle of the tab bar instead of the AI Agent tab. */
+var AB = 'b';
+/* locked to B; the stored value is ignored. ?ab=a still forces A for debugging. */
+var abq = (location.search.match(/[?&]ab=([ab])/i) || [])[1];
+if (abq) AB = abq.toLowerCase();
+function setAB(v) {
+  AB = v; document.body.dataset.ab = v;
+  try { localStorage.setItem('ycv-ab', v); } catch (e) {}
+  var sw = document.getElementById('ab-switch');
+  if (sw) Array.prototype.forEach.call(sw.children, function (b) { b.classList.toggle('on', b.dataset.v === v); });
+}
+
+(function buildTiles() {
+  var grid = document.getElementById('tiles-grid');
+  TILES.forEach(function (t) {
+    var b = document.createElement('button');
+    b.className = 'tile' + (t.k === 'aive' ? ' b-only' : '');   // A drops AI Video Editor for AI Agent
+    b.type = 'button'; b.dataset.k = t.k;
+    var ico = document.createElement('span'); ico.className = 'ico';
+    if (t.png) {
+      var pi = document.createElement('img');
+      pi.src = LAUNCH + t.png; pi.alt = ''; pi.decoding = 'async';
+      pi.onerror = function () { this.onerror = null; this.style.visibility = 'hidden'; };
+      ico.appendChild(pi);
+    } else {
+      ico.innerHTML = TILE_SVG[t.k];
+    }
+    var lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = t.l;
+    b.appendChild(ico); b.appendChild(lbl);
+    if (t.hot) { var h = document.createElement('span'); h.className = 'hot-badge'; h.innerHTML = ICON.hot; b.appendChild(h); }
+    b.setAttribute('aria-label', t.l);
+    grid.appendChild(b);
+  });
+  /* version A: AI Agent leads the grid and is a way into the agent prototype */
+  var ag = document.createElement('button');
+  ag.className = 'tile a-only'; ag.type = 'button'; ag.dataset.k = 'agent';
+  ag.setAttribute('aria-label', 'AI Agent');
+  ag.innerHTML = '<span class="ico">' + ICON.nav_agent + '</span>' +
+                 '<span class="lbl">AI Agent</span><span class="n-badge" aria-hidden="true">N</span>';
+  ag.addEventListener('click', function () { openAgent('agent'); });
+  grid.insertBefore(ag, grid.firstChild);
+})();
+
+
+/* ── media: poster + optional clip, loaded ≤2 at a time, on-screen first (2.6) ── */
+var VQ = { list: [], loading: 0 };
+
+function pump() {
+  VQ.list.forEach(function (v) {
+    if (v.dataset.vis && !v.dataset.loaded && VQ.loading < 2) {
+      VQ.loading++; v.dataset.loaded = '1';
+      v.src = v.dataset.src;
+      v.addEventListener('loadeddata', function () { VQ.loading--; pump(); }, { once: true });
+      v.addEventListener('error', function () { VQ.loading--; pump(); }, { once: true });
+      v.load();
+    }
+    if (v.dataset.vis && v.dataset.loaded && v.paused && !v.dataset.noAuto) {
+      var r = v.play(); if (r && r.catch) r.catch(function () {});
+    }
+  });
+}
+
+var VIO = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+  es.forEach(function (e) {
+    var v = e.target;
+    if (e.isIntersecting) { v.dataset.vis = '1'; }
+    else { v.dataset.vis = ''; if (!v.paused) v.pause(); }
+  });
+  pump();
+}, { threshold: 0.5 }) : null;
+
+function makeVideo(src) {
+  var v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;   // ALL before src
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+  v.setAttribute('webkit-playsinline', ''); v.setAttribute('preload', 'none');
+  v.dataset.src = src;
+  v.addEventListener('playing', function () { v.classList.add('live'); });
+  v.addEventListener('ended', function () {                 // iOS `loop` is unreliable
+    try { v.currentTime = 0; v.play(); } catch (e) {}
+  });
+  function noFull() {                                       // WKWebViews without inline playback
+    if (v.dataset.noAuto) return;
+    v.dataset.noAuto = '1'; v.pause(); v.classList.remove('live');
+    var exit = function () { try { if (v.webkitDisplayingFullscreen) v.webkitExitFullscreen(); } catch (e) {} };
+    exit(); setTimeout(exit, 60); setTimeout(exit, 300);
+  }
+  v.addEventListener('webkitbeginfullscreen', noFull);
+  v.addEventListener('webkitpresentationmodechanged', function () {
+    if (v.webkitPresentationMode === 'fullscreen') noFull();
+  });
+  VQ.list.push(v);
+  if (VIO) VIO.observe(v); else { v.dataset.vis = '1'; }
+  return v;
+}
+
+document.addEventListener('visibilitychange', function () { if (!document.hidden) pump(); });
+window.addEventListener('pageshow', pump);
+
+function mediaCard(poster, clip, alt, overCap) {
+  var box = document.createElement('span'); box.className = 'card';
+  var im = document.createElement('img');
+  im.className = 'pst'; im.src = poster; im.alt = alt || '';
+  im.loading = 'lazy'; im.decoding = 'async';
+  im.onerror = function () { this.onerror = null; this.style.visibility = 'hidden'; };
+  box.appendChild(im);
+  if (clip) box.appendChild(makeVideo(clip));
+  if (overCap) {
+    var c = document.createElement('span'); c.className = 'cap-over';
+    c.textContent = overCap; box.appendChild(c);
+  }
+  return box;
+}
+
+/* file stem -> URL, each path segment encoded (names carry spaces, & and ') */
+function assetURL(dir, stem, ext) {
+  return LAUNCH + encodeURIComponent(dir) + '/' + encodeURIComponent(stem) + ext;
+}
+
+(function buildSections() {
+  var host = document.getElementById('sections');
+  SECTIONS.forEach(function (s) {
+    var sec = document.createElement('section'); sec.className = 'sec';
+
+    var tt = document.createElement('div'); tt.className = 'sec-tt';
+    var h2 = document.createElement('h2');
+    if (s.titleSm) h2.className = 'sm';
+    h2.textContent = s.title; tt.appendChild(h2);
+    if (s.seeAll) {
+      var sa = document.createElement('button'); sa.type = 'button'; sa.className = 'see-all';
+      sa.appendChild(document.createTextNode('See all'));
+      var ar = document.createElement('span');
+      ar.innerHTML = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      sa.appendChild(ar); tt.appendChild(sa);
+    }
+    sec.appendChild(tt);
+
+    var rail = document.createElement('div');
+    rail.className = 'rail ' + s.gap + (s.wide ? ' wide' : '');
+
+    s.items.forEach(function (label) {
+      var stem = label.replace(/\s+$/, '');          // Figma keeps a trailing space on one label
+      var card = document.createElement('button');
+      card.type = 'button'; card.className = 'hf';
+      card.appendChild(mediaCard(
+        assetURL(s.dir, stem, '.jpg'),
+        assetURL(s.dir, stem, '.mp4'),
+        label,
+        s.wide ? label : null
+      ));
+      if (!s.wide) {
+        var c = document.createElement('div'); c.className = 'cap'; c.textContent = label;
+        card.appendChild(c);
+      }
+      card.setAttribute('aria-label', label);
+      rail.appendChild(card);
+    });
+
+    sec.appendChild(rail);
+    host.appendChild(sec);
+    if (s.divider) { var d = document.createElement('div'); d.className = 'divider'; host.appendChild(d); }
+  });
+  pump();
+})();
+
+/* AI MV tile — ai_mv.mp4 plays over ai_mv.jpg (a still of the clip); the still is what shows when
+   the clip cannot play (Low Power Mode, no inline playback, headless). Set MV_CLIP = null for the still only. */
+var MV_CLIP = LAUNCH + 'ai_mv.mp4';
+(function buildAiMv() {
+  var slot = document.getElementById('mv-thumb');
+  slot.classList.add('mv');
+  var ring = document.createElement('span'); ring.className = 'ring'; slot.appendChild(ring);
+  var im = document.createElement('img');                    // a still of the clip, not the icon
+  im.className = 'pst'; im.src = LAUNCH + 'ai_mv.jpg'; im.alt = ''; im.decoding = 'async';
+  im.onerror = function () { this.onerror = null; this.style.visibility = 'hidden'; };
+  slot.appendChild(im);
+  var seen = function () { slot.classList.add('seen'); };
+  if (MV_CLIP) {
+    var v = makeVideo(MV_CLIP);
+    v.addEventListener('playing', seen);
+    v.addEventListener('error', seen);                       // cannot play: the still, no endless ring
+    v.addEventListener('webkitbeginfullscreen', seen);
+    slot.appendChild(v); pump();
+    setTimeout(seen, 8000);                                  // blocked autoplay (Low Power Mode)
+  } else seen();
+})();
+
+/* version A's second wide tile plays the Auto-Edit intro clip, the same way AI MV does */
+var AUTO_CLIP = LAUNCH + 'feature_intro_autoclip_travel_memo_480x640_1500kb.mp4';
+(function autoEditTile() {
+  var slot = document.getElementById('auto-thumb'); if (!slot) return;
+  var im = document.createElement('img');
+  im.className = 'pst'; im.src = ATTACH[1] + '.jpg'; im.alt = ''; im.decoding = 'async';
+  im.onerror = function () { this.onerror = null; this.style.visibility = 'hidden'; };
+  slot.appendChild(im);
+  if (AUTO_CLIP) { slot.appendChild(makeVideo(AUTO_CLIP)); pump(); }
+})();
+
+(function buildTabs() {
+  var host = document.getElementById('tabs');
+  TABS.forEach(function (t) {
+    var b = document.createElement('button'); b.type = 'button';
+    b.className = 'tab' + (t.on ? ' on' : '');
+    if (t.dot) { var dt = document.createElement('span'); dt.className = 'dot'; b.appendChild(dt); }
+    var ico = document.createElement('span'); ico.className = 'ico';
+    ico.innerHTML = ICON[t.k + '_off']
+      ? '<span class="i-on">' + ICON[t.k] + '</span><span class="i-off">' + ICON[t.k + '_off'] + '</span>'
+      : ICON[t.k];
+    var lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = t.l;
+    b.appendChild(ico); b.appendChild(lbl);
+    if (t.k === 'nav_agent') {                             // version A draws a ＋ disc here instead
+      b.classList.add('fab');
+      var fb = document.createElement('span'); fb.className = 'fab-btn';
+      fb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+      b.appendChild(fb);
+    }
+    b.addEventListener('click', function () {
+      if (AB === 'a' && t.k === 'nav_agent') return;       // ＋ New Project: stays on the launcher
+      if (t.open) { openAgent(t.open); return; }           // screens that live in the agent prototype
+      Array.prototype.forEach.call(host.children, function (c) { c.classList.remove('on'); });
+      b.classList.add('on');
+    });
+    host.appendChild(b);
+  });
+})();
+
+(function abSwitch() {
+  var sw = document.getElementById('ab-switch');
+  if (sw) Array.prototype.forEach.call(sw.children, function (b) {
+    b.addEventListener('click', function () { setAB(b.dataset.v); });
+  });
+  setAB(AB);
+})();
+
+/* ═══════════════ link to the AI Agent prototype ═══════════════ */
+/* The iframe is versioned by the launcher's own URL: open the launcher with ?v=anything and
+   the agent reloads with it. With no ?v, the build stamp below is used — bump it on release.
+   ?fresh=1 adds a timestamp, for when the browser is holding on to an old copy. */
+var AGENT_BUILD = '20261209l';
+var AGENT_SRC = 'ycv-ai-agent-prototype-main/index.html?embed=1&v='
+              + ((location.search.match(/[?&]v=([^&]+)/) || [])[1]
+                 /* opened from disk the browser keeps its own copy of the iframe, and a
+                    file: URL's query is not always part of its cache key — so always stamp it */
+                 || (/[?&]fresh=1/.test(location.search) || location.protocol === 'file:'
+                     ? Date.now() : AGENT_BUILD))
+              + (/[?&]music=1/.test(location.search) ? '&music=1' : '');
+var agentFrame = null, agentReady = false, agentView = null;
+
+function agentInsets() {            // safe areas in layout px, as this frame resolved them (2.3)
+  var cs = getComputedStyle(document.documentElement);
+  return { st: parseFloat(cs.getPropertyValue('--safe-top')) || 0,
+           sb: parseFloat(cs.getPropertyValue('--safe-bot')) || 0 };
+}
+var agentHand = null;              // what the launcher composer is handing over, if anything
+function agentSend() {
+  if (!agentFrame || !agentReady || !agentView) return;
+  var i = agentInsets(), k = 390 / 320;          // insets in the iframe's own (390-wide) px
+  var msg = { ycv:'show', view:agentView, st:i.st * k, sb:i.sb * k, ab:AB };
+  if (agentHand) { msg.hand = agentHand; agentHand = null; }   // hand over once, not on every resize
+  agentFrame.contentWindow.postMessage(msg, '*');
+}
+function openAgent(view, hand) {
+  var layer = document.getElementById('agent-layer');
+  agentView = view;
+  if (hand) agentHand = hand;
+  if (!agentFrame) {
+    agentFrame = document.createElement('iframe');
+    agentFrame.title = 'AI Agent'; agentFrame.setAttribute('allow', 'autoplay; microphone');
+    agentFrame.src = AGENT_SRC;
+    layer.appendChild(agentFrame);
+  }
+  layer.classList.add('wait');                       // uncovered on the agent's 'shown'
+  clearTimeout(agentWaitT);
+  agentWaitT = setTimeout(function () { layer.classList.remove('wait'); }, 4000);   // an agent build that never answers
+  layer.classList.add('on'); layer.setAttribute('aria-hidden', 'false');
+  var sw = document.getElementById('ab-switch'); if (sw) sw.style.display = 'none';   // launcher-only control
+  agentSend();
+}
+var agentWaitT = 0;
+function closeAgent() {
+  var layer = document.getElementById('agent-layer');
+  layer.classList.remove('on'); layer.setAttribute('aria-hidden', 'true');
+  var sw = document.getElementById('ab-switch'); if (sw) sw.style.display = '';
+  agentView = null;
+}
+window.addEventListener('message', function (e) {
+  if (!agentFrame || e.source !== agentFrame.contentWindow || !e.data) return;
+  if (e.data.ycv === 'ready') { agentReady = true; agentSend(); }
+  if (e.data.ycv === 'home')  { closeAgent(); }
+  if (e.data.ycv === 'shown') { clearTimeout(agentWaitT); document.getElementById('agent-layer').classList.remove('wait'); }
+});
+window.addEventListener('resize', agentSend);
+
+/* ═══════════════ media picker (same sheet as the AI Agent prototype) ═══════════════
+   Tapping ＋ opens this; nothing is attached until something is picked here. */
+/* The same gallery the AI Agent prototype's picker shows, so both pickers hold identical
+   material. The images were lifted out of that file's inline data URIs into assets/images/picker. */
+var PICK_GSEC = [
+  ['Today', 'day', [['1545386673-7723f55e5490','0:21'],['510805e70a4d5530628653a8e1a73df0',null],['55254b856c0764bf04bd7b02eaab7b33',null],['1656466611069-6dbccda3406a','0:14'],['fd7fd7b28a2c898fb6b0ff7545ade759','0:18'],['1601134991665-a020399422e3','0:12']]],
+  ['Sat', 'party', [['1545696563-af8f6ec2295a','0:16'],['1600566209579-dd9691ed2ff0','0:11'],['1577998474517-7eeeed4e448a','0:09'],['1770135005669-0094609c733e','0:22'],['1583875762487-5f8f7c718d14','0:07']]],
+  ['Last weekend', 'kids', [['1770871821382-60ea99b0a941','0:19'],['1761662827034-13225b496e66','0:24'],['1630139026564-4a2bf5670879','0:13'],['1592753054398-9fa298d40e85','0:17']]],
+  ['Nov 20', 'fix', [['1543525469-65b61cc2bc06','1:48']]],
+  ['Nov 21', 'trip', [['b33857bbd2e2004ee9d442e0f21adf3e','0:24'],['1535471050552-d5a3fb50529f',null],['1589424987100-72303ec43d04',null],['0182413178c72c4f98a4fe501ba1075b','0:18'],['6ab06cc70f3f2def8319089dead71ad8','0:21'],['23e75120a3b3cf6eb149fe9d12e2e262','0:16'],['e6f585b1b1bc2077075951c821f18611','0:23'],['1760638260845-5d9cb690829b','0:19'],['1566371486037-6072a54daf1f','0:12']]],
+  ['Yesterday', 'food', [['fd7fd7b28a2c898fb6b0ff7545ade759','8:31'],['1614649672633-cb78b332a9a9','0:14'],['1775143904243-965ffff3e085','0:09'],['1780733434306-3839e3db07dd','0:11'],['1600326145359-3a44909d1a39','0:13'],['1755097791501-a5eef1e586d5','0:22'],['e91980b6113f646d2ddd4491964522bf','0:09']]],
+  ['Nov 19', 'shop', [['1511081692775-05d0f180a065','0:17'],['1601205741712-b261aff33a7d','0:21'],['1545418314-7ce0b9b53901','0:10'],['1792382873134-5e06dcbd9c3e','0:15'],['1587337657836-5084db88308c','0:12'],['3fceee1be9c538950a369753ecd401cd','0:31']]],
+  ['Nov 16', 'room', [['1583847268964-b28dc8f51f92','0:26'],['1757524503555-b62633f47670','0:18'],['1589834390005-5d4fb9bf3d32','0:14'],['1737898378296-94dc316cd443','0:16'],['1564078516393-cf04bd966897','0:11'],['6254fbb93a5e46ab6a31a3a768f00d53','0:27']]],
+  ['Nov 12', 'product', [['1764694187667-f28a05a52c0e','0:08'],['1615396899839-c99c121888b0','0:10'],['1608571423902-eed4a5ad8108','0:09'],['93e4716579855757067dc2ea2d36f553','0:14']]],
+];
+var PICK_POOL = (function () {
+  var out = [];
+  PICK_GSEC.forEach(function (g) {
+    g[2].forEach(function (it, k) {
+      out.push({ id: it[0], jpg: 'assets/images/picker/' + it[0] + '.webp', mp4: null,
+                 d: it[1], t: g[1], sec: k === 0 ? g[0] : null });
+    });
+  });
+  if (out.length > 4) {                                   // 4th thumb reads oddly early: send it last
+    var m = out[3];
+    if (m.sec && out[4] && !out[4].sec) out[4].sec = m.sec;
+    m.sec = null; out.splice(3, 1); out.push(m);
+  }
+  return out;
+})();
+
+function openLauncherPicker(onAdd) {
+  var host = document.getElementById('agent-layer').parentNode;
+  var sel = [];
+  var scrim = document.createElement('div'); scrim.className = 'lpick-scrim';
+  var sh = document.createElement('div'); sh.className = 'lpick'; sh.dataset.f = 'v';
+
+  var cells = PICK_POOL.map(function (it, i) {
+    /* the AI Agent picker hides its date headers, so this one carries none either */
+    return '<button class="lgi' + (it.d ? ' vid' : '') + '" data-i="' + i + '" type="button">' +
+             '<img src="' + it.jpg + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
+             '<span class="rz">' + (i % 7 === 3 ? '1920 x 1080' : '1080 x 1920') + '</span>' +
+             (it.d ? '<span class="du">' + it.d + '</span>' : '') +
+           '</button>';
+  }).join('');
+
+  sh.innerHTML =
+    '<div class="lpk-hd"><button type="button" class="lpk-x" aria-label="Close">✕</button>' +
+      '<span class="lpk-tab on">Recents</span><span class="lpk-tab">Project</span>' +
+      '<span class="lpk-cam"><svg viewBox="0 0 24 24" fill="#03ADE2"><path d="M9.5 4h5l1.2 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.3L9.5 4z"/><circle cx="12" cy="13" r="3.6" fill="#fff"/></svg></span></div>' +
+    '<div class="lpk-seg"><button type="button" class="on" data-f="v">Videos</button>' +
+      '<button type="button" data-f="p">Photos</button><button type="button" data-f="l">Live Photos</button></div>' +
+    '<div class="lpk-up"><div><b>Remove time constraints</b><i>Upgrade for unlimited video length</i></div>' +
+      '<button type="button">Upgrade</button></div>' +
+    '<div class="lpk-grid">' + cells + '<div class="lpk-empty">No Live Photos</div></div>' +
+    '<div class="lpk-sf"><div class="lpk-top"><div class="lpk-t"><b>Selected Items</b><i>0 item(s) selected</i></div>' +
+      '<button type="button" class="lpk-next" disabled>Next &gt;</button></div><div class="lpk-tray"></div></div>';
+
+  var close = function () {
+    sh.style.animation = 'lpickin .22s reverse both'; scrim.style.opacity = 0;
+    setTimeout(function () { sh.remove(); scrim.remove(); }, 210);
+  };
+  var tray = sh.querySelector('.lpk-tray'), lab = sh.querySelector('.lpk-t i'),
+      next = sh.querySelector('.lpk-next');
+
+  function sync() {
+    lab.textContent = sel.length + ' item(s) selected';
+    next.disabled = !sel.length;
+    tray.innerHTML = '';
+    sel.forEach(function (i) {
+      var w = document.createElement('span'); w.className = 'lpk-th';
+      var im = document.createElement('img'); im.src = PICK_POOL[i].jpg; im.alt = '';
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'lpk-rm';
+      x.setAttribute('aria-label', 'Remove');
+      x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#49C6EF" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+      x.addEventListener('click', function () { toggle(i); });
+      w.appendChild(im); w.appendChild(x); tray.appendChild(w);
+    });
+  }
+  function toggle(i) {
+    var k = sel.indexOf(i);
+    if (k >= 0) sel.splice(k, 1); else sel.push(i);
+    Array.prototype.forEach.call(sh.querySelectorAll('.lgi'), function (b) {
+      b.classList.toggle('on', sel.indexOf(+b.dataset.i) >= 0);
+    });
+    sync();
+  }
+
+  sh.querySelector('.lpk-x').addEventListener('click', close);
+  scrim.addEventListener('click', close);
+  Array.prototype.forEach.call(sh.querySelectorAll('.lpk-seg button'), function (b) {
+    b.addEventListener('click', function () {
+      sh.dataset.f = b.dataset.f;
+      Array.prototype.forEach.call(sh.querySelectorAll('.lpk-seg button'), function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+  Array.prototype.forEach.call(sh.querySelectorAll('.lgi'), function (b) {
+    b.addEventListener('click', function () { toggle(+b.dataset.i); });
+  });
+  next.addEventListener('click', function () {
+    var items = sel.map(function (i) { return PICK_POOL[i]; });
+    close(); setTimeout(function () { onAdd(items); }, 230);
+  });
+
+  host.appendChild(scrim); host.appendChild(sh); sync();
+}
+
+/* ═══════════════ composer: C_1 ⇄ C_2 ═══════════════ */
+(function composer() {
+  var chips    = document.getElementById('chips');
+  var pin      = document.getElementById('chips-pin');
+  var scroller = document.getElementById('chips-scroll');
+  var row      = document.getElementById('chips-row');
+  var prompt   = document.getElementById('prompt');
+  var send     = document.getElementById('btn-send');
+  var addBtn   = document.getElementById('btn-add');
+  var attachRow= document.getElementById('attach-row');
+  var slash    = document.getElementById('slash');
+  var PH_DEFAULT = prompt.getAttribute('placeholder');
+  var subPrompt  = '';      // the full sentence the picked sub-chip stands for
+
+  /* 'Kids & family' -> /kids-family */
+  function slashOf(label) {
+    return '/' + label.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-+|-+$/g, '');
+  }
+  function setSlash(label, text) {
+    // with a token in front the field shows no hint at all — typing after it is optional
+    if (label) { slash.textContent = slashOf(label); slash.hidden = false;
+                 subPrompt = text; prompt.placeholder = ''; }
+    else       { slash.textContent = ''; slash.hidden = true;
+                 subPrompt = ''; prompt.placeholder = PH_DEFAULT; }
+  }
+  var picked   = null;    // topic object, or null = C_1
+  var pickedSub= null;
+  var attachN  = 0;
+  var EASE = 'cubic-bezier(.22,.61,.36,1)';
+
+  function syncChipFades() {
+    var max = scroller.scrollWidth - scroller.clientWidth;
+    scroller.classList.toggle('fade-l', scroller.scrollLeft > 1);
+    scroller.classList.toggle('fade-r', max > 1 && scroller.scrollLeft < max - 1);
+  }
+  scroller.addEventListener('scroll', syncChipFades, { passive:true });
+  window.addEventListener('resize', syncChipFades);
+
+  function syncSend() {
+    // a picked token is enough to send, with or without extra typing; media alone is not —
+    // the agent has nothing to act on until a skill is picked or a prompt is written
+    send.classList.toggle('on', prompt.value.trim().length > 0 || !slash.hidden);
+  }
+
+  function chip(label, cls, onTap, withX) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (cls ? ' ' + cls : '');
+    var t = document.createElement('span'); t.textContent = label; b.appendChild(t);
+    if (withX) { var x = document.createElement('span'); x.className = 'x'; x.textContent = '✕'; b.appendChild(x); }
+    b.addEventListener('click', onTap);
+    return b;
+  }
+
+  /* Scroll so `el` ends 16px before the right edge of the strip — the same gutter the row
+     already carries. Whatever sits before it keeps showing on the left and the mask fades
+     it out as it slides under the pinned pill. */
+  var GUTTER_R = 16;
+  function scrollChipLeft(el) {
+    var want = scroller.scrollLeft + (el.getBoundingClientRect().right - scroller.getBoundingClientRect().right) + GUTTER_R;
+    var max  = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    want = Math.min(Math.max(0, want), max);
+    if (Math.abs(scroller.scrollLeft - want) < 1) return false;
+    if (scroller.scrollTo) scroller.scrollTo({ left: want, behavior: 'smooth' });
+    else scroller.scrollLeft = want;
+    return true;
+  }
+
+  /* Rebuild on a topic change, then FLIP: the pill that was tapped slides from where it was
+     to where it now lives, instead of jumping. One single move — no pre-scroll, or the pill
+     would travel twice. */
+  var DUR = 320;
+  /* A copy of the pinned pill, left floating where it stood so it can slide out on its own
+     while the topic list slides back in. Removed when its animation ends. */
+  function ghostPin() {
+    var el = pin.firstChild; if (!el || !el.animate) return;
+    var r = el.getBoundingClientRect(), host = chips.getBoundingClientRect();
+    var g = el.cloneNode(true);
+    g.style.cssText = 'position:absolute;left:' + (r.left - host.left) + 'px;top:' + (r.top - host.top) +
+                      'px;margin:0;pointer-events:none;z-index:3';
+    chips.style.position = chips.style.position || 'relative';
+    chips.appendChild(g);
+    g.animate([{ opacity:1, transform:'translateX(0)' }, { opacity:0, transform:'translateX(-12px)' }],
+              { duration:DUR, easing:EASE }).onfinish = function () { g.remove(); };
+  }
+
+  /* The composer is cleared on every topic open/close, so its height goes back to one line
+     FIRST — before anything is measured. Otherwise the row settles a few px after the FLIP
+     has already started and the pill appears to drop. */
+  function resetPromptHeight() { prompt.style.height = '20px'; }
+
+  /* Topic open / close (Vita, 2026-12-09). The main pill reads as ONE element: it travels
+     between its slot in the list and the pinned slot, changing colour on the way — no copy
+     fading out beside it.
+       open  : the pill moves left (MOVE); the sub-chips wait for it to land, then slide in.
+       close : the sub-chips fade out at once (SUB_OUT); then the topic list is put back where
+               it was and the pill travels home while the others fade in around it. */
+  var SUB_IN = 240, SUB_OUT = 140, chipBusy = false, openScroll = 0;
+  /* The pill's travel time follows the distance it covers (Vita, 2026-12-09): a neighbour
+     takes 0.16s, a pill from the far end up to 0.42s — roughly constant speed, not constant
+     time. The sub-chips start half-way through the move (0.1s at the old fixed 0.2s). */
+  function moveMs(d) { return Math.round(Math.min(420, Math.max(160, 120 + Math.abs(d) * 0.6))); }
+
+  function rebuild(anchorEl, build, findTarget) {
+    if (chipBusy) return;
+    var closing = !!(anchorEl && anchorEl.parentNode === pin);
+    if (closing && row.animate && row.children.length) {
+      chipBusy = true;
+      var out = row.animate([{ opacity:1 }, { opacity:0 }], { duration:SUB_OUT, easing:'linear', fill:'forwards' });
+      var go = function () {
+        if (!chipBusy) return; chipBusy = false;
+        try { out.cancel(); } catch (e) {}
+        swapChips(anchorEl, build, findTarget, true);
+      };
+      out.onfinish = go; setTimeout(go, SUB_OUT + 120);      // the timer covers a throttled tab
+      return;
+    }
+    swapChips(anchorEl, build, findTarget, closing);
+  }
+
+  function swapChips(anchorEl, build, findTarget, closing) {
+    resetPromptHeight();
+    var from = anchorEl ? anchorEl.getBoundingClientRect().left : null;
+    var a = anchorEl ? getComputedStyle(anchorEl) : null;
+    var was = a ? { bg:a.backgroundColor, fg:a.color } : null;
+    if (!closing) openScroll = scroller.scrollLeft;          // where the list stood when it was left
+    row.innerHTML = ''; pin.innerHTML = ''; scroller.scrollLeft = 0;
+    build();
+    if (closing) { scroller.scrollLeft = openScroll; syncChipFades(); }   // every pill back in its place
+    var target = findTarget();
+    if (!target || !target.animate) return;
+    var d = (from == null) ? 0 : from - target.getBoundingClientRect().left;
+    var b = getComputedStyle(target);
+    var k0 = { transform:'translateX(' + d + 'px)' }, k1 = { transform:'translateX(0)' };
+    if (was) { k0.backgroundColor = was.bg; k0.color = was.fg; k1.backgroundColor = b.backgroundColor; k1.color = b.color; }
+    var MOVE = moveMs(d), SUB_DELAY = Math.round(MOVE / 2);
+    target.style.position = 'relative'; target.style.zIndex = '3';       // rides over its neighbours
+    target.animate([k0, k1], { duration:MOVE, easing:EASE }).onfinish = function () {
+      target.style.position = ''; target.style.zIndex = '';
+    };
+    if (!closing) {
+      var x = target.querySelector('.x');
+      if (x && x.animate) x.animate([{ opacity:0 }, { opacity:.9 }], { duration:MOVE, easing:'linear' });
+      /* the sub-chips hold back 0.1s (Vita: 0.2 felt slow), then slide in from the right */
+      row.animate([{ opacity:0, transform:'translateX(20px)' }, { opacity:1, transform:'translateX(0)' }],
+                  { duration:SUB_IN, delay:SUB_DELAY, easing:EASE, fill:'backwards' });
+    } else {
+      Array.prototype.forEach.call(row.children, function (c) {
+        if (c !== target && c.animate) c.animate([{ opacity:0 }, { opacity:1 }], { duration:MOVE, easing:'linear' });
+      });
+    }
+  }
+
+  function topicChip(t) {
+    var b = chip(t.l, '', function () {
+      /* no pre-scroll: the FLIP below carries the pill straight to the pinned slot */
+      rebuild(b, function () { picked = t; pickedSub = null; prompt.value = ''; setSlash(null); syncSend(); paint(); },
+              function () { return pin.firstChild; });
+    });
+    b.dataset.topic = t.l;
+    return b;
+  }
+
+  function paint() {
+    chips.classList.toggle('has-pin', !!picked);
+    if (!picked) { TOPICS.forEach(function (t) { row.appendChild(topicChip(t)); }); return; }
+
+    var was = picked.l;
+    var on = chip(picked.l, 'topic-on', function () {
+      rebuild(on, function () { picked = null; pickedSub = null; prompt.value = ''; setSlash(null); syncSend(); paint(); },
+              function () { return row.querySelector('[data-topic="' + was + '"]'); });
+    }, true);
+    pin.appendChild(on);                                  // pinned: never scrolls
+
+    picked.subs.forEach(function (pair) {
+      var label = pair[0], text = pair[1];
+      var b = chip(label, 'sub' + (pickedSub === label ? ' sub-on' : ''), function () {
+        // sub-chips only toggle a class — no rebuild
+        pickedSub = (pickedSub === label) ? null : label;
+        Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) { c.classList.remove('sub-on'); });
+        if (pickedSub) { b.classList.add('sub-on'); scrollChipLeft(b); }   // glide into the first slot
+        // the chip becomes a /slash token; the textarea stays empty for the user to type into
+        chipFill = true;
+        setSlash(pickedSub ? label : null, text);
+        prompt.value = '';
+        prompt.dispatchEvent(new Event('input'));
+        chipFill = false;
+      });
+      row.appendChild(b);
+    });
+  }
+
+  /* every repaint re-measures, so the end fades are right before the first scroll */
+  var _paint = paint;
+  paint = function () { _paint.apply(this, arguments); syncChipFades(); };
+
+  function render() { row.innerHTML = ''; pin.innerHTML = ''; paint(); }
+
+  /* ＋ opens the picker; the thumbnails only appear once something is chosen there */
+  var attachItems = [];          // what the picker handed over, in order, for the chat
+  function addAttach(item) {
+    attachN++; attachItems.push(item);
+    var wrap = document.createElement('span'); wrap.className = 'attach';
+    var th = document.createElement('span'); th.className = 'th';
+    var a = document.createElement('img');
+    a.className = 'pst'; a.src = item.jpg; a.alt = 'Attached clip'; a.decoding = 'async';
+    a.onerror = function () { this.onerror = null; this.style.visibility = 'hidden'; };
+    th.appendChild(a);
+    if (item.mp4) th.appendChild(makeVideo(item.mp4));
+    wrap.appendChild(th); pump();
+    var x = document.createElement('span'); x.className = 'x'; x.textContent = '✕';
+    x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Remove attachment');
+    x.addEventListener('click', function (e) {
+      e.stopPropagation(); wrap.remove(); attachN--;
+      var k = attachItems.indexOf(item); if (k >= 0) attachItems.splice(k, 1);
+      attachRow.classList.toggle('on', attachN > 0); syncSend();
+    });
+    wrap.appendChild(x);
+    attachRow.appendChild(wrap);
+    attachRow.classList.add('on');
+    syncSend();
+  }
+  addBtn.addEventListener('click', function () {
+    openLauncherPicker(function (items) { items.forEach(addAttach); });
+  });
+
+  /* Backspace with nothing typed removes the token, the way a real command chip behaves */
+  prompt.addEventListener('keydown', function (e) {
+    if (e.key !== 'Backspace' || slash.hidden || prompt.value !== '') return;
+    e.preventDefault();
+    pickedSub = null;
+    Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) { c.classList.remove('sub-on'); });
+    setSlash(null); syncSend();
+  });
+
+  var chipFill = false;          // true while a sub-chip is writing into the prompt
+  prompt.addEventListener('input', function () {
+    if (!chipFill) {
+      prompt.style.height = '20px';
+      prompt.style.height = Math.min(prompt.scrollHeight, 72) + 'px';
+    }
+    syncSend();
+  });
+
+  /* Send hands the composer over to the AI Agent: the prompt, how many clips were attached
+     and which topic/sub-chip was picked. The agent opens on that conversation. */
+  send.addEventListener('click', function () {
+    if (!send.classList.contains('on')) return;
+    if (send.animate) send.animate([{ transform:'scale(1)' }, { transform:'scale(.8)' }, { transform:'scale(1)' }], { duration:260 });
+    /* the agent matches on the sentence, so the token expands back to it and anything the
+       user typed is appended — the scenario matching the launcher has always done is intact */
+    var typed = prompt.value.trim();
+    var outText = subPrompt ? (typed ? subPrompt + ' ' + typed : subPrompt) : typed;
+    var hand = { text: outText, n: attachN,
+                 goal: picked ? picked.l : null, quick: pickedSub || null,
+                 /* the sentence the picked chip stands for, so the chat can show it as /command again */
+                 sub: subPrompt || null,
+                 /* the exact stills the user picked, as the iframe will see them */
+                 atts: attachItems.map(function (it) { return { src: '../' + it.jpg, d: it.d || null }; }) };
+    openAgent('agent', hand);
+    setTimeout(function () {                      // leave the launcher composer clean behind the overlay
+      prompt.value = ''; setSlash(null); prompt.dispatchEvent(new Event('input'));
+      attachRow.innerHTML = ''; attachRow.classList.remove('on'); attachN = 0; attachItems = []; syncSend();
+    }, 260);
+  });
+
+  render();
+  syncSend();
+
+  /* ?music=1 — jump straight into the agent so the music card can be checked. Debug only. */
+  if (/[?&]music=1/.test(location.search)) setTimeout(function () { openAgent('agent'); }, 100);
+})();
+
+/* ═══════════════ 2.3 mobile scale + safe-area ═══════════════ */
+(function () {
+  var MOBILE_MAX = 480, DESIGN_W = 320, root = document.documentElement;
+  var BOTTOM_BAR_INCLUDES_HOME_INDICATOR = true;   // nav_home carries 22px of bottom padding (project doc §0.3)
+  var FRAME_HEIGHT = 'lvh';                        // project doc §2.1
+  var PHONE_STATUS_BAR = 'none';                   // project doc §0.4
+  var STATUS_BAR_OFFSET = 0;
+
+  // Screen heights whose safe-top band is known from a ?safe readout inside the wrapper app (skill 2.3).
+  // Unused while PHONE_STATUS_BAR = 'none'; kept so turning the bar on later needs no new code.
+  var SB_SCREEN_HEIGHTS = [844, 852];
+
+  // Legacy fallback (priority 3) — filled only from the skill's device table. Do NOT change by reasoning.
+  var AUTO_RULE = { webview: 'env', safari: 'env', other: 'env' };
+
+  // Notch models that report inset 0 inside the wrapper app while the page sits under the notch.
+  var NOTCH_HEIGHTS = [812, 896], NOTCH_FALLBACK = 44;
+
+  function readInset(side) {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-' + side + ', 0px)';
+    document.body.appendChild(d);
+    var v = parseFloat(getComputedStyle(d).paddingTop) || 0;
+    d.remove(); return v;
+  }
+
+  function apply() {
+    var frame = document.getElementById('frame');
+    if (window.innerWidth > MOBILE_MAX) {
+      frame.style.transform = ''; frame.style.removeProperty('height'); frame.classList.remove('sb-on');
+      root.style.removeProperty('--mob-scale');
+      root.style.removeProperty('--safe-top'); root.style.removeProperty('--safe-bot');
+      return;
+    }
+    var insetTop = readInset('top'), insetBot = readInset('bottom'), scale = window.innerWidth / DESIGN_W;
+    var ua = navigator.userAgent, ios = /iP(hone|ad)/.test(ua);
+    var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var envType = ios ? (standalone ? 'standalone' : (/Safari\//.test(ua) ? 'safari' : 'webview')) : 'other';
+
+    var inj = (window.__insets && typeof window.__insets.top === 'number') ? window.__insets : null;
+
+    var q = (location.search.match(/[?&]top=([^&]*)/) || [])[1] || 'auto';
+    var mode = q === 'auto' ? (AUTO_RULE[envType] || 'env') : q;
+    var topPad = mode === 'env' ? insetTop : (isFinite(parseFloat(mode)) ? parseFloat(mode) : insetTop);
+    var fb = !inj && q === 'auto' && envType === 'webview' && insetTop === 0 && NOTCH_HEIGHTS.indexOf(screen.height) >= 0;
+    if (fb) topPad = NOTCH_FALLBACK;
+    /* Safari and standalone sometimes report 0 for the top inset even though the page is drawn
+       under the notch / Dynamic Island, which puts the logo under the clock. Fall back on the
+       screen height when that happens; ?top= still wins. */
+    var IOS_TOP = { 812:47, 844:47, 852:59, 896:47, 926:47, 932:59, 956:59 };
+    if (ios && q === 'auto' && topPad === 0 && screen.height >= 812) {
+      topPad = IOS_TOP[screen.height] || 47;
+    }
+    if (inj && q === 'auto') { topPad = inj.top; if (typeof inj.bottom === 'number') insetBot = inj.bottom; }
+
+    frame.style.transform = 'scale(' + scale + ')';
+    root.style.setProperty('--mob-scale', scale);
+    root.style.setProperty('--safe-top', (topPad / scale) + 'px');
+    root.style.setProperty('--safe-bot', (BOTTOM_BAR_INCLUDES_HOME_INDICATOR ? 0 : insetBot / scale) + 'px');
+    if (FRAME_HEIGHT === 'inner') frame.style.setProperty('height', (window.innerHeight / scale) + 'px', 'important');
+    else frame.style.removeProperty('height');
+
+    var sbQ = (location.search.match(/[?&]sb=([01])/) || [])[1];
+    var sbOn = sbQ === '1' || (sbQ !== '0' && PHONE_STATUS_BAR === 'figma' && envType === 'webview' && topPad > 0 &&
+               SB_SCREEN_HEIGHTS.indexOf(screen.height) >= 0 && !(inj && inj.statusBar === 'visible'));
+    frame.classList.toggle('sb-on', sbOn);
+    root.style.setProperty('--sb-offset', STATUS_BAR_OFFSET + 'px');
+
+    if (/[?&]safe(&|=|$)/.test(location.search)) {
+      var b = document.getElementById('safe-dbg') ||
+              document.body.appendChild(Object.assign(document.createElement('div'), { id: 'safe-dbg' }));
+      b.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;font:11px/1.3 monospace;background:rgba(0,0,0,.8);color:#fff;padding:3px 6px;border-radius:4px;pointer-events:none;white-space:pre';
+      b.textContent = 'inset ' + insetTop + '/' + insetBot + ' · screen ' + screen.width + 'x' + screen.height +
+                      ' · inner ' + window.innerWidth + 'x' + window.innerHeight + ' · ' + envType +
+                      ' · injected=' + (inj ? (inj.top + (inj.build ? ' b' + inj.build : '')) : 'no') +
+                      ' · top=' + q + (fb ? '(fallback)' : '') + '→' + topPad +
+                      ' · sb=' + (sbOn ? 'on' : 'off') + '\n' + ua;
+    }
+  }
+  /* no pinch-zoom and no double-tap zoom: the prototype is a fixed 320 design */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive:false });
+  });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive:false });
+
+  apply();
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', apply);
+  /* iOS reports env(safe-area-inset-*) as 0 until the first layout settles, which is why the
+     band only appeared after a reload. Re-measure a few times after load, and on return. */
+  [60, 250, 600, 1200].forEach(function (t) { setTimeout(apply, t); });
+  window.addEventListener('load', apply);
+  window.addEventListener('pageshow', apply);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', apply);
+})();
+
+/* ═══════════════ update check ═══════════════
+   Asks the server for this file's ETag (never the cache). When it differs from the one the
+   running page was served with, a pill appears; tapping it reloads everything, iframe and all.
+   No version to bump by hand — publishing a new file is enough. */
+(function updateCheck() {
+  if (location.protocol === 'file:' || !window.fetch) return;
+  var url = location.pathname, seen = null, pill = null;
+
+  function tagOf(r) { return r.headers.get('etag') || r.headers.get('last-modified'); }
+
+  function show() {
+    if (pill) return;
+    pill = document.createElement('button');
+    pill.type = 'button';
+    pill.textContent = '新版本 · 點一下更新';
+    pill.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:999;' +
+      'border:0;border-radius:18px;padding:9px 16px;background:#212127;color:#fff;' +
+      'font:600 13px/1 -apple-system,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer';
+    pill.addEventListener('click', function () {
+      location.replace(location.pathname + '?fresh=1');
+    });
+    document.body.appendChild(pill);
+  }
+
+  function check() {
+    fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var t = tagOf(r); if (!t) return;
+      if (seen === null) { seen = t; return; }
+      if (t !== seen) show();
+    }).catch(function () {});
+  }
+
+  check();
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+})();
+</script>
+</body>
+</html>
