@@ -106,7 +106,7 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
 .composer-title {
   height:36px; display:flex; align-items:center; justify-content:center;
   width:100%; font-size:15px; font-weight:700; letter-spacing:.2px; white-space:nowrap;   /* Figma: SF Pro Bold 15 / +.2 */
-  background-image:linear-gradient(94.4deg, #0073b5 8.98%, #b978ff 50.1%, #0073b5 92.85%);
+  background-image:linear-gradient(90deg, #00599e 0%, #1bade2 100%);   /* Figma 1946-112273 */
   -webkit-background-clip:text; background-clip:text; color:transparent;
 }
 .input-wrap { width:288px; padding-top:2px; }
@@ -114,14 +114,22 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
   background:var(--card); border-radius:16px; padding:8px 0;
   filter:drop-shadow(0 4px 6px rgba(213,60,255,.1));
 }
-.input-type { padding:0 12px 8px; min-height:22px; }
+.input-type { padding:0 12px 8px; min-height:22px; display:flex; align-items:flex-start; gap:4px; }
+/* Figma 1875-436165: the picked sub-chip shows as a #28b1de semibold command token. It is
+   not part of the textarea's value — the user keeps typing to the right of it. */
+.slash {
+  flex:0 0 auto; height:20px; display:flex; align-items:center; white-space:nowrap;
+  font-size:13px; font-weight:600; line-height:1.5; letter-spacing:.2px;
+  color:var(--accent-2); user-select:none; -webkit-user-select:none;
+}
+.slash[hidden] { display:none; }
 .prompt {
-  width:100%; border:0; outline:0; resize:none; background:transparent; display:block;
+  flex:1 1 auto; min-width:0; border:0; outline:0; resize:none; background:transparent; display:block;
   /* longhands, not the `font:` shorthand: `inherit` is not a legal family inside it, so the
      whole declaration was being dropped and the textarea fell back to the browser's 13.3px */
-  font-family:inherit; font-weight:400; font-size:14px; line-height:1.5;
+  font-family:inherit; font-weight:400; font-size:13px; line-height:1.5;
   letter-spacing:.2px; color:var(--text);
-  height:42px; max-height:84px; overflow:hidden;
+  height:20px; max-height:80px; overflow:hidden;   /* one line (13 x 1.5); grows on input */
 }
 .prompt::placeholder { color:var(--text); opacity:.5; }
 
@@ -173,19 +181,52 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
   flex:1 1 auto; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
   /* 16px gutter on BOTH sides: a scroll container's own padding survives to the scroll end,
      so the last pill still clears the screen edge when the strip is scrolled all the way. */
-  padding:5px 16px; margin:-5px 0;            /* vertical room so pill shadows are not clipped */
+  /* the right gutter lives on .chips-row, not here: the pills sit in an inner flex wrapper,
+     and a scroll container's right padding is dropped at the scroll end when it does. */
+  padding:5px 0 5px 16px; margin:-5px 0;      /* vertical room so pill shadows are not clipped */
 }
 .chips.has-pin .chips-scroll { padding-left:2px; }   /* 2 + 2 = Figma's 4px gap after the pin */
 .chips-scroll::-webkit-scrollbar { display:none; }
-/* once the sub-chips have been scrolled, the tail of the previous pill stays visible for a
-   moment and fades out as it slides under the pinned pill.
-   A mask (not a colour overlay) because the backdrop is an image, not a flat colour. */
-.chips.has-pin .chips-scroll.scrolled {
+/* while the pinned strip overflows, its ends fade in and out: left once something has been
+   scrolled under the pinned pill, right while pills remain off-screen.
+   A mask (not a colour overlay) because the backdrop is an image, not a flat colour.
+   Longhands with -webkit-, never the `mask:` shorthand — it can fail to parse. */
+.chips.has-pin .chips-scroll {
+  transition:-webkit-mask-image .18s linear, mask-image .18s linear;
+}
+.chips.has-pin .chips-scroll.fade-l {
   -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px);
           mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px);
 }
+.chips.has-pin .chips-scroll.fade-r {
+  -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(90deg, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+.chips.has-pin .chips-scroll.fade-l.fade-r {
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+/* nothing picked yet: the strip still runs off the right edge, so it fades out there too
+ */
+.chips:not(.has-pin) .chips-scroll { transition:-webkit-mask-image .18s linear, mask-image .18s linear; }
+.chips:not(.has-pin) .chips-scroll.fade-r {
+  -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(90deg, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+/* ...and on the left once pills have been scrolled off that side, same as the right */
+.chips:not(.has-pin) .chips-scroll.fade-l {
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px);
+          mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px);
+}
+.chips:not(.has-pin) .chips-scroll.fade-l.fade-r {
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+          mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.35) 12px, #000 34px, #000 calc(100% - 34px), rgba(0,0,0,.35) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
 /* the pills live in an inner row so a FLIP slide can move them without touching scrollLeft */
-.chips-row { display:flex; gap:4px; align-items:center; will-change:transform; }
+.chips-row { display:flex; gap:4px; align-items:center; will-change:transform;
+             /* max-content so the row's own box wraps the pills — otherwise it is stretched to
+                the scroller's width, the pills overflow it and its padding adds no scroll room */
+             width:max-content; padding-right:16px; }
 .chip {
   /* Figma agent_pill: 25 tall, radius 30, padding 6/10, text 11px with a 13px box,
      row gap 4. Height + align-items reproduces the 6px top/bottom exactly. */
@@ -203,9 +244,11 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
 /* C_2 sub-chip: white fill + 1px stroke. INSET so the stroke sits inside the 25x pill,
    the way Figma measures it — an outer ring would make every pill 2px wider. */
 .chip.sub      { box-shadow:inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 3px rgba(33,33,39,.08); }
-/* C_2 selected sub-chip: #49c6ef fill + 2px #49c6ef stroke = just the fill */
-.chip.sub-on   { background:var(--accent); color:#fff;
-                 box-shadow:0 1px 3px rgba(33,33,39,.12); }
+/* C_2 selected sub-chip (Figma 1946-112273): white fill + 1px #28b1de stroke, #28b1de
+   semibold label with a leading check. Inset ring so the pill keeps its 25px box. */
+.chip.sub-on   { background:var(--card); color:var(--accent-2); font-weight:600; padding:0 8px;
+                 box-shadow:inset 0 0 0 1px var(--accent-2); }
+.chip.sub-on::after  { content:'\2713'; font-size:11px; line-height:13px; }   /* Figma: check sits AFTER the label */
 .chip .x { font-size:11px; opacity:.9; }
 
 /* ───────────────────────── tiles ───────────────────────── */
@@ -238,16 +281,30 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
   z-index:1; opacity:0; transition:opacity .3s;
 }
 .tile-mv .thumb video.live { opacity:1; }
+/* AI MV thumb: a loading ring until the clip plays; after that a still of the clip sits under
+   the video, so a clip the browser pauses or drops (the agent layer opening over it) never
+   falls back to the feature icon. */
+.tile-mv .thumb.mv .pst { object-fit:cover; padding:0; opacity:0; }
+.tile-mv .thumb.mv.seen .pst { opacity:1; }
+.tile-mv .thumb.mv .ring {
+  position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; z-index:0;
+  border-radius:50%; border:2px solid rgba(2,154,203,.22); border-top-color:#49C6EF;
+  animation:mvspin .8s linear infinite;
+}
+.tile-mv .thumb.mv.seen .ring { display:none; }
+@keyframes mvspin { to { transform:rotate(360deg) } }
 .tile-mv .lbl { position:relative; z-index:2; font-size:12px; font-weight:600; line-height:14px; color:var(--text); }
 .hot-badge { position:absolute; top:0; right:0; width:14px; height:14px; z-index:3; }
 .hot-badge svg { display:block; width:14px; height:14px; }
 
+/* Figma: 66x64 tiles, 4 across. 320 - 16 gutters = 288 inside, 4x66 + 3x8 = 288, so the
+   grid sits 2px inside .tiles' own 14px padding and the columns land on 66 exactly. */
 .tiles-grid {
-  margin-top:14px; display:grid; grid-template-columns:repeat(4, 1fr);
-  column-gap:6px; row-gap:8px;
+  margin:14px 2px 0; display:grid; grid-template-columns:repeat(4, 1fr);
+  column-gap:8px; row-gap:8px;
 }
 .tile {
-  position:relative; height:68px; border-radius:14px; background:var(--card);
+  position:relative; height:64px; border-radius:14px; background:var(--card);
   box-shadow:0 0 0 .6px var(--border-subtle), 0 2px 6px rgba(33,33,39,.05);
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
   padding:4px 3px 5px; border:0; cursor:pointer; transition:transform .12s;
@@ -277,7 +334,8 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
   -webkit-overflow-scrolling:touch; scrollbar-width:none;
 }
 .rail::-webkit-scrollbar { display:none; }
-.rail::after { content:""; flex:0 0 16px; }
+/* no trailing spacer: the container's own padding-right survives to the scroll end, so the
+   last card stops exactly 16px from the screen edge. A spacer would add gap + 16 on top. */
 .hf {
   flex:0 0 auto; border:0; padding:0; background:none; cursor:pointer; text-align:left;
   transition:transform .12s;
@@ -318,7 +376,7 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
 }
 .rail.g8 { gap:8px; } .rail.g10 { gap:10px; }
 
-.divider { height:1.2px; margin:16px 16px 0; background:var(--border-subtle); }
+.divider { height:1.2px; margin:16px 16px 0; background:var(--m-blue-a30); }   /* Figma: m-blue-alpha-30 */
 .scroll-pad { height:24px; }
 
 /* ───────────────────────── agent prototype layer ─────────────────────────
@@ -334,13 +392,22 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
 /* The agent prototype is designed 390 wide. Lay it out at 390 and scale it to this 320 frame
    (x 320/390), so it keeps its own proportions instead of being squeezed. */
 .agent-layer { overflow:hidden; }
+/* While the agent frame is loading or switching view it stays covered by the layer's own
+   white, with a ring — so whatever view it was last on never flashes by. */
+.agent-layer.wait iframe { opacity:0; pointer-events:none; }
+.agent-layer.wait::after {
+  content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px;
+  border-radius:50%; border:2.5px solid rgba(2,154,203,.2); border-top-color:#49C6EF;
+  animation:mvspin .8s linear infinite, lfade .2s linear .35s both;   /* only on a slow load */
+}
+.agent-layer iframe { transition:opacity .12s linear; }
 .agent-layer iframe { display:block; border:0; width:121.875%; height:121.875%;
   transform:scale(.8205128); transform-origin:0 0; }
 
 /* ───────────────────────── tab bar ───────────────────────── */
 .tab-bar {
   position:relative; z-index:30; flex-shrink:0;
-  background:var(--bg); filter:drop-shadow(0 -4px 15px rgba(129,166,199,.5));   /* Figma: #81A6C7 50% */
+  background:var(--bg); filter:drop-shadow(0 -2px 8px rgba(129,166,199,.2));   /* Figma YCV_tabbar: #81A6C7 20% */
   padding-bottom:var(--safe-bot);
 }
 /* version A sits 10px lower so the ＋ stands proud, with a lighter shadow */
@@ -351,7 +418,7 @@ body[data-ab="a"] .tab-bar::before {
   background:var(--bg); box-shadow:0 -4px 15px rgba(129,166,199,.3);
 }
 body[data-ab="a"] .tab-items { position:relative; z-index:1; }
-.tab-items { display:flex; gap:10px; justify-content:center; padding:4px 12px 22px; }
+.tab-items { display:flex; gap:10px; justify-content:center; padding:4px 16px 22px; }   /* Figma items: pt 4 / px 16 / pb 22 */
 .tab {
   flex:1 1 0; min-width:0; height:42px; padding-top:6px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
@@ -367,6 +434,8 @@ body[data-ab="a"] .tab-items { position:relative; z-index:1; }
   position:absolute; top:3px; left:calc(50% + 10px); width:6px; height:6px;
   border-radius:50%; background:#e62d82;
 }
+/* the badge means "something new in AI Agent" — once you are on it, there is nothing to flag */
+.tab.on .dot { display:none; }
 
 /* ─────────────────── media picker sheet (matches the AI Agent one) ─────────────────── */
 .lpick-scrim { position:absolute; inset:0; z-index:70; background:rgba(0,0,0,.35); animation:lfade .2s both; }
@@ -470,7 +539,7 @@ body[data-ab="a"] .tab.fab .fab-btn {
 body[data-ab="a"] .tab.fab .fab-btn svg { width:14px; height:14px; display:block; }
 /* the A/B switch itself — prototype furniture, not part of the design */
 .ab-switch {
-  margin:0 auto; display:flex; border-radius:9px; overflow:hidden;
+  margin:0 auto; display:none; border-radius:9px; overflow:hidden;   /* hidden: locked to version B */
   background:rgba(33,33,39,.12); border:.6px solid rgba(235,235,236,.7);
 }
 .ab-switch button {
@@ -536,6 +605,8 @@ body, .phone-frame { touch-action:manipulation; }
         <div class="input-wrap">
           <div class="input-card">
             <div class="input-type">
+              <!-- C_2: the picked sub-chip becomes a blue /slash token; the user types after it -->
+              <span class="slash" id="slash" hidden></span>
               <textarea class="prompt" id="prompt" rows="2"
                 placeholder="Describe the video you want to make"
                 aria-label="Describe the video you want to make"></textarea>
@@ -710,22 +781,51 @@ var TABS = [
    prototype — https://ycv-ai-agent-prototype.vercel.app (its QUICK / VTOOLS tables and
    quickPrompt()). "Video Editing" there is QUICK + VTOOLS, which is why it has 11. */
 var TOPICS = [
+  /* Vita 2026-12-10: Video Editing comes first in the chips row */
   { l:'Video Editing', subs:[
+      /* the Tools half of Video Editing (Figma 1973-26106), after the Auto Edit set;
+         prompts match the agent prototype's toolScn / SCN.clips (Vita 2026-12-10) */
+      ['Video Enhance',        'Enhance the quality of my video'],
+      ['Object Removal',       'Remove the thing I don\u2019t want in this video'],
+      ['Relighting',           'Relight my video with warm sunset light'],
+      ['Video Denoise',        'Clean up the noise in my video'],
+      ['Video Expansion',      'Expand my video to 16:9'],
+      ['Long Video to Clips',  'Cut my long video into short clips'],
+      /* the launcher's own Video Editing features, names unchanged (Vita 2026-12-10).
+         Hidden for now (Vita 2026-12-10: 先 hide) — move them out of this comment to show them again.
+      ["Mosaic Blur", "Blur out the faces and plates in my video"],
+      ["Remove BG", "Remove the background from my video"],
+      ["Stabilize", "Stabilize my shaky video"],
+      ["Frame Interpolation", "Make my video smoother with frame interpolation"],
+      ["Speed", "Speed up the slow parts of my video"],
+      ["Reverse", "Play my video in reverse"],
+      ["Crop & Rotate", "Crop my video to 9:16 and straighten it"],
+      ["Filters", "Add a warm film filter to my video"],
+      ["Effects", "Add fun effects to my video"],
+      ["Stickers", "Add cute stickers to my video"],
+      ["Text", "Add a title text to my video"],
+      ["Adjust", "Brighten my video and boost the contrast"],
+      */
+    ] },
+  /* Vita 2026-12-10: Auto Edit is its own topic (the five styles); Video Editing keeps only tools */
+  { l:'Auto Edit', subs:[
       ['Daily vlog',           'Make a daily vlog from my clips'],
       ['Travel memo',          'Make a travel memo from my clips'],
       ['Destination Guide',    'Make a destination guide from my clips'],
       ['Kids & family',        'Make a sweet family video of the kids from my clips'],
       ['Celebrate a moment',   'Make a birthday video from my clips']
-      /* the Tools half of Video Editing (Video Enhance \u2026 Long Video to Clips) is not
-         offered here \u2014 the launcher chips stop at the Auto Edit set */
     ] },
+  /* AI Shorts: the nine Short styles from Figma 1465-9032 (Vita 2026-12-10) */
   { l:'AI Shorts', subs:[
-      ['Fast-paced Product Motion', 'Make a fast-paced product motion short'],
-      ['Group Dance',               'Make a group dance short'],
-      ['One-on-one Duel',           'Make a one-on-one duel short'],
-      ['Surfing',                   'Make a surfing short'],
-      ['Concept to Video',          'Make a concept to video short'],
-      ['Step-by-step Tutorial',     'Make a step-by-step tutorial short']
+      ['Cinematic Ad',          'Make a cinematic ad'],
+      ['Product Showcase Ad',   'Make a product showcase ad'],
+      ['Demo & Solution Ad',    'Make a demo & solution ad'],
+      ['UGC Demo',              'Make a UGC demo'],
+      ['Unboxing Ad',           'Make an unboxing ad'],
+      ['UGC Review',            'Make a UGC review'],
+      ['Pro Sports',            'Make a pro sports short'],
+      ['Action Short',          'Make an action short'],
+      ['Dance Short',           'Make a dance short']
     ] },
   { l:'Beauty', subs:[
       ['Smoother',        'Smooth my skin all over'],
@@ -749,7 +849,14 @@ var TOPICS = [
       ['Enhance Quality',    'Enhance the quality of my photo'],
       ['Replace Background', 'Replace the background in my photo'],
       ['AI Lighting',        'Relight this photo with warm sunset light'],
-      ['Restore Old Photo',  'Restore this old photo and fix the scratches']
+      ['AI Repair',  'Restore this old photo and fix the scratches']
+    ] },
+  /* AI MV: the three categories from Vita (2026-12-08); the prompts are sample copy and
+     match QUICK['AI MV'] / MVP in the agent prototype. */
+  { l:'AI MV', subs:[
+      ['Singing',         'Make a singing music video from my song'],
+      ['Storytelling',    'Make a storytelling music video from my song'],
+      ['Sing & Storying', 'Make a music video that mixes singing and story scenes from my song']
     ] }
 ];
 
@@ -773,7 +880,7 @@ document.getElementById('tile-new-ico').innerHTML = ICON.plus_thumb;
    AI MV + AI Auto-Edit as the wide tiles, AI Agent as the first icon tile, and a
    floating ＋ in the middle of the tab bar instead of the AI Agent tab. */
 var AB = 'b';
-try { AB = localStorage.getItem('ycv-ab') || 'b'; } catch (e) {}
+/* locked to B; the stored value is ignored. ?ab=a still forces A for debugging. */
 var abq = (location.search.match(/[?&]ab=([ab])/i) || [])[1];
 if (abq) AB = abq.toLowerCase();
 function setAB(v) {
@@ -936,16 +1043,26 @@ function assetURL(dir, stem, ext) {
   pump();
 })();
 
-/* AI MV tile — ai_mv.mp4 plays over icon_ai_mv.png; the icon is what shows when the clip
-   cannot play (Low Power Mode, no inline playback, headless). Set MV_CLIP = null for icon only. */
+/* AI MV tile — ai_mv.mp4 plays over ai_mv.jpg (a still of the clip); the still is what shows when
+   the clip cannot play (Low Power Mode, no inline playback, headless). Set MV_CLIP = null for the still only. */
 var MV_CLIP = LAUNCH + 'ai_mv.mp4';
 (function buildAiMv() {
   var slot = document.getElementById('mv-thumb');
-  var im = document.createElement('img');
-  im.className = 'pst'; im.src = LAUNCH + 'icon_ai_mv.png'; im.alt = ''; im.decoding = 'async';
+  slot.classList.add('mv');
+  var ring = document.createElement('span'); ring.className = 'ring'; slot.appendChild(ring);
+  var im = document.createElement('img');                    // a still of the clip, not the icon
+  im.className = 'pst'; im.src = LAUNCH + 'ai_mv.jpg'; im.alt = ''; im.decoding = 'async';
   im.onerror = function () { this.onerror = null; this.style.visibility = 'hidden'; };
   slot.appendChild(im);
-  if (MV_CLIP) { slot.appendChild(makeVideo(MV_CLIP)); pump(); }
+  var seen = function () { slot.classList.add('seen'); };
+  if (MV_CLIP) {
+    var v = makeVideo(MV_CLIP);
+    v.addEventListener('playing', seen);
+    v.addEventListener('error', seen);                       // cannot play: the still, no endless ring
+    v.addEventListener('webkitbeginfullscreen', seen);
+    slot.appendChild(v); pump();
+    setTimeout(seen, 8000);                                  // blocked autoplay (Low Power Mode)
+  } else seen();
 })();
 
 /* version A's second wide tile plays the Auto-Edit intro clip, the same way AI MV does */
@@ -999,10 +1116,13 @@ var AUTO_CLIP = LAUNCH + 'feature_intro_autoclip_travel_memo_480x640_1500kb.mp4'
 /* The iframe is versioned by the launcher's own URL: open the launcher with ?v=anything and
    the agent reloads with it. With no ?v, the build stamp below is used — bump it on release.
    ?fresh=1 adds a timestamp, for when the browser is holding on to an old copy. */
-var AGENT_BUILD = '20261201u';
+var AGENT_BUILD = '20261209l';
 var AGENT_SRC = 'ycv-ai-agent-prototype-main/index.html?embed=1&v='
               + ((location.search.match(/[?&]v=([^&]+)/) || [])[1]
-                 || (/[?&]fresh=1/.test(location.search) ? Date.now() : AGENT_BUILD))
+                 /* opened from disk the browser keeps its own copy of the iframe, and a
+                    file: URL's query is not always part of its cache key — so always stamp it */
+                 || (/[?&]fresh=1/.test(location.search) || location.protocol === 'file:'
+                     ? Date.now() : AGENT_BUILD))
               + (/[?&]music=1/.test(location.search) ? '&music=1' : '');
 var agentFrame = null, agentReady = false, agentView = null;
 
@@ -1029,10 +1149,14 @@ function openAgent(view, hand) {
     agentFrame.src = AGENT_SRC;
     layer.appendChild(agentFrame);
   }
+  layer.classList.add('wait');                       // uncovered on the agent's 'shown'
+  clearTimeout(agentWaitT);
+  agentWaitT = setTimeout(function () { layer.classList.remove('wait'); }, 4000);   // an agent build that never answers
   layer.classList.add('on'); layer.setAttribute('aria-hidden', 'false');
   var sw = document.getElementById('ab-switch'); if (sw) sw.style.display = 'none';   // launcher-only control
   agentSend();
 }
+var agentWaitT = 0;
 function closeAgent() {
   var layer = document.getElementById('agent-layer');
   layer.classList.remove('on'); layer.setAttribute('aria-hidden', 'true');
@@ -1043,6 +1167,7 @@ window.addEventListener('message', function (e) {
   if (!agentFrame || e.source !== agentFrame.contentWindow || !e.data) return;
   if (e.data.ycv === 'ready') { agentReady = true; agentSend(); }
   if (e.data.ycv === 'home')  { closeAgent(); }
+  if (e.data.ycv === 'shown') { clearTimeout(agentWaitT); document.getElementById('agent-layer').classList.remove('wait'); }
 });
 window.addEventListener('resize', agentSend);
 
@@ -1163,16 +1288,40 @@ function openLauncherPicker(onAdd) {
   var send     = document.getElementById('btn-send');
   var addBtn   = document.getElementById('btn-add');
   var attachRow= document.getElementById('attach-row');
+  var slash    = document.getElementById('slash');
+  var PH_DEFAULT = prompt.getAttribute('placeholder');
+  var subPrompt  = '';      // the full sentence the picked sub-chip stands for
+
+  /* 'Kids & family' -> /kids-family */
+  function slashOf(label) {
+    return '/' + label.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-+|-+$/g, '');
+  }
+  function setSlash(label, text) {
+    // with a token in front the field shows no hint at all — typing after it is optional
+    if (label) { slash.textContent = slashOf(label); slash.hidden = false;
+                 subPrompt = text; prompt.placeholder = ''; }
+    else       { slash.textContent = ''; slash.hidden = true;
+                 subPrompt = ''; prompt.placeholder = PH_DEFAULT; }
+  }
   var picked   = null;    // topic object, or null = C_1
   var pickedSub= null;
   var attachN  = 0;
   var EASE = 'cubic-bezier(.22,.61,.36,1)';
 
-  scroller.addEventListener('scroll', function () {
-    scroller.classList.toggle('scrolled', scroller.scrollLeft > 1);
-  }, { passive:true });
+  function syncChipFades() {
+    var max = scroller.scrollWidth - scroller.clientWidth;
+    scroller.classList.toggle('fade-l', scroller.scrollLeft > 1);
+    scroller.classList.toggle('fade-r', max > 1 && scroller.scrollLeft < max - 1);
+  }
+  scroller.addEventListener('scroll', syncChipFades, { passive:true });
+  window.addEventListener('resize', syncChipFades);
 
-  function syncSend() { send.classList.toggle('on', prompt.value.trim().length > 0 || attachN > 0); }
+  function syncSend() {
+    // a picked token is enough to send, with or without extra typing; media alone is not —
+    // the agent has nothing to act on until a skill is picked or a prompt is written
+    send.classList.toggle('on', prompt.value.trim().length > 0 || !slash.hidden);
+  }
 
   function chip(label, cls, onTap, withX) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (cls ? ' ' + cls : '');
@@ -1214,39 +1363,77 @@ function openLauncherPicker(onAdd) {
               { duration:DUR, easing:EASE }).onfinish = function () { g.remove(); };
   }
 
+  /* The composer is cleared on every topic open/close, so its height goes back to one line
+     FIRST — before anything is measured. Otherwise the row settles a few px after the FLIP
+     has already started and the pill appears to drop. */
+  function resetPromptHeight() { prompt.style.height = '20px'; }
+
+  /* Topic open / close (Vita, 2026-12-09). The main pill reads as ONE element: it travels
+     between its slot in the list and the pinned slot, changing colour on the way — no copy
+     fading out beside it.
+       open  : the pill moves left (MOVE); the sub-chips wait for it to land, then slide in.
+       close : the sub-chips fade out at once (SUB_OUT); then the topic list is put back where
+               it was and the pill travels home while the others fade in around it. */
+  var SUB_IN = 240, SUB_OUT = 140, chipBusy = false, openScroll = 0;
+  /* The pill's travel time follows the distance it covers (Vita, 2026-12-09): a neighbour
+     takes 0.16s, a pill from the far end up to 0.42s — roughly constant speed, not constant
+     time. The sub-chips start half-way through the move (0.1s at the old fixed 0.2s). */
+  function moveMs(d) { return Math.round(Math.min(420, Math.max(160, 120 + Math.abs(d) * 0.6))); }
+
   function rebuild(anchorEl, build, findTarget) {
+    if (chipBusy) return;
+    var closing = !!(anchorEl && anchorEl.parentNode === pin);
+    if (closing && row.animate && row.children.length) {
+      chipBusy = true;
+      var out = row.animate([{ opacity:1 }, { opacity:0 }], { duration:SUB_OUT, easing:'linear', fill:'forwards' });
+      var go = function () {
+        if (!chipBusy) return; chipBusy = false;
+        try { out.cancel(); } catch (e) {}
+        swapChips(anchorEl, build, findTarget, true);
+      };
+      out.onfinish = go; setTimeout(go, SUB_OUT + 120);      // the timer covers a throttled tab
+      return;
+    }
+    swapChips(anchorEl, build, findTarget, closing);
+  }
+
+  function swapChips(anchorEl, build, findTarget, closing) {
+    resetPromptHeight();
     var from = anchorEl ? anchorEl.getBoundingClientRect().left : null;
-    if (anchorEl && anchorEl.parentNode === pin) ghostPin();      // closing: let the pill leave
+    var a = anchorEl ? getComputedStyle(anchorEl) : null;
+    var was = a ? { bg:a.backgroundColor, fg:a.color } : null;
+    if (!closing) openScroll = scroller.scrollLeft;          // where the list stood when it was left
     row.innerHTML = ''; pin.innerHTML = ''; scroller.scrollLeft = 0;
     build();
+    if (closing) { scroller.scrollLeft = openScroll; syncChipFades(); }   // every pill back in its place
     var target = findTarget();
     if (!target || !target.animate) return;
     var d = (from == null) ? 0 : from - target.getBoundingClientRect().left;
-    if (target.parentNode === pin) {
-      /* opening a topic: the tapped pill glides into the pinned slot, its sub-chips
-         fade up behind it once it is nearly there */
-      if (Math.abs(d) >= 1) {
-        target.animate([{ transform:'translateX(' + d + 'px)' }, { transform:'translateX(0)' }],
-                       { duration:DUR, easing:EASE });
-      }
-      row.animate([
-        { opacity:0, transform:'translateX(20px)' },
-        { opacity:0, transform:'translateX(20px)', offset:.2 },
-        { opacity:1, transform:'translateX(0)' }
-      ], { duration:DUR, easing:EASE });
+    var b = getComputedStyle(target);
+    var k0 = { transform:'translateX(' + d + 'px)' }, k1 = { transform:'translateX(0)' };
+    if (was) { k0.backgroundColor = was.bg; k0.color = was.fg; k1.backgroundColor = b.backgroundColor; k1.color = b.color; }
+    var MOVE = moveMs(d), SUB_DELAY = Math.round(MOVE / 2);
+    target.style.position = 'relative'; target.style.zIndex = '3';       // rides over its neighbours
+    target.animate([k0, k1], { duration:MOVE, easing:EASE }).onfinish = function () {
+      target.style.position = ''; target.style.zIndex = '';
+    };
+    if (!closing) {
+      var x = target.querySelector('.x');
+      if (x && x.animate) x.animate([{ opacity:0 }, { opacity:.9 }], { duration:MOVE, easing:'linear' });
+      /* the sub-chips hold back 0.1s (Vita: 0.2 felt slow), then slide in from the right */
+      row.animate([{ opacity:0, transform:'translateX(20px)' }, { opacity:1, transform:'translateX(0)' }],
+                  { duration:SUB_IN, delay:SUB_DELAY, easing:EASE, fill:'backwards' });
     } else {
-      /* closing a topic: the full topic list slides back in from where the pill sat,
-         so nothing swaps in place */
-      var dx = Math.abs(d) >= 1 ? d : 14;
-      row.animate([{ opacity:0, transform:'translateX(' + dx + 'px)' }, { opacity:1, transform:'translateX(0)' }],
-                  { duration:DUR, easing:EASE });
+      Array.prototype.forEach.call(row.children, function (c) {
+        if (c !== target && c.animate) c.animate([{ opacity:0 }, { opacity:1 }], { duration:MOVE, easing:'linear' });
+      });
     }
   }
 
   function topicChip(t) {
     var b = chip(t.l, '', function () {
       /* no pre-scroll: the FLIP below carries the pill straight to the pinned slot */
-      rebuild(b, function () { picked = t; pickedSub = null; prompt.value = ''; syncSend(); paint(); },
+      rebuild(b, function () { picked = t; pickedSub = null; prompt.value = ''; setSlash(null); syncSend(); paint(); },
               function () { return pin.firstChild; });
     });
     b.dataset.topic = t.l;
@@ -1259,7 +1446,7 @@ function openLauncherPicker(onAdd) {
 
     var was = picked.l;
     var on = chip(picked.l, 'topic-on', function () {
-      rebuild(on, function () { picked = null; pickedSub = null; prompt.value = ''; syncSend(); paint(); },
+      rebuild(on, function () { picked = null; pickedSub = null; prompt.value = ''; setSlash(null); syncSend(); paint(); },
               function () { return row.querySelector('[data-topic="' + was + '"]'); });
     }, true);
     pin.appendChild(on);                                  // pinned: never scrolls
@@ -1271,12 +1458,20 @@ function openLauncherPicker(onAdd) {
         pickedSub = (pickedSub === label) ? null : label;
         Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) { c.classList.remove('sub-on'); });
         if (pickedSub) { b.classList.add('sub-on'); scrollChipLeft(b); }   // glide into the first slot
-        prompt.value = pickedSub ? text : '';
+        // the chip becomes a /slash token; the textarea stays empty for the user to type into
+        chipFill = true;
+        setSlash(pickedSub ? label : null, text);
+        prompt.value = '';
         prompt.dispatchEvent(new Event('input'));
+        chipFill = false;
       });
       row.appendChild(b);
     });
   }
+
+  /* every repaint re-measures, so the end fades are right before the first scroll */
+  var _paint = paint;
+  paint = function () { _paint.apply(this, arguments); syncChipFades(); };
 
   function render() { row.innerHTML = ''; pin.innerHTML = ''; paint(); }
 
@@ -1308,9 +1503,21 @@ function openLauncherPicker(onAdd) {
     openLauncherPicker(function (items) { items.forEach(addAttach); });
   });
 
+  /* Backspace with nothing typed removes the token, the way a real command chip behaves */
+  prompt.addEventListener('keydown', function (e) {
+    if (e.key !== 'Backspace' || slash.hidden || prompt.value !== '') return;
+    e.preventDefault();
+    pickedSub = null;
+    Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) { c.classList.remove('sub-on'); });
+    setSlash(null); syncSend();
+  });
+
+  var chipFill = false;          // true while a sub-chip is writing into the prompt
   prompt.addEventListener('input', function () {
-    prompt.style.height = '36px';
-    prompt.style.height = Math.min(prompt.scrollHeight, 72) + 'px';
+    if (!chipFill) {
+      prompt.style.height = '20px';
+      prompt.style.height = Math.min(prompt.scrollHeight, 72) + 'px';
+    }
     syncSend();
   });
 
@@ -1319,13 +1526,19 @@ function openLauncherPicker(onAdd) {
   send.addEventListener('click', function () {
     if (!send.classList.contains('on')) return;
     if (send.animate) send.animate([{ transform:'scale(1)' }, { transform:'scale(.8)' }, { transform:'scale(1)' }], { duration:260 });
-    var hand = { text: prompt.value.trim(), n: attachN,
+    /* the agent matches on the sentence, so the token expands back to it and anything the
+       user typed is appended — the scenario matching the launcher has always done is intact */
+    var typed = prompt.value.trim();
+    var outText = subPrompt ? (typed ? subPrompt + ' ' + typed : subPrompt) : typed;
+    var hand = { text: outText, n: attachN,
                  goal: picked ? picked.l : null, quick: pickedSub || null,
+                 /* the sentence the picked chip stands for, so the chat can show it as /command again */
+                 sub: subPrompt || null,
                  /* the exact stills the user picked, as the iframe will see them */
                  atts: attachItems.map(function (it) { return { src: '../' + it.jpg, d: it.d || null }; }) };
     openAgent('agent', hand);
     setTimeout(function () {                      // leave the launcher composer clean behind the overlay
-      prompt.value = ''; prompt.dispatchEvent(new Event('input'));
+      prompt.value = ''; setSlash(null); prompt.dispatchEvent(new Event('input'));
       attachRow.innerHTML = ''; attachRow.classList.remove('on'); attachN = 0; attachItems = []; syncSend();
     }, 260);
   });

@@ -431,22 +431,44 @@ const SB = `<div class="sb"><span>9:41</span><span style="display:flex;gap:5px;a
 
 /* ---------- content ---------- */
 const GOALS = [
+  {k:'Auto Edit', img:'1545386673-7723f55e5490'},   // Vita 2026-12-10: Auto Edit is its own goal; Video Editing keeps only tools
   {k:'Video Editing', img:'6a7d9ee80502985414580dec187e45ec'},
   {k:'AI Creation', img:'53591736560e256d980d0e3878dd0d82'},
   {k:'AI Shorts', img:'15d3cf682c097c7f732133a13a0d2ce2'},
   {k:'Beauty', img:'b2fe36aacae5fea8fe198113d3dc2497'},
   {k:'Photo Editing', img:'pe-card'},
 ];
-const QUICK = {"AI Shorts": [["Fast-paced Product Motion", "dbc2d8c31b9e8ba4be59480cda4c1447"], ["Group Dance", "0863b4341051cfd6db19729489b25f4c"], ["One-on-one Duel", "5efcf15ceef0da42b66097d2dc91a33b"], ["Surfing", "64e44afad80b896891e52b5ea1847931"], ["Concept to Video", "2d18f6d9329cdfbc7a67528c3920df6a"], ["Step-by-step Tutorial", "0a732f946e6d7eb657972cf282a97f62"]]};
+const QUICK = {"AI Shorts": [["Cinematic Ad", "short-cinematic-ad"], ["Product Showcase Ad", "short-product-showcase-ad"], ["Demo & Solution Ad", "short-demo-solution-ad"], ["UGC Demo", "short-ugc-demo"], ["Unboxing Ad", "short-unboxing-ad"], ["UGC Review", "short-ugc-review"], ["Pro Sports", "short-pro-sports"], ["Action Short", "short-action-short"], ["Dance Short", "short-dance-short"]]};   // Short styles, Figma 1465-9032 (Vita 2026-12-10)
 QUICK['Video Editing'] = [['Daily vlog','1545386673-7723f55e5490'],['Travel memo','323d1c396e069af35412b409df1728c4'],['Destination Guide','1566371486037-6072a54daf1f'],['Kids & family','1770871821382-60ea99b0a941'],['Celebrate a moment','1545696563-af8f6ec2295a']];
+QUICK['Auto Edit'] = QUICK['Video Editing'];
+/* Vita 2026-12-10 — Figma quick_start (2135:197296): goal thumbnails, the Auto Edit style
+   posters, the tool icons (all exported from Figma into ../assets/images/agent/), tools-only
+   goals, and the section label under each caption. */
+const AGI = '../assets/images/agent/';
+const TOOLGOALS = ['Video Editing','AI Creation','Beauty','Photo Editing'];
+const QSL = {'Auto Edit':'Choose a style to start','AI MV':'Choose a style to start','AI Shorts':'Quick Start from Styles (optional)',
+  'Video Editing':'Quick Start from Tools (optional)','AI Creation':'Quick Start from Tools (optional)','Beauty':'Quick Start from Tools (optional)','Photo Editing':'Quick Start from Tools (optional)'};
+QUICK['Auto Edit'] = [['Daily vlog','ae-daily-vlog'],['Travel memo','ae-travel-memo'],['Destination Guide','ae-destination-guide'],['Kids & family','ae-kids-family'],['Celebrate a moment','ae-celebrate-a-moment']];
+QUICK['Auto Edit'].forEach(([,id]) => { window.IMG[id] = AGI + id + '.jpg'; });
 const VTICON = {'Video Enhance':'pe-icenhance','Object Removal':'pe-icremove','Relighting':'pe-iclight','Video Denoise':'pe-icdenoise','Video Expansion':'pe-icexpand'};
+// tool icons from Figma's launcher (Launcher_see_all 2135:193481); the Video Editing six keep theirs
+['Image to Video','Image to Image','Motion Swap','Text to Video','Text to Image','Restyle Video','Smoother','Face Smoother','Eye Bag Removal','Hair Color','Teeth Whitener','Blush',
+ 'Boost Color','Enhance Quality','Replace Background','AI Lighting','AI Repair',
+ 'Mosaic Blur','Remove BG','Stabilize','Frame Interpolation','Speed','Reverse','Crop & Rotate','Filters','Effects','Stickers','Text','Adjust'].forEach(l => {
+  const f = ({'Face Smoother':'smoother','Eye Bag Removal':'smoother','AI Repair':'restore-old-photo'})[l] || l.toLowerCase().replace(' & ','-').replace(/ /g,'-');
+  window.IMG['tool-'+f] = AGI + 'tool-' + f + '.png'; VTICON[l] = 'tool-'+f; });
+VTICON['Object Removal@pe'] = 'tool-object-removal';
 const VTOOLS = [['Video Enhance','1612677558337-83d8d4054860'],['Object Removal','1600298882438-de4298571be4'],['Relighting','1619896849560-f92c4330f1a6'],['Video Denoise','0182413178c72c4f98a4fe501ba1075b'],['Video Expansion','b33857bbd2e2004ee9d442e0f21adf3e'],['Long Video to Clips','1628501899963-43bb8e2423e1']];   // Video Editing › tools
+// Vita 2026-12-10: the launcher's Video Editing features join the tools, names unchanged.
+// Hidden for now (Vita: "Long Video to Clips 以下的先 hide") — set VE_EXTRA_ON = true to show them again.
+const VE_EXTRA_ON = false;
+if (VE_EXTRA_ON) VTOOLS.push(...['Mosaic Blur','Remove BG','Stabilize','Frame Interpolation','Speed','Reverse','Crop & Rotate','Filters','Effects','Stickers','Text','Adjust'].map(l => [l, 'tool-' + l.toLowerCase().replace(' & ','-').replace(/ /g,'-')]));
 QUICK['Beauty'] = [['Smoother','1765607476376-9574ea76b2ee'],['Face Smoother','1713207524097-596f3c17afc3'],['Eye Bag Removal','1562692834-4974c1f3f627'],['Hair Color','1554519515-242161756769'],['Teeth Whitener','1706951413911-a4477e18ccd5'],['Blush','1695990190064-e8ca2ca16af6']];   // YCV feature names
 QUICK['AI Creation'] = [['Image to Video','1755529905229-e0536cf889d7'],['Image to Image','25738c9c6650ccf970cf5b51c37e4639'],['Motion Swap','0863b4341051cfd6db19729489b25f4c'],['Text to Video','2d18f6d9329cdfbc7a67528c3920df6a'],['Text to Image','64e44afad80b896891e52b5ea1847931'],['Restyle Video','686f139872c91d227203850e23766ef0']];   // create from scratch
-const QFOR = {'Video Editing':'For video editing','AI Creation':'For AI creation','AI Shorts':'For AI Shorts','Beauty':'For beauty','Photo Editing':'For photo editing'};
-const QCAP = {'Video Editing':'Add clips, then pick Auto Edit or a tool','AI Creation':'Create a photo or video from scratch','AI Shorts':'Choose a style for your short','Beauty':'Choose what you want to touch up','Photo Editing':'Choose how you want to edit your photo'};
-const GPH = {'Video Editing':'Tell me what you’d like to edit…','AI Creation':'Tell me what you’d like to create…','AI Shorts':'Tell me what short you’d like…','Beauty':'Tell me what you’d like to touch up…','Photo Editing':'Tell me how you’d like to edit your photo or video…'};
-QUICK['Photo Editing'] = [['Boost Color','cf4002be9c9efe250a8cd93fcc6ce4f3'],['Object Removal','1600298882438-de4298571be4'],['Enhance Quality','1612677558337-83d8d4054860'],['Replace Background','pe-bg'],['AI Lighting','1619896849560-f92c4330f1a6'],['Restore Old Photo','1784038374258-83683f4405f7']];   // YCV feature names
+const QFOR = {'Auto Edit':'For Auto Edit','Video Editing':'For video editing','AI Creation':'For AI creation','AI Shorts':'For AI Shorts','Beauty':'For beauty','Photo Editing':'For photo editing'};
+const QCAP = {'Auto Edit':'Pick a style to get started','Video Editing':'Pick a tool, or create your own below','AI Creation':'Pick a tool, or create your own below','AI Shorts':'Pick a style, or create your own below','Beauty':'Pick a tool, or create your own below','Photo Editing':'Pick a tool, or create your own below'};
+const GPH = {'Auto Edit':'Tell me what video you’d like…','Video Editing':'Tell me what you’d like to edit…','AI Creation':'Tell me what you’d like to create…','AI Shorts':'Tell me what short you’d like…','Beauty':'Tell me what you’d like to touch up…','Photo Editing':'Tell me how you’d like to edit your photo or video…'};
+QUICK['Photo Editing'] = [['Boost Color','cf4002be9c9efe250a8cd93fcc6ce4f3'],['Object Removal','1600298882438-de4298571be4'],['Enhance Quality','1612677558337-83d8d4054860'],['Replace Background','pe-bg'],['AI Lighting','1619896849560-f92c4330f1a6'],['AI Repair','1784038374258-83683f4405f7']];   // YCV feature names
 const GSEC = [
   ['Today', 'day', [['1545386673-7723f55e5490','0:21'],['510805e70a4d5530628653a8e1a73df0',null],['55254b856c0764bf04bd7b02eaab7b33',null],['1656466611069-6dbccda3406a','0:14'],['fd7fd7b28a2c898fb6b0ff7545ade759','0:18'],['1601134991665-a020399422e3','0:12']]],
   ['Sat', 'party', [['1545696563-af8f6ec2295a','0:16'],['1600566209579-dd9691ed2ff0','0:11'],['1577998474517-7eeeed4e448a','0:09'],['1770135005669-0094609c733e','0:22'],['1583875762487-5f8f7c718d14','0:07']]],
@@ -774,29 +796,32 @@ function cancelGoal(){
   S.goal=null; S.quick=null; S.atts=[]; const ta=$('#bta'); if (ta) ta.value=''; $('#qs').classList.add('hide'); setBackX(false);
   $('#hero').classList.remove('dim'); $('#hero').style.display=''; renderGoals(); requestAnimationFrame(()=>$('#hero').style.opacity=1); renderBig();
 }
-function qItems(){ return S.goal==='Video Editing' ? [...QUICK[S.goal], ...VTOOLS] : QUICK[S.goal]; }
+const isVE = g => g==='Video Editing' || g==='Auto Edit';   // both run the Video Editing demo scripts
+function qItems(){ return S.goal==='Video Editing' ? VTOOLS : QUICK[S.goal]; }
 function renderQuick(){
   const q = $('#qs');
   if (!S.goal){ q.classList.add('hide'); setBackX(false); return; }
   const rowH = (list, off) => `<div class="qrow">${list.map(([l,img],i)=>`<button class="qi ${S.quick===l?'on':''}" data-i="${i+off}"><img src="${I(img)}" alt=""><span class="g"></span><span class="l">${esc(l)}</span><span class="ck">${ICON.ck}</span></button>`).join('')}</div>`;
-  const items = qItems(); q.classList.toggle('two', S.goal==='Video Editing');
-  q.innerHTML = `<div class="qhd">${S.goal} quick actions</div><div class="qcap">${QCAP[S.goal]||''}</div>` + (S.goal==='Video Editing'
-    ? `<div class="qsub">Auto Edit</div>${rowH(QUICK[S.goal],0)}<div class="qsub">Tools</div><div class="tgrid">${VTOOLS.map(([l],i)=>`<button class="qi tl ${S.quick===l?'on':''}" data-i="${i+QUICK[S.goal].length}">${VTICON[l] ? `<img src="${I(VTICON[l])}" alt="">` : ICON.clipsTool}<span>${esc(l)}</span></button>`).join('')}</div>`
+  const items = qItems(); const tools = TOOLGOALS.includes(S.goal); q.classList.toggle('two', tools);
+  // Vita 2026-12-10: section label under the caption — required styles vs optional quick starts
+  const qsl = QSL[S.goal] ? `<div class="qsub">${esc(QSL[S.goal])}</div>` : '';
+  q.innerHTML = `<div class="qhd">${S.goal} quick actions</div><div class="qcap">${QCAP[S.goal]||''}</div>` + qsl + (tools
+    ? `<div class="tgrid">${items.map(([l],i)=>`<button class="qi tl ${S.quick===l?'on':''}" data-i="${i}">${VTICON[l] ? `<img src="${I(VTICON[l])}" alt="">` : ICON.clipsTool}<span>${esc(l)}</span></button>`).join('')}</div>`
     : rowH(QUICK[S.goal],0));
   requestAnimationFrame(()=>q.classList.remove('hide'));
   setBackX(true);
   q.querySelectorAll('.qi').forEach(b => b.addEventListener('click', async () => {
     const [l] = items[b.dataset.i];
     S.quick = l; q.querySelectorAll('.qi').forEach(x=>x.classList.toggle('on', x===b));
-    if (S.goal==='Video Editing' && l==='Tasty food video'){
+    if (isVE(S.goal) && l==='Tasty food video'){
       renderBig(); setRatio(QRATIO[l]); await typeInto($('#bta'), SCN.food.prompt);   // no media pre-attached: the user adds clips with ＋
     } else {
-      renderBig(); if (S.goal==='Video Editing' && QRATIO[l]) setRatio(QRATIO[l]); await typeInto($('#bta'), quickPrompt(S.goal,l));
+      renderBig(); if (isVE(S.goal) && QRATIO[l]) setRatio(QRATIO[l]); await typeInto($('#bta'), quickPrompt(S.goal,l));
     }
   }));
 }
 function pickScn(text){
-  if (S.goal==='Video Editing' && QMAP[S.quick]) return QMAP[S.quick];
+  if (isVE(S.goal) && QMAP[S.quick]) return QMAP[S.quick];
   for (const [k, re] of KEYS) if (re.test(text)) return k;
   const n = {}; S.atts.forEach(a => n[a.t||'trip'] = (n[a.t||'trip']||0) + 1);
   return Object.keys(n).sort((a,b)=>n[b]-n[a])[0] || 'trip';
@@ -804,8 +829,8 @@ function pickScn(text){
 function quickPrompt(goal,l){
   if (goal==='Beauty') return ({'Smoother':'Smooth my skin all over','Face Smoother':'Smooth the skin on my face','Eye Bag Removal':'Remove my eye bags','Teeth Whitener':'Whiten my teeth in this photo','Blush':'Add a soft, natural blush in this photo','Hair Color':'Change my hair color in this video'})[l];
   if (goal==='Photo Book') return `Make a photo book in the “${l}” style`;
-  if (goal==='Photo Editing') return ({'Boost Color':'Make the colors in my photo pop','Object Removal':'Remove the thing I don’t want in this shot','Enhance Quality':'Enhance the quality of my photo','Replace Background':'Replace the background in my photo','AI Lighting':'Relight this photo with warm sunset light','Restore Old Photo':'Restore this old photo and fix the scratches'})[l];
-  if (goal==='AI Shorts') return `Make a ${l.toLowerCase()} short`;
+  if (goal==='Photo Editing') return ({'Boost Color':'Make the colors in my photo pop','Object Removal':'Remove the thing I don’t want in this shot','Enhance Quality':'Enhance the quality of my photo','Replace Background':'Replace the background in my photo','AI Lighting':'Relight this photo with warm sunset light','AI Repair':'Restore this old photo and fix the scratches'})[l];
+  if (goal==='AI Shorts') return ({'Cinematic Ad':'Make a cinematic ad','Product Showcase Ad':'Make a product showcase ad','Demo & Solution Ad':'Make a demo & solution ad','UGC Demo':'Make a UGC demo','Unboxing Ad':'Make an unboxing ad','UGC Review':'Make a UGC review','Pro Sports':'Make a pro sports short','Action Short':'Make an action short','Dance Short':'Make a dance short'})[l] || `Make a ${l.toLowerCase()} short`;
   if (goal==='AI Creation') return ({'Image to Video':'Turn this photo into a short video','Image to Image':'Make a new image from this photo in a watercolor style','Motion Swap':'Make me do the moves from this dance video','Text to Video':'Make a cinematic video of an old wizard in a dark cave','Text to Image':'Create an image of a surfer riding a wave at sunset','Restyle Video':'Restyle my video to look like an anime'})[l];
   const VP = {'Daily vlog':'Make a daily vlog from my clips','Travel memo':'Make a travel memo from my clips','Destination Guide':SCN.guide.prompt,'Kids & family':SCN.kids.prompt,'Celebrate a moment':SCN.party.prompt,'Long Video to Clips':SCN.clips.prompt}; if (QMAP[l] && SCN[QMAP[l]] && !VP[l]) return SCN[QMAP[l]].prompt;
   if (VP[l]) return VP[l];
@@ -877,8 +902,10 @@ function renderBig(){
       <textarea id="bta" rows="1" placeholder="Tell me your idea…"></textarea>
       <button class="mic" aria-label="Voice input" style="width:34px;height:34px">${ICON.mic}</button><button class="sm" id="bSend" aria-label="Send">${ICON.up}</button></div>`;
   const ta = $('#bta'); ta.value = prev;
-  if (S.goal==='Video Editing' && QRATIO[S.quick]) setRatio(QRATIO[S.quick]);
-  const upd = () => { $('#bSend').disabled = !(ta.value.trim() || S.atts.length);
+  if (isVE(S.goal) && QRATIO[S.quick]) setRatio(QRATIO[S.quick]);
+  // Vita 2026-12-10: the user can just chat — typed words alone turn send on (the agent then
+  // asks for clips); media alone works too. (Was: send stayed dimmed until media was added.)
+  const upd = () => { $('#bSend').disabled = !S.atts.length && !ta.value.trim();
  };
   const fit = () => { const r=$('#bigc .brow1'); r.classList.remove('multi'); ta.style.height='36px'; const m = S.atts.length || (ta.value && ta.scrollHeight>40); r.classList.toggle('multi', !!m); ta.style.height='36px'; ta.style.height=Math.max(S.atts.length?52:0, Math.min(ta.scrollHeight, 140))+'px'; };
   ta.addEventListener('input', () => { upd(); fit(); }); upd(); requestAnimationFrame(fit);
@@ -928,7 +955,7 @@ async function addMidChat(items){ if (!items.length) return;
   me(`Add ${items.length>1?'these':'this'} to the video`);
   S.atts = [...S.atts, ...items]; lockInput(true);
   const c = agent();
-  await working(c, 'Watching your media', `<b>Watched</b> ${what}`, 1300);
+  await working(c, 'Analyzing...', `<b>Analyzed</b> ${what}`, 1300);
   if (S.videos){   // after a result: make a new version with the new media
     await stream(c, `Got it. I’ll work the ${nw} into a new version.`);
     const sc = SCN[S.scn], keep = sc.v2; sc.v2 = `Done! Added the ${nw} to the video.`; await onFollow('add media'); sc.v2 = keep; return; }
@@ -946,10 +973,10 @@ async function addMidChat(items){ if (!items.length) return;
 async function sendFirst(){
   const text = $('#bta').value.trim();
   if (!text && !S.atts.length) return;
-  if (S.goal && S.goal!=='Video Editing'){ toast('This demo runs Video Editing end to end'); return; }
+  if (S.goal && !isVE(S.goal)){ toast('This demo runs Video Editing end to end'); return; }
   const noMedia = !S.atts.length;   // text first, media later is allowed
   S.scn = pickScn(text); S.title = text || SCN[S.scn].prompt; S.thumb = noMedia ? null : S.atts[0].id;
-  const typeKnown = !!(S.goal==='Video Editing' && QMAP[S.quick]) || KEYS.some(([k,re]) => re.test(text));
+  const typeKnown = !!(isVE(S.goal) && QMAP[S.quick]) || KEYS.some(([k,re]) => re.test(text));
   S.secs = parseSecs(text); S.ratio = parseRatio(text) || '9:16';
   S.clear = typeKnown;   // video type is known (template or wording) + length is set = clear request, go straight to the plan
   const sc = SCN[S.scn];
@@ -983,7 +1010,7 @@ async function gotFirstMedia(items){ if (!items.length) return;
 async function runAgent(c, sc){
   await working(c, 'Thinking', `<b>Thought</b> ${sc.think}`, 1400);
   const nV = S.atts.filter(a=>a.d).length, nP = S.atts.length - nV;
-  await working(c, nP ? 'Watching your media' : 'Watching clips', `<b>Watched</b> ${nV ? sc.watched(nV).replace(/^1 clips/,'1 clip') : ''}${nV&&nP?' + ':''}${nP ? `${nP} photo${nP>1?'s':''}` : ''}`, 1500);
+  await working(c, 'Analyzing...', `<b>Analyzed</b> ${nV ? sc.watched(nV).replace(/^1 clips/,'1 clip') : ''}${nV&&nP?' + ':''}${nP ? `${nP} photo${nP>1?'s':''}` : ''}`, 1500);
   await stream(c, sc.seen); await sleep(200);
   await webSearch(c);
   if (sc.tool){ await toolStart(c, sc); return; }   // tools skip the plan
@@ -1704,7 +1731,7 @@ function planSteps(sc, intro){
   const style = ((intro||'').match(/so an? (.+?) fits well/)||[])[1];
   const n = S.atts.length || 1;
   const rows = [
-    ['Watched your clips', typeof sc.watched==='function' ? sc.watched(n) : (sc.watched || N('{n}'))],
+    ['Analyzed your clips', typeof sc.watched==='function' ? sc.watched(n) : (sc.watched || N('{n}'))],
     ['Found the key moments', seen ? cap(seen) : 'The best shots in each clip'],
     ['Checked the sound', 'Music and noise'],
     ['Picked a style', style ? cap(style) : 'Based on your request']];
@@ -1764,7 +1791,13 @@ function openPlayer(ver, o){
   p.innerHTML = `<img src="${I(sc.thumb)}" alt=""><div class="g1"></div><div class="g2"></div>
     <div class="ptop"><button class="rb" id="pc" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="ver" id="pv"></span>
       <button class="rb" id="pm" aria-label="Mute"></button></div>
-    <div class="pside"><button id="ps1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Save</button><button id="ps2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/></svg>Share</button></div>
+    <div class="pside"><button id="ps1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Save</button><button id="ps2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/></svg>Share</button><button id="ps3"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg>Report</button></div>
+    <div class="rpt" id="rpt" hidden><div class="rpt-dim"></div><div class="rpt-sh" role="dialog" aria-label="Report this content">
+      <div class="rpt-hd"><button class="rpt-x" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#212127" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><b>Report this content</b></div>
+      <div class="rpt-l">Reason</div><div class="rpt-v">Inappropriate content</div>
+      <div class="rpt-l">Note <i>(Optional)</i></div><input class="rpt-in" placeholder="Add a note" maxlength="200">
+      <div class="rpt-err" hidden>Couldn't send your report. Please try again.</div>
+      <button class="rpt-go">Submit</button></div></div>
     <div class="pbot"><button id="pp" aria-label="Pause" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center"></button><span id="pt">0:00</span><div class="seek" id="sk"><div></div><span></span></div><span style="color:rgba(255,255,255,.75)">${len}</span></div>
     `;
   dev.appendChild(p); $('.sb').classList.add('dark');
@@ -1782,6 +1815,13 @@ function openPlayer(ver, o){
   const close=()=>{ clearInterval(iv); p.style.animation='sheet .25s reverse both'; $('.sb').classList.remove('dark'); setTimeout(()=>p.remove(),240); };
   $('#pc',p).onclick=close; $('#pp',p).onclick=()=>{playing=!playing;draw();}; $('#pm',p).onclick=()=>{muted=!muted;draw();};
   $('#ps1',p).onclick=()=>toast('Saved to Photos'); $('#ps2',p).onclick=()=>toast('Share sheet opens here');
+  /* Report sheet (Figma 1866:11740 / error 1866:12071). Demo: first submit fails, second succeeds. */
+  { const r=$('#rpt',p), err=$('.rpt-err',r); let tries=0;
+    const hide=()=>{ r.hidden=true; playing=true; draw(); };
+    $('#ps3',p).onclick=()=>{ err.hidden=true; $('.rpt-in',r).value=''; r.hidden=false; playing=false; draw(); };
+    $('.rpt-x',r).onclick=hide; $('.rpt-dim',r).onclick=hide;
+    $('.rpt-go',r).onclick=()=>{ if(tries++%2===0){ err.hidden=false; return; } hide(); toast('Thanks — your report was sent'); };
+    ['pointerdown','pointerup'].forEach(ev=>r.addEventListener(ev,e=>e.stopPropagation())); }
   $('#sk',p).onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(); t=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*total; draw(); };
   let sx=0, sy=0; p.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});
   p.addEventListener('pointerup',e=>{ const dx=e.clientX-sx, dy=e.clientY-sy;
@@ -1832,7 +1872,7 @@ const vS = $('#vSample'), smsgs = $('#smsgs');
 function xs(label, rows){ return `<div class="xsw"><button class="link xs">${label}${ICON.chev}</button><div class="steps" hidden>${rows}</div></div>`; }
 function planRowsS(d){
   const items = (d.seen.match(/I see (.+?)\./)||[])[1]||''; const parts = items.split(/, | and /).map(x=>x.charAt(0).toUpperCase()+x.slice(1));
-  return [stRow('Watched your clips', d.watched, ['All clips are steady and well lit'], ''), stRow('Found the key moments', parts.slice(0,2).join(', ')+'…', parts, ''),
+  return [stRow('Analyzed your clips', d.watched, ['All clips are steady and well lit'], ''), stRow('Found the key moments', parts.slice(0,2).join(', ')+'…', parts, ''),
     stRow('Checked the sound', 'Music and noise', ['No music in the clips','Voices are clear'], ''), stRow('Picked a style', d.plan[0][1].split(',')[0], [d.plan[1][1], d.plan[3][1]], '')].join('');
 }
 function doneRowsS(d){
@@ -1846,7 +1886,7 @@ function sampleHtml(d){
   const n = d.edits.length + 1;
   let h = `<div class="thumbs">${d.clips.map(c=>`<img src="${I(c)}" alt="">`).join('')}</div><div class="me">${esc(d.prompt)}</div>
     <div class="hand">Handed to <span style="display:inline-flex;transform:scale(.67)">${AV}</span><span style="color:#676779;margin-left:-4px">Video Agent</span></div>
-    ${ag(`<div class="meta"><b>Thought</b> ${d.think}</div><div class="meta"><b>Watched</b> ${d.watched}</div><div>${d.seen}</div>${xs('Worked through 4 steps', planRowsS(d))}<div>Here’s my plan:</div><div class="plan">${d.plan.map((p,i)=>`<div class="pi"><span class="n">${i+1}</span><div><b>${p[0]}:</b> ${p[1]}</div></div>`).join('')}</div>`)}
+    ${ag(`<div class="meta"><b>Thought</b> ${d.think}</div><div class="meta"><b>Analyzed</b> ${d.watched}</div><div>${d.seen}</div>${xs('Worked through 4 steps', planRowsS(d))}<div>Here’s my plan:</div><div class="plan">${d.plan.map((p,i)=>`<div class="pi"><span class="n">${i+1}</span><div><b>${p[0]}:</b> ${p[1]}</div></div>`).join('')}</div>`)}
     <div class="chose"><div>${ICON.ckb}<span>Choose</span><strong>Confirm this plan</strong></div></div>
     ${ag(`${xs('Finished 5 steps · 1m 04s', doneRowsS(d))}<div>${d.first}</div>${vid('v1', n)}`)}`;
   d.edits.forEach(([ask, steps, done, sug], i) => {
@@ -1897,18 +1937,20 @@ newChat(); S.view='projects'; renderProjects();
   #device{--u:calc(100vw / 320);--tabh:calc(var(--u) * 46 + max(env(safe-area-inset-bottom,0px), var(--u) * 22))}
 }
 .tabbar.fg{display:flex;justify-content:center;align-items:flex-start;gap:calc(var(--u) * 10);
-  height:var(--tabh);padding:calc(var(--u) * 4) calc(var(--u) * 12) 0!important;
+  height:var(--tabh);padding:calc(var(--u) * 4) calc(var(--u) * 16) 0!important;   /* Figma items: px 16 */
   background:#fff;border-top:0;position:absolute;left:0;right:0;bottom:0;   /* stays pinned to the foot */
-  filter:drop-shadow(0 -4px 15px rgba(129,166,199,.5));   /* Figma nav_templates: #81A6C7 50% */
+  filter:drop-shadow(0 -2px 8px rgba(129,166,199,.2));   /* Figma YCV_tabbar: #81A6C7 20% */
   font-size:calc(var(--u) * 9);font-weight:500;letter-spacing:-.24px;line-height:1.2;color:#676779}
 .tabbar.fg button{flex:1 1 0;min-width:0;height:calc(var(--u) * 42);padding-top:calc(var(--u) * 6);position:relative;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u) * 1);color:#676779}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#676779}
 .tabbar.fg button.on{color:#03ADE2}
 .tabbar.fg svg{display:block;width:calc(var(--u) * 24);height:calc(var(--u) * 24)}
 .tabbar.fg button.ag{padding-top:calc(var(--u) * 3)}
 .tabbar.fg button.ag svg{width:calc(var(--u) * 26);height:calc(var(--u) * 26)}
 .tabbar.fg .dot{position:absolute;top:calc(var(--u) * 3);left:calc(50% + var(--u) * 11);
   width:calc(var(--u) * 6);height:calc(var(--u) * 6);border-radius:50%;background:#E62D82}
+/* the badge means "something new in AI Agent" — once you are on it, there is nothing to flag */
+.tabbar.fg button.on .dot{display:none}
 
 /* figma-start ─ AI Agent start screen restyled to Figma "AI Agent · Start (320)" (ycv_new_UI 1277:146694).
    CSS ONLY: no markup, handler or flow is touched. Figma px are multiplied by --u (see above). */
@@ -2056,7 +2098,7 @@ newChat(); S.view='projects'; renderProjects();
 #vChat .bigc.c-tall .brow1:not(.multi) textarea{height:calc(var(--f)*22)!important}
 #vChat .bigc.c-tall textarea::placeholder{color:#212127}
 #vChat .bigc.c-tall .addc{margin-right:auto;width:calc(var(--f)*23);height:calc(var(--f)*23)}
-#vChat .bigc.c-tall .sm[disabled]{opacity:1}
+#vChat .bigc.c-tall .sm[disabled]{opacity:.5}   /* nothing to send until a clip is added */
 
 /* figma-media ─ attached photos / clips in the composer: same 56px tiles as the empty state (1307:61543) */
 #vChat .bigc.c-tall .att{padding:0 0 0 calc(var(--f)*10);gap:calc(var(--f)*6)}
@@ -2099,7 +2141,6 @@ newChat(); S.view='projects'; renderProjects();
 #vChat .hand{font-size:calc(var(--f)*11);gap:calc(var(--f)*4);color:#676779}
 /* agent side: no avatar, SF Pro Regular 12/16 +.2 */
 /* agent avatar beside each agent message (Figma agent_avatar_image, drawn at 24) */
-#vChat .ag{gap:calc(var(--f)*8)}
 #vChat .ag .av{display:block;width:calc(var(--f)*24);height:calc(var(--f)*24);margin-top:calc(var(--f)*-4)}
 #vChat .ag .av svg{width:100%;height:100%}
 #vChat .agc{font-size:calc(var(--f)*12);line-height:calc(var(--f)*16);letter-spacing:.2px;gap:calc(var(--f)*12);padding-top:0;color:#212127}
@@ -2225,6 +2266,26 @@ newChat(); S.view='projects'; renderProjects();
   -webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
 #vChat .icons .on-vid svg,#vSample .icons .on-vid svg{stroke:#fff;width:calc(var(--f)*12);height:calc(var(--f)*12)}
 
+
+/* report sheet — Figma 1866:11740 (default) / 1866:12071 (error) */
+.player .rpt{position:absolute;inset:0;z-index:5;color:#212127}
+.player .rpt[hidden]{display:none}
+.rpt-dim{position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.rpt-sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:calc(var(--p)*16) calc(var(--p)*16) 0 0;
+  padding:calc(var(--p)*8) calc(var(--p)*15) calc(max(var(--sb),0px) + var(--p)*30);animation:sheet .28s cubic-bezier(.2,.8,.2,1) both}
+.rpt-hd{position:relative;height:calc(var(--p)*40);display:flex;align-items:center;justify-content:center;margin-bottom:calc(var(--p)*6)}
+.rpt-hd b{font-size:calc(var(--p)*15);font-weight:500}
+.rpt-x{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex}
+.rpt-x svg{width:calc(var(--p)*22);height:calc(var(--p)*22)}
+.rpt-l{font-size:calc(var(--p)*13);font-weight:600;margin-top:calc(var(--p)*10)}
+.rpt-l i{font-style:normal;font-weight:400;font-size:calc(var(--p)*12);color:#8a8a96}
+.rpt-v{font-size:calc(var(--p)*12);margin-top:calc(var(--p)*6)}
+.rpt-in{display:block;width:100%;box-sizing:border-box;height:calc(var(--p)*33);margin-top:calc(var(--p)*8);padding:0 calc(var(--p)*10);
+  border:1px solid #d9d9df;border-radius:calc(var(--p)*4);font:inherit;font-size:calc(var(--p)*12);color:#212127;background:#fff;outline:none}
+.rpt-in:focus{border-color:#26b0dd}
+.rpt-err{font-size:calc(var(--p)*9.5);color:#e0306b;margin-top:calc(var(--p)*6)}
+.rpt-go{display:block;width:calc(var(--p)*210);height:calc(var(--p)*37);margin:calc(var(--p)*16) auto 0;border-radius:999px;background:#26b0dd;
+  color:#fff;font-size:calc(var(--p)*14);font-weight:500}
 /* figma-player ─ full-screen video player restyled to Figma "21_result_video_L" (1316:113436).
    CSS only: same buttons, same handlers. --u is one Figma px. */
 .player{--p:var(--u);background:#000}
@@ -2371,7 +2432,7 @@ body,#device{touch-action:manipulation}
     --tabh:calc(var(--u)*46 + max(var(--sb), calc(var(--u)*22)))}
 }
 .tabbar.fg button.ag{padding-top:calc(var(--u)*6)}
-/* the new AI Agent glyph is a 24px SVG like its neighbours */
+/* the AI Agent glyph is a 24px SVG like its neighbours */
 .tabbar.fg button.ag svg{width:calc(var(--u)*24);height:calc(var(--u)*24)}
 /* agent avatar in the chat */
 #vChat .ag .av{display:none}
@@ -2448,8 +2509,17 @@ body,#device{touch-action:manipulation}
 #vChat .bigc.c-tall .att{padding:0 calc(var(--f)*10);gap:calc(var(--f)*6)}
 #vChat .bigc.c-tall .at img{border-radius:calc(var(--f)*7.467);border:.6px solid #C9CED7}
 #vChat .bigc.c-tall .at .x{top:calc(var(--f)*1.2);right:calc(var(--f)*1.2);border:0;
-  width:calc(var(--f)*13.067);height:calc(var(--f)*13.067);border-radius:50%;background:rgba(0,0,0,.6)}
+  width:calc(var(--f)*13.067);height:calc(var(--f)*13.067);border-radius:50%;background:rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}   /* Figma ycv_glass */
 #vChat .bigc.c-tall .at .x svg{width:calc(var(--f)*5.7);height:calc(var(--f)*6)}
+/* the tile's own bed shows through wherever the clip does not cover it */
+#vChat .bigc.c-tall .at{background:#F1F1F1;border-radius:calc(var(--f)*7.467)}
+/* duration badge: same glass, 6px Bold, px4 py2, pill radius, 0.6 in from the bottom-left */
+#vChat .bigc.c-tall .at .d{left:calc(var(--f)*1.4);bottom:calc(var(--f)*1.4);height:auto;
+  padding:calc(var(--f)*2) calc(var(--f)*4);border-radius:calc(var(--f)*320);
+  background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  font-size:calc(var(--f)*6);font-weight:700;line-height:normal;letter-spacing:.2px;
+  text-shadow:0 .333px .667px rgba(0,0,0,.66)}
 
 /* figma-userthumbs ─ uploaded clips on the user side = 1277:226471 (user 1277:227716):
    54 square, radius 10, 4 gap, right-aligned to the 16 gutter, 6 above the bubble. */
@@ -2458,6 +2528,402 @@ body,#device{touch-action:manipulation}
 #vChat .thumbs .more img{width:calc(var(--f)*54);height:calc(var(--f)*54);
   border-radius:calc(var(--f)*10);border:.81px solid #C9CED7}
 #vChat .thumbs .more b{border-radius:calc(var(--f)*10)}
+/* vNAV — the AI Agent hero keeps the app's bottom bar (Figma 1886:547985); a conversation
+   drops it so the thread runs full height (Figma 1460:6113). Hero state only. */
+#vChat > nav.tabbar.fg { display:none; }
+/* the dock sits at z-index 30 with an opaque white foot, so it painted over the bar's
+   upward shadow — the bar has to stack above it. */
+#vChat.nav-on > nav.tabbar.fg { display:flex; z-index:31; }
+#vChat.nav-on .dock { bottom:var(--tabh); }
+#vChat.nav-on .hero { bottom:calc(var(--tabh) + var(--bb) + var(--bch,60px) + 12px); }
+/* the bar already carries the home indicator, so the composer drops its own safe-area pad.
+   16 of air between the block and the bar, as Figma has it. */
+#vChat.nav-on .comp { padding-bottom:calc(var(--f) * 16); }
+/* vDRAG — the choice card gets a grabber: drag down to fold it to its title bar, drag up
+   (or tap the bar) to open it again. Figma 1940:29525. */
+#vChat .choose{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+#vChat .choose.dragging{transition:none}
+#vChat .choose .grab{height:calc(var(--f)*14);display:flex;align-items:center;justify-content:center;
+  cursor:grab;touch-action:none;flex:0 0 auto}
+#vChat .choose .grab i{display:block;width:calc(var(--f)*36);height:calc(var(--f)*4);
+  border-radius:calc(var(--f)*2);background:rgba(33,33,39,.2)}
+#vChat .choose .t{cursor:pointer;touch-action:none}
+#vChat .choose .cv{flex:0 0 auto;width:calc(var(--f)*24);height:calc(var(--f)*24);
+  display:flex;align-items:center;justify-content:center}
+#vChat .choose .cv svg{width:calc(var(--f)*16);height:calc(var(--f)*16);stroke:#212127;stroke-width:1.8;
+  transition:transform .2s}
+#vChat .choose.folded > *:not(.grab):not(.t){display:none}
+#vChat .choose.folded{padding-bottom:0}
+#vChat .choose.folded .cv svg{transform:rotate(180deg)}
+
+/* vBULLET — the plan is read-only, so its rows take a dot, not a number (Figma 1463:177178).
+   The digit stays in the markup for screen readers; only the disc is drawn. */
+#vChat .plan:not(.dirs) .pi .n,#vSample .plan:not(.dirs) .pi .n{
+  width:calc(var(--f)*4);height:calc(var(--f)*4);min-width:calc(var(--f)*4);
+  margin:calc(var(--f)*7) calc(var(--f)*6) 0 calc(var(--f)*2);
+  border-radius:50%;background:rgba(33,33,39,.4);color:transparent;font-size:0;overflow:hidden}
+/* vHERO — AI Agent start screen to Figma 1886:547985 ("AI Agent · Start (v2)").
+   Goal Card L is 139x56 with a 48px thumb; the start composer stays on screen under it. */
+#vChat .goal{height:calc(var(--f)*56);gap:calc(var(--f)*8);
+  padding:calc(var(--f)*4) calc(var(--f)*6) calc(var(--f)*4) calc(var(--f)*4);
+  border:0;box-shadow:0 calc(var(--f)*3) calc(var(--f)*4) rgba(33,33,39,.2)}
+#vChat .goal.on{border:0;box-shadow:0 calc(var(--f)*3) calc(var(--f)*4) rgba(33,33,39,.2),
+  0 0 calc(var(--f)*10) rgba(73,198,239,.4)}
+#vChat .goal img{width:calc(var(--f)*48);height:calc(var(--f)*48);border-radius:calc(var(--f)*8)}
+/* the composer is part of the start screen, so it shows while the bar does (.nav-on = hero) */
+#vChat.nav-on .dock{display:block!important}
+#vChat.nav-on .pill{border:1.5px solid #49C6EF;border-radius:calc(var(--f)*16);
+  box-shadow:0 calc(var(--f)*2) calc(var(--f)*7.5) rgba(73,198,239,.3)}
+/* vQA — "quick actions" sheet to Figma 1460:6113 ("AI Agent · Daily Vlog · Add Media").
+   Figma hangs the sheet from the header (content at y100 of the 693 frame), not from the
+   composer, so it is anchored to the top instead of the bottom. */
+/* s1 gap 6 · s1→s2 16 · label→row 6 · s2→s3 16 */
+#vChat .qs{top:calc(var(--st) + var(--f)*40 + var(--f)*16);bottom:auto}
+#vChat .qhd{margin:0 calc(var(--f)*16) calc(var(--f)*6);
+  font-size:calc(var(--f)*18);line-height:normal;font-weight:700;letter-spacing:.2px;color:#212127}
+#vChat .qcap,#vChat .qs.two .qcap{margin:0 calc(var(--f)*16) calc(var(--f)*16);
+  font-size:calc(var(--f)*12);line-height:normal;font-weight:400;letter-spacing:.2px;color:#676779}
+#vChat .qsub{margin:0 calc(var(--f)*16) calc(var(--f)*6);
+  font-size:calc(var(--f)*11);font-weight:500;line-height:normal;letter-spacing:.2px;color:#676779}
+#vChat .qrow+.qsub{margin-top:calc(var(--f)*16)}
+/* Auto Edit cards: 78 x 104 — scoped to the rail, or it would also pin the tool rows,
+   which are grid cells and must stretch to fit their label. */
+#vChat .qrow .qi{width:calc(var(--f)*78);height:calc(var(--f)*104)}
+#vChat .qrow .qi .l{font-size:calc(var(--f)*9);line-height:calc(var(--f)*11)}
+/* agent_tools_item: 139 x 38, r8, .6px #C9CED7, 22px icon, 10px label, 6px gaps */
+#vChat .tgrid{gap:calc(var(--f)*6);padding:0 calc(var(--f)*16)}
+#vChat .qi.tl{height:calc(var(--f)*38);border-radius:calc(var(--f)*8);
+  gap:calc(var(--f)*6);padding:calc(var(--f)*8) calc(var(--f)*6);
+  border:.6px solid #C9CED7;box-shadow:none;
+  font-size:calc(var(--f)*10);font-weight:400;letter-spacing:.1px;color:#212127}
+#vChat .qi.tl img,#vChat .qi.tl svg{width:calc(var(--f)*22);height:calc(var(--f)*22)}
+/* selected (Figma 1460:6147, the Video Enhance instance): a 1px #28B1DE outline on the same
+   white card — no tinted fill, no change of size. */
+#vChat .qi.tl.on{border:1px solid #28B1DE;background:#fff}
+/* vSTART — on the hero the composer is Figma's start-screen "AI Agent" block (1886:548000):
+   288 x 93, two rows — the prompt on its own line, then ＋ / mic / send. */
+#vChat.nav-on .pill{flex-wrap:wrap;align-items:center;align-content:space-between;
+  min-height:calc(var(--f)*93);row-gap:calc(var(--f)*4);
+  padding:calc(var(--f)*10) calc(var(--f)*8) calc(var(--f)*10) calc(var(--f)*10);
+  border:1.5px solid #49C6EF;border-radius:calc(var(--f)*16);background:#fff;
+  box-shadow:0 calc(var(--f)*2) calc(var(--f)*7.5) rgba(73,198,239,.3)}
+#vChat.nav-on .pill .cin{order:-1;flex:1 0 100%;min-width:0;
+  height:calc(var(--f)*22)!important;padding:calc(var(--f)*4) 0;
+  font-size:calc(var(--f)*12);line-height:calc(var(--f)*14);letter-spacing:.2px}
+#vChat.nav-on .pill .cin::placeholder{color:#212127;opacity:.5}
+#vChat.nav-on .pill .addc{margin-right:auto;width:calc(var(--f)*23);height:calc(var(--f)*23)}
+#vChat.nav-on .pill .mic{width:calc(var(--f)*24)!important;height:calc(var(--f)*24)!important}
+#vChat.nav-on .pill .sm{width:calc(var(--f)*26);height:calc(var(--f)*26);border-radius:calc(var(--f)*30)}
+/* vCOMP — the quick-actions composer is the same block as the start screen's
+   (Figma 1886:547999 default, 1460:6153 with media + a picked prompt): white, a 1.5px
+   #49C6EF outline and a blue glow, never the grey card outline. */
+#vChat .bigc{border:1.5px solid #49C6EF;
+  box-shadow:0 calc(var(--f)*2) calc(var(--f)*7.5) rgba(73,198,239,.3)}
+/* media row: 56px tiles, .6px #C9CED7, r7.47 on a #F1F1F1 bed; the Add Media slot is dashed r10 */
+#vChat .bigc .att > *{width:calc(var(--f)*56);height:calc(var(--f)*56);
+  border-radius:calc(var(--f)*7.47);border:.6px solid #C9CED7;background:#F1F1F1}
+#vChat .bigc .att .addtile{border-style:dashed;border-radius:calc(var(--f)*10);background:none}
+/* vCOMP2 — the three composer states of Figma 1965:128351 ("ai agent chatting").
+   All three hang from the same foot (20 above the frame bottom) and grow upward:
+     empty                 1965:127518  288 x 93
+     prompt, no media      1965:128139  288 x 141   (the dashed Add Media tile appears)
+     prompt + media        1460:6153    288 x 141   (tiles replace nothing — they sit beside it) */
+#vChat .bigc{min-height:calc(var(--f)*93)}
+#vChat .bigc.c-tall{min-height:calc(var(--f)*141);border-color:#49C6EF}
+/* prompt line → icon row is 4 in Figma, not 20 — that alone made the box 15 too tall */
+#vChat .bigc.c-tall .brow1{row-gap:calc(var(--f)*4)}
+/* vSLASH — a picked quick action shows as a blue command token in front of the prompt
+   (Figma I1463:176763;1277:147006): the row is 12px with a 4 gap, the token SF Pro Semibold
+   #28B1DE, whatever the user types after it stays #212127 Regular. */
+#vChat .bigc .slash{flex:0 0 auto;order:-2;align-self:center;white-space:nowrap;
+  font-size:calc(var(--f)*12);font-weight:600;line-height:calc(var(--f)*14);letter-spacing:.2px;
+  color:#28B1DE;user-select:none;-webkit-user-select:none}
+#vChat .bigc .slash[hidden]{display:none}
+#vChat .bigc .brk{display:none}
+/* the chat reply bar carries the same token (handed over from the launcher) */
+#vChat .pill .slash,#vSample .pill .slash{position:absolute;z-index:1;pointer-events:none;
+  white-space:nowrap;font-weight:600;letter-spacing:.2px;color:#28B1DE;
+  user-select:none;-webkit-user-select:none}
+#vChat .pill .slash[hidden],#vSample .pill .slash[hidden]{display:none}
+#vChat .pill.has-slash,#vSample .pill.has-slash{position:relative}
+/* The token has to read as the first words of the prompt: the text wraps under it and comes
+   back to the left edge, which flex cannot do across two boxes. So the token is laid over the
+   textarea and the textarea's FIRST line is indented past it (text-indent only affects line 1). */
+#vChat .bigc.c-tall.has-slash .brow1{position:relative}
+#vChat .bigc.c-tall.has-slash .slash{position:absolute;z-index:1;pointer-events:none;
+  order:0;align-self:auto}
+#vChat .bigc.c-tall.has-slash textarea{flex:1 0 100%;width:auto}
+/* vCHIP — style B: light-blue pill, card name, x to clear (Vita, 2026-12-10) */
+#vChat .bigc .slash{display:inline-flex;align-items:center;gap:calc(var(--f)*3);
+  padding:calc(var(--f)*2) calc(var(--f)*4) calc(var(--f)*2) calc(var(--f)*8);margin-top:calc(var(--f)*-2);
+  border-radius:999px;background:rgba(73,198,239,.14);color:#1A9BC9;letter-spacing:.1px}
+#vChat .bigc .slash[hidden]{display:none}
+#vChat .bigc .slash .sx{pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  width:calc(var(--f)*16);height:calc(var(--f)*16);margin:calc(var(--f)*-2) 0;padding:0;border:0;
+  border-radius:50%;background:none;color:#1A9BC9;cursor:pointer}
+#vChat .bigc .slash .sx svg{width:calc(var(--f)*10);height:calc(var(--f)*10)}
+#vChat .bigc .slash .sx:active{background:rgba(73,198,239,.2)}
+/* vFIX4 — Figma 1965:128139 / 1460:6113 */
+/* (3) the Add Media slot is an empty dashed well, not a filled tile */
+/* both composers use the same well: the quick-actions block (#bigc) and the reply bar
+   (.pill .att0) the launcher drops you into. */
+#vChat .att .addtile,#vChat .att0 .addtile,#vSample .att0 .addtile{
+  background:none;border:.6px dashed #C9CED7;border-radius:calc(var(--f)*10)}
+/* the dashed well is the prompt to add something — once clips are in, it has nothing to say */
+#vChat .att:has(.at) .addtile,#vChat .att0:has(.at) .addtile,
+#vSample .att0:has(.at) .addtile{display:none}
+/* (4) a prompt longer than the line wraps and the box grows with it */
+#vChat .bigc.c-tall textarea{white-space:pre-wrap;overflow-wrap:anywhere;
+  min-height:calc(var(--f)*22);overflow-y:auto}
+/* vMAX — the block stops at Figma's 288 x 257 (1463:176763) and the prompt scrolls inside.
+   Around the text sit 10 + 56 media + 10 + 4 + 29 icons + 10 = 119, so the text gets 138;
+   with no media row that is 63 around it, so 194. max-height beats an inline height, so the
+   grow() above can set whatever it likes and the ceiling still holds. */
+#vChat .bigc{max-height:calc(var(--f)*257)}
+#vChat .bigc.c-tall textarea{max-height:calc(var(--f)*194)}
+#vChat .bigc.c-tall:has(.att) textarea{max-height:calc(var(--f)*138)}
+/* vCARD — choice card to Figma 1940:29525 (card/guided-refinement), 288 wide:
+   pt 8 / px 14 / pb 12, 6 between blocks, 1.5px #49C6EF on a 4% blue wash, r16.
+   Single-select, multi-select and the collapsed bar are the same shell. */
+#vChat .choose{display:flex;flex-direction:column;gap:calc(var(--f)*8);
+  padding:calc(var(--f)*8) calc(var(--f)*14) calc(var(--f)*12);
+  border:1.5px solid #49C6EF;border-radius:calc(var(--f)*16);
+  background:linear-gradient(0deg,rgba(73,198,239,.04),rgba(73,198,239,.04)),#fff;
+  box-shadow:0 calc(var(--f)*4) calc(var(--f)*7) rgba(27,173,226,.12)}
+/* grab: 36 x 4, #D1D1D9 */
+#vChat .choose .grab{height:auto;padding-bottom:calc(var(--f)*2);flex:0 0 auto}
+#vChat .choose .grab i{width:calc(var(--f)*34);height:calc(var(--f)*4);
+  border-radius:calc(var(--f)*2);background:rgba(33,33,39,.2)}
+/* head: Bold 14 title, Regular 10 step, 24 chevron — one plain row, no sticky bar */
+#vChat .choose .t{position:static;margin:0;padding:0;min-height:0;background:none;
+  display:flex;align-items:center;gap:calc(var(--f)*6);
+  font-size:calc(var(--f)*14);font-weight:700;letter-spacing:.2px;line-height:normal;color:#212127}
+#vChat .choose .t > span:first-child{line-height:normal}
+#vChat .choose .pg{font-size:calc(var(--f)*10);font-weight:400;color:#676779;white-space:nowrap}
+#vChat .choose .cv{width:calc(var(--f)*24);height:calc(var(--f)*24)}
+#vChat .choose .cv svg{width:calc(var(--f)*14);height:calc(var(--f)*14);stroke-width:2}
+#vChat .choose .xbtn{width:calc(var(--f)*24);height:calc(var(--f)*24);margin:0}
+/* option_panel_item: p8, gap 8, r8, .6px top rule; picked rows take a 10% blue wash */
+#vChat .choose .opt,#vChat .choose .opt.rec{width:100%;margin:0;gap:calc(var(--f)*8);
+  padding:calc(var(--f)*8);border-radius:calc(var(--f)*8);background:none;
+  border-top:.6px solid rgba(235,235,236,.7)}
+#vChat .choose .opt.on,#vChat .choose .opt.ms.pick{background:rgba(73,198,239,.1)}
+/* num badge: 16 square, r4, 1.5px #28B1DE — filled once the row is picked */
+#vChat .choose .opt .k{width:calc(var(--f)*16);height:calc(var(--f)*16);min-width:calc(var(--f)*16);
+  border-radius:50%;border:0;background:rgba(33,33,39,.1);color:#676779;
+  font-size:calc(var(--f)*10);font-weight:600;line-height:normal}
+/* picked: the same circle filled, a white check in place of the digit (radio_btn 1847:338850) */
+#vChat .choose .opt.on .k,#vChat .choose .opt.ms.pick .k{
+  background:#28B1DE;border:1px solid #28B1DE;color:#fff;font-size:0}
+/* the digit gives way to a check once the row is picked */
+#vChat .choose .opt.on .k::after,#vChat .choose .opt.ms.pick .k::after{
+  content:'\2713';font-size:calc(var(--f)*10);font-weight:700;line-height:calc(var(--f)*11)}
+#vChat .choose .opt .a{font-size:calc(var(--f)*12);font-weight:600;letter-spacing:.2px;color:#212127}
+#vChat .choose .opt .b{font-size:calc(var(--f)*10);font-weight:400;letter-spacing:.2px;color:#676779}
+/* collapsed (Figma 1940:29475): grab + head only — gap 6, pt 8, pb 12, so about 49 tall.
+   The grab bar is the lighter 36 x 4 #D1D1D9 here, not the 34 x 4 of the open card. */
+#vChat .choose.folded{min-height:0;gap:calc(var(--f)*6);padding-bottom:calc(var(--f)*12)}
+#vChat .choose.folded .grab{height:calc(var(--f)*6);align-items:flex-start}
+#vChat .choose.folded .grab i{width:calc(var(--f)*36);background:#D1D1D9}
+#vChat .choose.folded .t{gap:calc(var(--f)*6)}
+/* vPICK — "Choose how to proceed" follows Figma's single-select card (1940:29525): tapping a
+   row picks it, the pick turns into a blue check, and Next is what acts on it. */
+#vChat .choose .opt.on .k{background:#28B1DE;border-color:#28B1DE;color:#fff;font-size:0}
+#vChat .choose .opt.on .k::after{content:"\2713";font-size:calc(var(--f)*10);font-weight:700;
+  line-height:calc(var(--f)*11)}
+/* Figma 1886:549442 — while the card is up, its own composer is the only one: the reply bar
+   underneath would be a second input asking the same question. */
+#vChat .dock.card-on .comp{display:none}
+/* in-card composer (Figma 1847:338442 "in_card", 258 x 43.2): white, 1.5px #28B1DE, r8,
+   pl 10 / pr 8 / py 10, 12px placeholder, 24 mic on the right */
+#vChat .choose .own{display:flex;align-items:center;gap:calc(var(--f)*8);
+  padding:calc(var(--f)*10) calc(var(--f)*8) calc(var(--f)*10) calc(var(--f)*10);
+  height:calc(var(--f)*43.2);border:.6px solid #C9CED7;border-radius:calc(var(--f)*8);
+  background:#fff;box-shadow:0 calc(var(--f)*2) calc(var(--f)*7.5) rgba(73,198,239,.1)}
+#vChat .choose .own input{flex:1 1 auto;min-width:0;border:0;outline:0;background:none;
+  font-family:inherit;font-size:calc(var(--f)*12);line-height:calc(var(--f)*14);
+  letter-spacing:.2px;color:#212127}
+#vChat .choose .own input::placeholder{color:#212127;opacity:.5}
+#vChat .choose .own .mic{flex:0 0 auto;width:calc(var(--f)*24);height:calc(var(--f)*24);
+  display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0}
+#vChat .choose .own .mic svg{width:calc(var(--f)*14);height:calc(var(--f)*14);
+  stroke:#212127;stroke-width:1.8}
+#vChat .choose .cwrap{display:flex;justify-content:flex-end;position:static;margin:0;
+  padding:calc(var(--f)*4) 0 0}
+#vChat .choose .cwrap .cbtn{height:auto;padding:calc(var(--f)*9) calc(var(--f)*22);
+  border-radius:calc(var(--f)*20);background:#28B1DE;color:#fff;
+  font-size:calc(var(--f)*12);font-weight:600;line-height:normal;box-shadow:none}
+/* disabled is the same blue button at 50%, not a grey one */
+#vChat .choose .cwrap .cbtn:disabled{background:#28B1DE;color:#fff;opacity:.5}
+/* vCARD2 — grabber and head to Figma 1940:29525 (open) / 1940:29475 (collapsed).
+   The bar stays 34 x 4 (36 x 4 folded) but its hit area is 20 tall: the padding is taken
+   back by the negative margin, so the card's 8 / 6 gaps do not move. */
+#vChat .choose .grab{height:auto;align-items:center;cursor:pointer;
+  padding:calc(var(--f)*8) 0;margin:calc(var(--f)*-8) 0;position:relative;z-index:1}
+#vChat .choose.folded .grab{height:auto;align-items:center;
+  padding:calc(var(--f)*8) 0 calc(var(--f)*10);margin:calc(var(--f)*-8) 0}
+#vChat .choose .grab:focus-visible{outline:2px solid #28B1DE;outline-offset:-6px;border-radius:calc(var(--f)*8)}
+/* head: the open card has no chevron (the grabber folds it); the folded bar shows the
+   chevron in the same 24 slot and drops the close button */
+#vChat .choose:not(.folded) .cv{display:none}
+#vChat .choose.folded .xbtn{display:none}
+#vChat .choose .t .tri{gap:calc(var(--f)*6)}
+/* option list is one block in Figma: rows touch (47.6 each = 8 + 31 + 8 + .6 rule) */
+#vChat .choose .opt + .opt{margin-top:calc(var(--f)*-8)}
+#vChat .choose .opt > div{display:flex;flex-direction:column;justify-content:center;gap:1px;
+  min-height:calc(var(--f)*31);min-width:0}
+#vChat .choose .opt .a{line-height:calc(var(--f)*14)}
+#vChat .choose .opt .b{line-height:calc(var(--f)*12)}
+/* panel-slot sits 20 above the frame's bottom edge (Figma 1893:16526) */
+#vChat .dock.card-on #panel{padding-bottom:calc(var(--f)*20 - 2px)}  /* the card already sits 2px up */
+/* multi select: 4 between rows, each picked row keeps its own r8 wash and no top rule, so
+   picking them all does not merge into one blue block (Figma 1940:24491, gap 4) */
+#vChat .choose .opt.ms + .opt.ms{margin-top:calc(var(--f)*-4)}
+#vChat .choose .opt.ms.pick{border-top-color:transparent}
+/* multi select rows carry a checkbox, not a number (Figma 1847:338651): 16 square, r4,
+   white with a 1px #C9CED7 edge; picked = #28B1DE fill and edge with a white check */
+#vChat .choose .opt.ms .k{border-radius:calc(var(--f)*4);background:#fff;border:1px solid #C9CED7;
+  box-sizing:border-box;font-size:0;color:transparent}
+#vChat .choose .opt.ms.pick .k{background:#28B1DE;border:1.5px solid #28B1DE;color:#fff;font-size:0}
+/* AI MV tiles: the clip covers the poster image */
+#vChat .qi video.mv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+/* card note lines up with the title: no side padding */
+#vChat .choose .cnote{padding:0 0 calc(var(--f)*4)}
+/* vREC — Recommended sits on its own line above the title as a compact pill (14 high, 2 above
+   the title). It is taken out of the flow, so the number badge centres on title + subline
+   only, like every other row, however many lines the title takes. */
+/* player rail tiles: 34 rounded squares, r9.2 (Figma 1866:11737) */
+.player .pside button svg{border-radius:calc(var(--p)*9.2)}
+/* vSTART2 — start page to Figma 1886:547985 ("AI Agent · Start (v2)"): title 16 under the
+   header, goal cards without a chevron, tab bar with the nav_home shadow. */
+#vChat .hero{padding-top:calc(var(--f)*16)}
+#vChat .goal > svg{display:none}
+#vChat .tabbar{box-shadow:0 -2px 8px rgba(129,166,199,.2)}
+/* vWAIT — a project still being made: the ordinary row, with "Processing..." in dark blue,
+   a progress bar under it and a blue loading ring on the thumbnail */
+#vProjects .it.pjwait .d{color:#28B1DE;font-weight:500}
+#vProjects .it.pjwait .pbar{margin-top:calc(var(--u)*5);height:calc(var(--u)*3);max-width:calc(var(--u)*150);
+  border-radius:calc(var(--u)*2);background:rgba(73,198,239,.2);overflow:hidden}
+#vProjects .it.pjwait .pbar i{display:block;height:100%;width:8%;border-radius:inherit;
+  background:linear-gradient(90deg,#49C6EF,#28B1DE);animation:pjfill 18s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes pjfill{to{width:92%}}
+#vProjects .it.pjwait .th{position:relative}
+#vProjects .it.pjwait .th::after{content:"";position:absolute;inset:0;z-index:2;border-radius:6px;background:rgba(0,0,0,.35)}
+#vProjects .it.pjwait .ring{position:absolute;left:50%;top:50%;z-index:3;width:calc(var(--u)*20);height:calc(var(--u)*20);
+  margin:calc(var(--u)*-10) 0 0 calc(var(--u)*-10);box-sizing:border-box;border-radius:50%;
+  border:calc(var(--u)*2.5) solid rgba(255,255,255,.35);border-top-color:#49C6EF;border-right-color:#49C6EF;
+  animation:pjspin .9s linear infinite}
+@media (prefers-reduced-motion:reduce){#vProjects .it.pjwait .ring{animation-duration:2.4s}}
+/* the floating button sits 20 above the tab bar on both the Project and the AI Agent tab */
+#vProjects .newb,#vProjects .pfab{bottom:calc(var(--tabh) + var(--u)*20)}
+/* The AI Agent tab button shares the class name .ag with chat messages, which fade in
+   (.ag{animation:fadein .3s}). Every redraw of the bar therefore faded that one tab in again:
+   the flash when switching Project / AI Agent. The tab does not animate. */
+.tabbar .ag{animation:none}
+/* vREC2 — in the chat answer list, Recommended sits on its own line above the title, the same
+   place it has in the choice card; the number stays level with the title, not with the tag. */
+/* card note sits 2 under the title text, as title + subtitle do in Figma's .sheet-head
+   (gap 2). The head row is a 24 box around a 17 line and the card gap is 8, so pull it up. */
+#vChat .choose .cnote{margin-top:calc(var(--f)*-9.5);pointer-events:none}
+/* a recommended row drops the 31 minimum on its text block: with no subline the title was
+   centred in it, 10 below the tag. Now the title follows the tag directly. */
+#vChat .choose .opt.rec > div{min-height:0}
+/* scrolled to the end, the last row stops 16 above the floating button:
+   20 (button above the bar) + 40 (button) + 16 = 76 of bottom padding */
+#vProjects .pjlist,#vProjects .plist{padding-bottom:calc(var(--u)*76)}
+/* collapsed card: the chevron points up, as in Figma 1940:29475 (tap to open upward) */
+#vChat .choose.folded .cv svg{transform:none}
+/* vHINT — while no media is attached, a faint halo in main-blue (#49C6EF) breathes around the
+   Add media tile, stronger close in and fading outward. The tile's own fill and dashed edge
+   do not change, and there is no extra text. Replaces the older, stronger "invite" glow. */
+#vChat .att .addtile,#vChat .att0 .addtile{animation:tilehalo 1.8s ease-in-out infinite}
+@keyframes tilehalo{
+  0%,100%{box-shadow:0 0 0 0 rgba(73,198,239,0),0 0 0 0 rgba(73,198,239,0)}
+  50%{box-shadow:0 0 calc(var(--f)*6) calc(var(--f)*1) rgba(73,198,239,.45),0 0 calc(var(--f)*12) calc(var(--f)*3) rgba(73,198,239,.18)}}
+@media (prefers-reduced-motion:reduce){#vChat .att .addtile,#vChat .att0 .addtile{animation:none}}
+/* with only the tile in the row there is nothing to scroll, so let the halo show past the row */
+#vChat .att:not(:has(.at)),#vChat .att0:not(:has(.at)){overflow:visible}
+
+/* vQUIET — the two secondary lines in a plan update ("You'll pick the voice after confirming." and
+   "Everything else stays the same.") were 14px against 12px body text. Same size as the body now;
+   only the grey marks them as secondary. */
+#vChat .vl,#vChat .quiet{font-size:inherit !important;line-height:inherit !important;color:#676779 !important}
+
+/* vCOMP3 — empty composer (Figma 1965:127478, box 288 x 93): the prompt line sits at the top and
+   ＋ / mic / send sit on the bottom row, the same arrangement the filled (c-tall) states use.
+   It was one row at the top with 40px of empty box under it. */
+#vChat .bigc:not(.c-tall) .brow1{flex:1 1 auto;flex-wrap:wrap;align-items:center;align-content:space-between;
+  column-gap:calc(var(--f)*6);row-gap:calc(var(--f)*4)}
+#vChat .bigc:not(.c-tall) textarea{order:-1;flex:1 0 100%;padding:calc(var(--f)*4) 0}
+#vChat .bigc:not(.c-tall) .brow1:not(.multi) textarea{height:calc(var(--f)*22)!important}
+#vChat .bigc:not(.c-tall) textarea::placeholder{color:#212127}
+#vChat .bigc:not(.c-tall) .addc{margin-right:auto;width:calc(var(--f)*23);height:calc(var(--f)*23)}
+
+/* vCOMP3b — "Tell me your idea…" is a placeholder: #212127 at 50%, in every composer state */
+#vChat .bigc textarea::placeholder,#vChat .bigc.c-tall textarea::placeholder,
+#vChat .bigc:not(.c-tall) textarea::placeholder{color:rgba(33,33,39,.5);opacity:1}
+
+/* vBUBBLE — a picked skill reads as its /command in the user's bubble, the way it did in the composer */
+#vChat .me .sl,#vSample .me .sl{color:#28B1DE;font-weight:600;font-size:inherit;line-height:inherit;letter-spacing:inherit}   /* ycv/dark-blue, same as the composer token; what the user typed after it stays main-text (Vita) */
+
+/* vMETA — the agent's status strings ("Thought 1s", "Worked through 3 steps", "Finished 1 step · 12s")
+   were 12px, the same as the reply under them. 11px now, the size "Handed to Video Agent" uses. */
+#vChat .meta,#vChat .meta b,#vChat .ag .link,#vChat .agc .link{
+  font-size:calc(var(--f)*11);line-height:calc(var(--f)*14)}
+
+/* vPAGER — the "1 of 7" step counter is top-aligned with the card title (Figma 1977:29659),
+   not centred on it. The row aligns to the top and the title keeps its old place with a 3.5
+   offset (it used to be centred in the 24px row), so a title that wraps stays aligned too. */
+#vChat .choose > .t{align-items:flex-start}
+#vChat .choose > .t > span:first-child{margin-top:calc(var(--f)*3.5)}
+#vChat .choose > .t > .tri{align-items:flex-start}
+/* title, counter and ✕ share one visual top: the title's cap line. The counter's caps sat 0.4
+   higher and the ✕ strokes 0.6 lower than that, so each is nudged onto it. */
+#vChat .choose > .t .pg{margin-top:calc(var(--f)*4.93)}   /* +1: Vita asked for it a touch lower than the cap line */
+#vChat .choose > .t .xbtn{margin-top:calc(var(--f)*-0.6)}
+
+/* vHAIR — the Tools buttons had a 0.5px border. On the phone the left edge of the left column
+   was not drawn at all (a hairline at a fractional x is rounded away). A full 1px in a lighter
+   tone reads the same weight and always renders. */
+#vChat .qi.tl{border:1px solid rgba(201,206,215,.72)}
+
+/* vREC3 — Recommended sits right AFTER the first option's title, on the same line
+   (Figma 1973:27558), in the chat answer list and in the choice card alike. This replaces the
+   earlier "tag on its own line above the title" (vREC / vREC2, removed). */
+#vChat .rtag,#vChat .pi .rtag.rin,#vChat .choose .opt.rec .rtag{
+  display:inline-block;padding:0 calc(var(--f)*4);border-radius:calc(var(--f)*4);
+  background:rgba(73,198,239,.2);color:#212127;white-space:nowrap;
+  font-size:calc(var(--f)*10);font-weight:500;line-height:calc(var(--f)*14);letter-spacing:.2px}
+#vChat .pi .rtag.rin{margin:0 0 0 calc(var(--f)*4);vertical-align:calc(var(--f)*1)}
+/* card row: title and tag share the first line, the subline takes the next one */
+/* (the tag is moved after the title in the DOM by recAfterTitle below, so it flows inline and
+   follows the last word even when the title wraps) */
+/* "Keep the current order" + tag is 7px wider than the text column, so the tag is tightened
+   (no tracking, 3px side padding, a plain space as the gap) and the column borrows 4px of the
+   row's right padding. If it still cannot fit it wraps to the next line, flush left. */
+#vChat .choose .opt.rec > div{display:block;text-align:left;font-size:calc(var(--f)*12);line-height:calc(var(--f)*14);
+  margin-right:calc(var(--f)*-4)}
+#vChat .choose .opt.rec > div > .a{display:inline}
+#vChat .choose .opt.rec > div > .rtag{margin:0;vertical-align:top;letter-spacing:0;padding:0 calc(var(--f)*3)}
+#vChat .choose .opt.rec > div > .b{display:block;margin-top:calc(var(--f)*3)}
+
+/* vGOAL — the start-page goal tiles: the shadow only showed under the tile. An even ambient
+   layer is added so a little of it is visible along the top edge as well. */
+#vChat .goal{box-shadow:0 0 calc(var(--f)*5) rgba(33,33,39,.12),0 calc(var(--f)*3) calc(var(--f)*4) rgba(33,33,39,.16)}
+
+/* vPLNT — plan title ("Calm morning diary plan") 14 -> 13.5 (Vita) */
+#vChat .plnt{font-size:calc(var(--f)*13.5)}
+
+/* vSTEPD — the opened step's detail lines ("0:04  Coffee by the window", "+ 4 more shots") were
+   14px with a 13px time chip, larger than the 12px step rows above them. 11px now (Vita). */
+#vChat .sd{gap:calc(var(--f)*4)}
+#vChat .sdl{font-size:calc(var(--f)*11);line-height:calc(var(--f)*14);gap:calc(var(--f)*6);align-items:center}
+#vChat .ts{font-size:calc(var(--f)*11);line-height:calc(var(--f)*14);padding:calc(var(--f)*1) calc(var(--f)*6);
+  border-radius:calc(var(--f)*6)}
+
+/* vSTEPR — step rows ("Picked the best moments  3 clips → 7 shots") 12 -> 11, the same size as
+   the "Finished 5 steps" line above them and the detail lines inside (Vita) */
+#vChat .steps .st{font-size:calc(var(--f)*11);line-height:calc(var(--f)*14)}
 </style>
 <script>
 /* Added when this prototype was linked to ../ycv-launcher-prototype.html.
@@ -2524,6 +2990,8 @@ body,#device{touch-action:manipulation}
       var m = document.getElementById('msgs');
       var inConversation = m && m.style.display !== 'none' && m.children.length > 0;
       e.stopImmediatePropagation(); e.preventDefault();
+      /* a conversation reopened from My Projects goes back to My Projects (vREOPEN) */
+      if (inConversation && S.reopened) { instantly(function () { newChat(); showProjects(); }); return; }
       if (inConversation) { instantly(function () { showChat('home'); }); return; }
       goHome();
     }, true);
@@ -2693,10 +3161,23 @@ body,#device{touch-action:manipulation}
     // (1307:61543, 288x156) is used once a goal is picked, and whenever media is attached.
     // ...and it only grows once the user has actually added a photo or clip with ＋;
     // picking a quick action alone leaves the one-line box.
-    var tall = hasMedia;
+    // Figma 1965:128139 ("not yet Add Media"): a typed prompt alone already opens the tall
+    // composer, with the dashed Add Media tile standing in for the clips not added yet.
+    var ta0 = document.getElementById('bta');
+    var hasText = !!(ta0 && ta0.value.trim());
+    if (!att && hasText) {                         // no media row yet — make one to hold ＋
+      att = document.createElement('div');
+      att.className = 'att'; att.dataset.auto = '1';
+      b.insertBefore(att, b.firstChild);
+      hasMedia = false;
+    }
+    var tall = hasMedia || hasText;
     b.classList.toggle('c-tall', tall);   // not 'empty': the original CSS already uses that name
     var old = b.querySelector('.att0'); if (old) old.remove();
-    if (!tall) return;
+    if (!tall) {
+      if (att && att.dataset.auto) att.remove();   // the row we added goes with the text
+      return;
+    }
     if (!att.querySelector('.addtile')) att.appendChild(addTile());
     // Figma keeps the row right-aligned: the newest clips and the ＋ tile stay in view
     requestAnimationFrame(function () { att.scrollLeft = att.scrollWidth; });
@@ -2722,6 +3203,8 @@ body,#device{touch-action:manipulation}
     typeTok++;                                          // stop any prompt still typing itself in
     var ta = document.getElementById('bta');
     if (ta) { ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    // this handler stops the event here, so anything else that cares is told directly
+    document.dispatchEvent(new CustomEvent('ycv:quickcleared'));
   }, true);
 
   /* Mic states (Figma 1307:61827 speech, 1307:61933 Transcribing). The original mic button had no
@@ -2855,7 +3338,8 @@ body,#device{touch-action:manipulation}
      same composer the user would have filled, then presses the same Send. */
   function handoff(d) {
     var text = (d.text || '').trim(), n = Math.max(0, d.n || 0);
-    if (d.goal === 'Video Editing') { S.goal = d.goal; S.quick = d.quick || null; }
+    if (d.goal === 'Video Editing' || d.goal === 'Auto Edit') { S.goal = d.goal; S.quick = d.quick || null; }
+    window.__handSlash = (d.quick && d.sub) ? { label:d.quick, base:d.sub } : null;   // vBUBBLE, below
     if (d.atts && d.atts.length) {
       /* the launcher picked specific stills — register them so I() resolves them, and use
          exactly those instead of standing in with gallery items */
@@ -2875,6 +3359,15 @@ body,#device{touch-action:manipulation}
     renderQuick(); renderBig();
     var ta = document.getElementById('bta');
     if (ta) { ta.value = text; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    /* The launcher's picked sub-chip shows as its command in the reply bar here too. It has
+       to land AFTER the handoff's own send (queued at 60ms), which clears the token as part
+       of expanding it back into the sentence. */
+    if (S.quick) {
+      var picked = S.quick;
+      setTimeout(function () {
+        document.dispatchEvent(new CustomEvent('ycv:quickpicked', { detail:picked }));
+      }, 300);
+    }
     if (text || S.atts.length) setTimeout(sendFirst, 60);      // straight into the conversation
   }
 
@@ -2903,6 +3396,9 @@ body,#device{touch-action:manipulation}
     var dev = document.getElementById('device');
     window.addEventListener('message', function (e) {
       if (e.source !== parent || !e.data || e.data.ycv !== 'show') return;
+      /* the launcher keeps this frame covered until the view it asked for is really up —
+         otherwise the previous view (Projects, an old chat) shows for a frame or two */
+      setTimeout(function () { parent.postMessage({ ycv:'shown' }, '*'); }, e.data.hand ? 240 : 60);
       // the launcher owns the safe areas; inside an iframe env() cannot be trusted
       dev.style.setProperty('--st', (e.data.st || 0) + 'px');
       dev.style.setProperty('--sb', (e.data.sb || 0) + 'px');
@@ -2987,6 +3483,1561 @@ if (window.parent !== window && /[?&]embed=1/.test(location.search)) {
   // #panel is built with the chat view, long after this runs — watch the document instead
   new MutationObserver(paint).observe(document.body, { childList:true, subtree:true });
   paint();
+})();
+/* vNAV — bottom bar on the AI Agent hero only.
+   tabbarHtml is the launcher-parity builder redefined above, so this runs last. */
+(function heroNav() {
+  var v = document.getElementById('vChat'); if (!v || typeof tabbarHtml !== 'function') return;
+  if (!v.querySelector('nav.tabbar.fg')) {
+    v.insertAdjacentHTML('beforeend', tabbarHtml('agent'));
+    // the hero IS the agent tab, so its own button must not re-enter the chat
+    var self = v.querySelector('nav.tabbar.fg [data-tab="agent"]');
+    if (self) self.removeAttribute('data-tab');
+  }
+  var hero = document.getElementById('hero');
+  var msgs = document.getElementById('msgs');
+  function sync() {
+    // the hero carries .dim the moment anything takes over the view — quick actions, a
+    // conversation, a picker. Only the bare hero keeps the bar (Figma 1886 vs 1460).
+    var onHero = hero && !hero.classList.contains('dim') &&
+                 !(msgs && msgs.style.display !== 'none' && msgs.children.length > 0);
+    v.classList.toggle('nav-on', !!onHero);
+  }
+  sync();
+  // #panel and the message list are rebuilt wholesale, so watch the body (project gotcha)
+  new MutationObserver(sync).observe(document.body,
+    { subtree:true, childList:true, attributes:true, attributeFilter:['style','class'] });
+})();
+/* vSLIDE (Vita, 2026-12-10) — the choice card rises from the bottom when it opens, sinks back
+   down when it closes, and folds / unfolds by animating its height from the bottom edge.
+   Every place that closes a card just empties #panel, so the closing card is replayed as a
+   ghost at the spot it left. Reduced motion skips all of it. */
+var SLIDE_EASE = 'cubic-bezier(.2,.8,.2,1)';
+function slideCalm() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function slideFold(card, on) {
+  if (slideCalm() || !card.animate) { card.classList.toggle('folded', on); return; }
+  if (card._fa) { card._fa.cancel(); }
+  var h0 = card.getBoundingClientRect().height;
+  card.classList.toggle('folded', on);
+  var h1 = card.getBoundingClientRect().height;
+  if (on) card.classList.remove('folded');          // keep the rows visible while it closes
+  card.style.overflow = 'hidden';
+  var fa = card._fa = card.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }],
+    { duration: 280, easing: SLIDE_EASE });
+  fa.onfinish = fa.oncancel = function () {
+    if (card._fa !== fa) return;
+    card._fa = null; card.style.overflow = '';
+    if (on) card.classList.add('folded');
+  };
+}
+(function slideCard() {
+  var css = document.createElement('style');
+  css.textContent =
+    '#vChat .choose{animation:chooseUp .34s ' + SLIDE_EASE + ' backwards}' +
+    '@keyframes chooseUp{from{transform:translateY(calc(100% + 24px));opacity:.4}to{transform:none;opacity:1}}' +
+    '.choose-ghost{position:absolute;z-index:40;pointer-events:none;margin:0!important;animation:none!important}' +
+    '@media (prefers-reduced-motion: reduce){#vChat .choose{animation:none}}';
+  document.head.appendChild(css);
+  var panel = document.getElementById('panel'); if (!panel) return;
+  var last = null;                                   // where the open card sits, in device px
+  function remember() {
+    var c = panel.querySelector('.choose'); if (!c || !dev) return;
+    var r = c.getBoundingClientRect(), d = dev.getBoundingClientRect(), k = d.width / dev.offsetWidth || 1;
+    if (r.height) last = { x: (r.left - d.left) / k, y: (r.top - d.top) / k, w: r.width / k, h: r.height / k };
+  }
+  setInterval(remember, 150);
+  ['pointerdown', 'click'].forEach(function (ev) { document.addEventListener(ev, remember, true); });
+  new MutationObserver(function (list) {
+    var gone = null;
+    list.forEach(function (m) { m.removedNodes.forEach(function (n) {
+      if (n.nodeType === 1 && n.classList.contains('choose')) gone = n; }); });
+    if (!gone || panel.querySelector('.choose') || !last || slideCalm() || !gone.animate) return;
+    var g = gone.cloneNode(true);
+    g.classList.add('choose-ghost'); g.removeAttribute('role');
+    g.style.cssText += ';left:' + last.x + 'px;top:' + last.y + 'px;width:' + last.w + 'px;height:' + last.h +
+      'px;max-height:none;overflow:hidden';
+    dev.appendChild(g); last = null;
+    g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(calc(100% + 24px))', opacity: 0 }],
+      { duration: 260, easing: 'cubic-bezier(.4,0,1,1)' }).onfinish = function () { g.remove(); };
+  }).observe(panel, { childList: true });
+})();
+/* vDRAG — fold / unfold the choice card from its grabber (Figma 1940:29525 / 1940:29475).
+   Mouse: a plain click on the grabber or the title row toggles it. Touch: the same tap, or
+   drag down to fold / up to open. The hit area is 20 tall although the bar is 4. */
+(function chooseFold() {
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" ' +
+             'stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+  function wire(card) {
+    if (card.dataset.fold) return; card.dataset.fold = '1';
+    card.insertAdjacentHTML('afterbegin',
+      '<div class="grab" role="button" tabindex="0" aria-label="Collapse or expand"><i></i></div>');
+    var grab = card.firstElementChild, t = card.querySelector('.t');
+    // vSLIDE — fold and unfold animate the card's height; it sits on the bottom, so it opens upward
+    function setFold(on) {
+      if (card.classList.contains('folded') === on) return;
+      if (typeof slideFold === 'function') slideFold(card, on); else card.classList.toggle('folded', on);
+    }
+    function toggle() { setFold(!card.classList.contains('folded')); }
+    if (t && !t.querySelector('.cv')) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cv'; b.setAttribute('aria-label', 'Expand'); b.innerHTML = CHEV;
+      var x = t.querySelector('.xbtn');
+      // the close button may sit in a nested span (card()), so insert next to it, not into .t
+      if (x) x.parentNode.insertBefore(b, x); else t.appendChild(b);
+      b.addEventListener('click', function (e) { e.stopPropagation(); toggle(); });
+    }
+    var y0 = null, moved = 0, dragged = 0;
+    function inControl(e) { return e.target.closest && e.target.closest('button,input,textarea'); }
+    function down(e) {
+      if (e.pointerType === 'mouse' || inControl(e)) return;
+      y0 = e.clientY; moved = 0; card.classList.add('dragging');
+    }
+    function move(e) {
+      if (y0 === null) return;
+      moved = e.clientY - y0;
+      var folded = card.classList.contains('folded');
+      var d = folded ? Math.min(0, Math.max(-40, moved)) : Math.max(0, Math.min(40, moved));
+      card.style.transform = 'translateY(' + d + 'px)';
+    }
+    function up() {
+      if (y0 === null) return;
+      card.classList.remove('dragging'); card.style.transform = '';
+      if (Math.abs(moved) >= 8) { setFold(moved > 0); dragged = Date.now(); }
+      y0 = null;
+    }
+    function click(e) {
+      if (inControl(e)) return;
+      if (Date.now() - dragged < 400) return;      // that gesture was a drag, already handled
+      toggle();
+    }
+    [grab, t].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('click', click);
+    });
+    grab.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  }
+  function scan() { document.querySelectorAll('.choose').forEach(wire); }
+  scan();
+  // #panel is rebuilt with the chat view, so the observer watches the body (project gotcha)
+  new MutationObserver(scan).observe(document.body, { subtree:true, childList:true });
+})();
+
+/* vSHARE — the glyph on the result video is the share-nodes mark, not an upload arrow
+   (Figma 1463:231820). markShare above tags the button; this swaps what it draws. */
+(function shareGlyph() {
+  var NODES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+    'stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/>' +
+    '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/>' +
+    '<path d="M8.32 10.76 15.7 6.42M8.32 13.24l7.38 4.34"/></svg>';
+  function swap() {
+    document.querySelectorAll('.icons .on-vid').forEach(function (b) {
+      if (b.dataset.sg) return; b.dataset.sg = '1'; b.innerHTML = NODES;
+    });
+  }
+  swap();
+  new MutationObserver(swap).observe(document.body,
+    { subtree:true, childList:true, attributes:true, attributeFilter:['class'] });
+})();
+/* vEDIT — style B (Vita, 2026-12-10; Figma § ⑦ 2096:40613): a dark glass "Edit" pill on the
+   result video, 9 in from the right and 10 up from the bottom, matching the share circle.
+   It will open the video in YCV's feature room; the prototype shows a toast for now. */
+(function editPill() {
+  var css = document.createElement('style');
+  css.textContent =
+    '.vid .ved{position:absolute;right:calc(var(--f)*9);bottom:calc(var(--f)*10);z-index:2;display:inline-flex;' +
+    'align-items:center;gap:calc(var(--f)*3);height:calc(var(--f)*25);padding:0 calc(var(--f)*9) 0 calc(var(--f)*7);' +
+    'border-radius:calc(var(--f)*13);background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);' +
+    'color:#fff;font-size:calc(var(--f)*11);font-weight:500;line-height:1;cursor:pointer}' +
+    '.vid .ved svg{width:calc(var(--f)*12);height:calc(var(--f)*12)}';
+  document.head.appendChild(css);
+  var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" ' +
+    'stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.83 2.83 0 1 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/></svg>';
+  function mark(box) {
+    box.querySelectorAll('.vid:not(.cl)').forEach(function (v) {
+      if (v.querySelector('.ved')) return;
+      var e = document.createElement('span');
+      e.className = 'ved'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Edit');
+      e.innerHTML = PEN + 'Edit';
+      e.addEventListener('click', function (ev) {
+        ev.stopPropagation(); ev.preventDefault();
+        if (typeof toast === 'function') toast('Opens in YCV feature room');
+      });
+      v.appendChild(e);
+    });
+  }
+  ['msgs', 'smsgs'].forEach(function (id) {
+    var box = document.getElementById(id); if (!box) return;
+    new MutationObserver(function () { mark(box); }).observe(box, { childList:true, subtree:true });
+    mark(box);
+  });
+})();
+/* vHERO — the start screen carries six goals in Figma's order, AI MV last (1886:547985) */
+(function heroGoals() {
+  if (typeof GOALS === 'undefined') return;
+  var want = ['Auto Edit', 'Video Editing', 'AI Shorts', 'AI Creation', 'Beauty', 'Photo Editing', 'AI MV'];
+  /* AI MV has no thumbnail in the agent's image map, so one frame of the launcher's own
+     ai_mv.mp4 was inlined here; it is now a 144x144 frame of the J-Pop Idol clip, the
+     thumbnail Figma 1886:547998 uses (file: assets/images/agent/goal-ai-mv.jpg). */
+  window.IMG['ai-mv'] = 'data:image/jpeg;base64,/9j/6xaJSlACEQAAAAEAABZ/anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFllqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmJhMWUzNDlkLWMwNDUtNDQyNi1iNmViLTA0MmI0YzFhZjNlMgAAAAOUanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuWp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNo26RPjTDnyDOldFMSsKYT+QAAAG1jYm9yo2lkYzpmb3JtYXRqaW1hZ2UvanBlZ2ppbnN0YW5jZUlEeCx4bXA6aWlkOmM5MjhjY2ViLTBhNzktNGM2Ni05MGRlLTYzYmM3OTYxNDdkZGxyZWxhdGlvbnNoaXBocGFyZW50T2YAAAHianVtYgAAAEFqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmFjdGlvbnMudjIAAAAAGGMyc2gvq0JYqJCXpIVg/CLrZgGyAAABmWNib3KiZ2FjdGlvbnOComZhY3Rpb25rYzJwYS5vcGVuZWRqcGFyYW1ldGVyc6FraW5ncmVkaWVudHOBomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAYSuXNmAIpq+njyZtWRlcE/rW9+KyoATxnqm1OGSiOh6RmYWN0aW9ueB1jb20uYW50aHJvcGljLmNsYXVkZS5wcm92aWRlZGpwYXJhbWV0ZXJzoXgfY29tLmFudGhyb3BpYy5vcmlnaW4tY29uZmlkZW5jZWd1bmtub3dua2Rlc2NyaXB0aW9ueGZDbGF1ZGUgcHJvdmlkZWQgdGhpcyBmaWxlIGF0IHRoZSByZXF1ZXN0IG9mIGEgdXNlciBhbmQgbWF5IGhhdmUgY3JlYXRlZCBvciBtb2RpZmllZCB0aGUgZmlsZSBjb250ZW50cy5tc29mdHdhcmVBZ2VudKFkbmFtZWZDbGF1ZGVyYWxsQWN0aW9uc0luY2x1ZGVk9QAAAMhqdW1iAAAAQGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaGFzaC5kYXRhAAAAABhjMnNoHwNNtGEHC9kPDr7NTZXNAQAAAIBjYm9ypWNhbGdmc2hhMjU2Y3BhZE4AAAAAAAAAAAAAAAAAAGRoYXNoWCCQGbuF4QfIjuO/OlV+x8BNjeuO+U1VUI1f9NDGv/35mmRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydAJmbGVuZ3RoGRaLAAACPmp1bWIAAAAnanVtZGMyY2wAEQAQgAAAqgA4m3EDYzJwYS5jbGFpbS52MgAAAAIPY2JvcqVjYWxnZnNoYTI1NmlzaWduYXR1cmV4TXNlbGYjanVtYmY9L2MycGEvdXJuOmMycGE6YmExZTM0OWQtYzA0NS00NDI2LWI2ZWItMDQyYjRjMWFmM2UyL2MycGEuc2lnbmF0dXJlamluc3RhbmNlSUR4LHhtcDppaWQ6NTRjYTkxNDYtNDA3Yi00MWM5LWE5ODYtNGI3YTQzYTM4YmZicmNyZWF0ZWRfYXNzZXJ0aW9uc4OiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIBhK5c2YAimr6ePJm1ZGVwT+tb34rKgBPGeqbU4ZKI6HomN1cmx4KnNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuYWN0aW9ucy52MmRoYXNoWCCtVwAT4Uj9hJXXb0zI1YbMknxmsXGrN2z1+9sRFgnzMKJjdXJseClzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmhhc2guZGF0YWRoYXNoWCDystRtc7XM0CakkxHrNUm/zGlULU/82jI13/rAE/AewnRjbGFpbV9nZW5lcmF0b3JfaW5mb6NkbmFtZW9BbnRocm9waWMgRmlsZXNndmVyc2lvbmUxLjAuMGtzcGVjVmVyc2lvbmUyLjQuMAAAEDhqdW1iAAAAKGp1bWRjMmNzABEAEIAAAKoAOJtxA2MycGEuc2lnbmF0dXJlAAAAEAhjYm9y0oRZAhKiASYYIVkCCjCCAgYwggGNoAMCAQICFEDloAruwjnQvriD+gZCBT1nVRMAMAoGCCqGSM49BAMDMEkxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMS4wLAYDVQQDEyVBbnRocm9waWMgQ29udGVudCBDcmVkZW50aWFscyBSb290IENBMB4XDTI2MDgwNzE4NDM1NloXDTI4MDgwNjE5NDM1NlowRDEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxKTAnBgNVBAMTIEFudGhyb3BpYyBDbGF1ZGUgQ29udGVudCBTaWduaW5nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmHoKa8tQGAUU1TS9QqU5W0Tp2N3XsvlK7BfQt6YWKwEzd2R3/dzKPEUDdCjlLjp9fT+KFjRVnuZ9v0oXvTe3k6NYMFYwDgYDVR0PAQH/BAQDAgeAMBUGA1UdJQQOMAwGCisGAQQBg+heAgEwDAYDVR0TAQH/BAIwADAfBgNVHSMEGDAWgBTOUeIEgU5kWyP448TPmj6cwddcwjAKBggqhkjOPQQDAwNnADBkAjAxcx0UngF60stVjs5G4T2eiptsBk5mf9oCtfJPAUBl8qs/PEXa8+gk1/X5QJ2DVcYCMHBfXN31YapiSqYvlIWrDVDJKOvXMl+kkz37Wt0PBI8sw486Mq6JeOhT+lRR4b1HCaFjcGFkWQ2eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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';
+  /* AI MV quick actions: Singing / Storytelling / Sing & Storying (Vita, 2026-12-08).
+     Each tile plays a clip from ../assets/videos/aimv/ over its .jpg poster. The captions and
+     prompts are still sample copy. Mirrors the 'AI MV' entry of TOPICS in the launcher. */
+  var MV = '../assets/videos/aimv/';
+  if (typeof QUICK === 'object' && !QUICK['AI MV']) {
+    window.IMG['aimv-singing'] = MV + 'singing.jpg';
+    window.IMG['aimv-storytelling'] = MV + 'storytelling.jpg';
+    window.IMG['aimv-sing-story'] = MV + 'sing-story.jpg';
+    QUICK['AI MV'] = [['Singing', 'aimv-singing'], ['Storytelling', 'aimv-storytelling'],
+                      ['Sing & Storying', 'aimv-sing-story']];
+    QFOR['AI MV'] = 'For AI MV';
+    QCAP['AI MV'] = 'Pick a style to get started';
+    GPH['AI MV']  = 'Tell me what music video you\u2019d like\u2026';
+    var MVP = { 'Singing':'Make a singing music video from my song',
+                'Storytelling':'Make a storytelling music video from my song',
+                'Sing & Storying':'Make a music video that mixes singing and story scenes from my song' };
+    var _qp = quickPrompt;
+    quickPrompt = function (goal, l) {
+      if (goal === 'AI MV') return MVP[l] || 'Make a music video from my song';
+      return _qp.apply(this, arguments);
+    };
+    // the tile's <img> stays as the poster; a muted looping clip is laid over it
+    var qs = document.getElementById('qs');
+    function clips() {
+      if (!qs) return;
+      qs.querySelectorAll('.qi > img').forEach(function (im) {
+        var m = /aimv\/([\w-]+)\.jpg$/.exec(im.getAttribute('src') || '');
+        if (!m || im.dataset.mv) return; im.dataset.mv = '1';
+        var v = document.createElement('video');
+        v.className = 'mv'; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+        v.poster = im.src; v.src = MV + m[1] + '.mp4';
+        v.onerror = function () { v.remove(); };
+        im.insertAdjacentElement('afterend', v);
+        var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
+      });
+    }
+    if (qs) { clips(); new MutationObserver(clips).observe(qs, { childList:true, subtree:true }); }
+  }
+  if (!GOALS.some(function (g) { return g.k === 'AI MV'; }))
+    GOALS.push({ k:'AI MV', img:'ai-mv' });
+  /* Figma 1886:547985 shows the dog on AI Shorts and the product selfie on AI Creation — the
+     reverse of the source table — so the two thumbnails trade places here. */
+  (function () {
+    var a = GOALS.filter(function (g) { return g.k === 'AI Shorts'; })[0],
+        b = GOALS.filter(function (g) { return g.k === 'AI Creation'; })[0];
+    if (a && b && !a.swapped) { var t = a.img; a.img = b.img; b.img = t; a.swapped = 1; }
+  })();
+  GOALS.sort(function (a, b) { return want.indexOf(a.k) - want.indexOf(b.k); });
+  if (typeof renderGoals === 'function' && document.querySelector('#goals .goal')) renderGoals();
+})();
+/* vSTART — the hero composer asks for an idea, the thread asks for a reply */
+(function startPlaceholder() {
+  var v = document.getElementById('vChat'), cin = document.getElementById('cin');
+  if (!v || !cin) return;
+  var REPLY = cin.getAttribute('placeholder');
+  function sync() {
+    if (v.classList.contains('nav-on')) { cin.placeholder = 'Tell me your idea...'; }
+    else if (cin.placeholder === 'Tell me your idea...') { cin.placeholder = REPLY; }
+  }
+  sync();
+  new MutationObserver(sync).observe(v, { attributes:true, attributeFilter:['class'] });
+})();
+/* vICONS — the official 4x tool glyphs (88x88, exported from Figma by Vita), converted to
+   lossless WebP and swapped into the image map, so every <img src="${I(...)}" stays as it is.
+   The same files are in assets/images/picker/. Long Video to Clips had no entry in VTICON
+   and fell back to an inline SVG, so its key is registered here too. */
+(function officialToolIcons() {
+  if (!window.IMG) return;
+  IMG['pe-icenhance'] = 'data:image/webp;base64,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';
+  IMG['pe-icremove'] = 'data:image/webp;base64,UklGRlIDAABXRUJQVlA4TEUDAAAvV8AVEB/CoG0jSc4ukWN54PejwSCSpEZNRgb+lSEhfWDYtm0YOsX+2Pd7cqkZtG0jKIdghXAQDvpTeCb3CD5DsPjGG55NNiMuJ+yhIaEhKYAGRaChkCBIwcPAShpDmjukMcwqVO4U5iscZ1r/+WmJBbji/0MqAzUQ+JAAB/hx6afCAajrLrL7U6W5/X0P5KaQ+0J1caw6AFvb3rRNtrjMdsa8pdGYmcH3f1GJI8l/eriDiP47DIC2bUBON1kSsnuC/1fE73xRcXG6qDhfWBAVi4kvoo8IJDuro2y3IVwTXeqxbV3FWasJ/BER5Vpsujq3mnkkulBi2XHchOOJAj6pYGz1q9S0Z1WsJ/ChDzOrhqkfgZsaII4uieFlLmLqSoR7M5NAHhZfb8fE8+briMW6K9HxNa65knYZkX0XJ6Tiyfk3r971DLso+e9zLU7mtYJxJfpCUlrcHr9eJNx+MT7SCu5joskfl2H2+Ms+uZir1MVAyj/Wcc+bUXXgVnPcSYY0k0fN8MFhszknyluQmdxx/iGpK9kBmklxXGIuj55XMw3NBBL3RLeew37gFV5LzkwSeD8xNj7XzAT29JgKxQ6VFMwkRfTrY43JIWINgKsz2eTikZQYIqr9S9whgiXGHsg9XFHsQzaSOmtp0cK70ogvCIylZYCmJZvcLJ0hYtNhH7OwGJIs3tK2QUklqUM6nbFYFcOaXMdpDEI2AhxGvMmlNmaeMg1aDfjRKDpd8wp+p8SqwittqlfAqkgHv6aTbwXl6pEYlUjEFhqGRiGBQ9tCs0Sh0MBGZEuUXw+nB1gMlI3HhNESzBuMtjYPklFoJozCKk6vOA8P3DJtTynfgMI3cS9nJiLWPdo2/Cd9qaYVmnmxDVs/EFd0X/84iLg+0wUvGo/z2oWOjx50nBDRecGHTmzJoev7K1yDnOZsYdtW01Z/lH9ecCuw9++j6geWXWzJcy/cnygk8TmouSDd9rSdEVgydyc1HN/nghVt8lgPFbD8PQ/wUsg5t2qYGdUonIajWVTxqkvmbPfg8PBgJ3jmbHqoYuTTYzqdeykmDkHAeuyOHjRWBIvVKLzTj6qwBxaDbtxLUi+3NlbG0ewmcV++8f/D6QEA';
+  IMG['pe-iclight'] = 'data:image/webp;base64,UklGRhoDAABXRUJQVlA4TA4DAAAvV8AVEBfCoG0kR75+MI7mQ6+7NBhFkiQl94QnEvDvChc3zbBt20iy23vGuOFvzVQM2rYRlCG4QhiEe4bP9B9ChmBx9i9cTZoKPyvMxZBgagVYMpwlA0urFCUylFJLWbY23pcfCBJQhEjAKYWloBwyrev4F6biKBCMHxS6AAUzNgUD8fsYUJKUJHDCqUwCqdgwQ2/881phe3ECaAPItm07bSs1URxmkB1mBp8yt47+/6dksXT5PkT034EkSW0zyymQvJINmC/Qf5j6fH7ylDOAn+kDADZ/6DzGlzsdkhhgrTWaTsdXaxwB4kcdOw+ndaITZwBIbHECAHizZPEujYu1Q7JL06udiNP4tli81kmo22FCqm9ECJt6SZPMaLc6IryGi47iBwAHVslukn5dnRGRK2qK7AD2ifWPun9KeDB3pbrIircP1J3qIeHozxtBUBoLF1XqXFXOflgS3wwOIs7JFHkRUyz3UuC9uCXgrOeVbnJcZtklODUe5nT9kKxD5oSR0TKUSxk5PBNGQdNShTs5LY+0PUVOTyMGG9MGpxC5gjCwNsjl7Q1jYOCqTwhpWuN6z0uY5hhjA6aMisKtAQ8g6CSpuTBgmbpSuTWZ7EXZ5V3i1uAfxFngxRolbmmVuTXQFydhwm8zJoY//prCrd1hHhkwYLSoI4WEEGQ2t2CX47xmNLcMqCsqhJCR2bOaYzhHGN67vB0ajPIFdUeWaL/lQDi7PYVYd/0rOF2vcajZZM6NKBc8PYmDNq+X1VbkXe1tU68rgJNZlirvDLC1FAcAOBhlBaq8GACOia2IZf8j8xqDJ1KtUE+Qpi9zzmncKjssSemo29xxl+a7OHXQQLkMzjWG4p2dPdNavaFAESFFGb1QZ1L5OMcvFgo0viEcBHzbdmMxDAnhZm1PhPi2Eo19iSpRKcS+oCgbzBve5NFQqDsrBZh6pdygP29kEPVS8oZln0DN8jQionL+gEPFbhT5w43YS581yXnVZ2EwnjcymP5chVjL8nSU8Y6M0EHkHUvCU/QOPJ6VGhmM6P96og==';
+  IMG['pe-icdenoise'] = 'data:image/webp;base64,UklGRjoEAABXRUJQVlA4TC4EAAAvV8AVED+ioG0byd0ROaIH/D8ajhpJcqTI9TCWP7h9+zuGbduGkR3sj12/K5eIIWTbQk4EXYSP8FFSiLwM/rkEL/r+hmeRRYWfCbsxJBiSBInhIIUh5YYUhl5JuYEyJE1jG9d5+YEgiBAJSSnj+F4ncQK4h/+AKAUNEH5IAP0BWrgFP6X4ndAHIOERZSj605964FptUHceuiFJAOCmjYghxA2nd5DXHZGCdze9KOC0+f+TrNFIGnLLJaL/DCRJajInWZFwnMIT4NddgrPDnZ0k2dk5PD37OZwfJCIlJRvtnP6Eeg9GqZOIJGqWaDtL3WXU4O3BLjnow2l/LdNxRkaihtjPzLJBTLY8CAdDM7IdNJE7MnKS0Gle2oYGiU12NgWOtQOAuarBQWIjssvMEb4tWcdmSynlpQIH2crwXazgtwlUTymRVE7VjHCn2d0YKUMtMVduDWwzX0eolW3ciBcDuXBrYivjLIwy7KzkBo8Xxd2c0quMr7JIEI5OXALmH2pEbr1CDvqkI29RmBVuxTMQEiLVCvyJUW1AkX+vKcwOVJhb+r089wQ6T0Sz57sHYql8VHUOYPEsy2iCsljedfh5oRt9nTs1rETZSClnj3cKjYG+Z8TxTALISXlPMqvqGZqOm6Ioka6j1n0RWSFDGFWEThOsCikvbWu9ptRz5B/g8MXk3QRPSJHTrKjlH3oHMQpBOXjKUGuHKVZABIkPE/yKvLDbomc3QL2YhvtA2/LAo2ZUCwA8IQrKFNVetglX4pc81qDeqlIa2kabpxfQvBbyjtR8KjlwZ2Bb4qhjd0uFozc3NVYd1DMCMincGa3Zs/BfN/7R1kNN6bDg9BC74zA5ylg+Dsvl1qXNPkSohOYG8wZgm+Jy4cDQh1OtpEDzjLH+BuRzp0b31ng9ObTwUVA2YqaqOfjIjg8x+eTMMPMXerBNC3I5b5xVKc21Ua9I1bnxMj0sfKJhX9q0BKlf09wY1sLBaqoGE0Lz10396nJZgRcsFb2Yy5BVeizrMb+gbI9alhUPIx778fF9XSpK/WoSvzZz2jv4RlaTg43Ui4HLZ/fGon6+dQ3dCV2+Yh96eedcJYnnV+wQbFelaOenaieevR1h5jPeWmP8vfZLppvagpRSPrIi8P+FZzIx/65r5jANva1AGhl/lW/MoQDwDkaGBVlwhljP/IMW5N/mLzzfjkWw/M9n3Bv5Ps/OpoVOCHjZ5do7Ttg3xadov8QxsoHg2cZz7u/sW0xe12ZTV8arhVwHuKSNrknEdjDQBWC+hPdsRSPasRamSeSXm6WolP38xzcSxEbDtviP7HqpETl1Onpc32GbIt67BHGoeHxGPn+6TRw9dvD5WgOZ9GHoJNHyhzwiHaPcxiJWsccajMRDN7I2PghsOmMqLGXjdviDzrPDeGdn0N/ZiVsR/KYLAA==';
+  IMG['pe-icexpand'] = 'data:image/webp;base64,UklGRgwDAABXRUJQVlA4TAADAAAvV8AVEAeioG0jxz9xPMsHv0qDQdtIjnz9YTx/ZA+h/zBoJCnM/D/4wH1NFo5B2zaCcgiuEArhnslTfISfQ7BY+wm7jCiKlqKlGB5UaJK3sClIESRZzxhIbhJNEhrunrO/fXw6xQl46v9DIg2xgFBFAFJAAW6RgZ8Fi4ziMlQZ3Ae1xJTowXO1od710qfpUZBS8shXhWTbttu2odOLTF53U9QFIIVpiqkwRQXu7/8/iwJRhFkyiOj/BMh/Rovrs2RPUyouJ0h6cp7KWYnky/MkrnCQVwlcYVh9eJvscTXAVbRXAFCdF5LyqxIAXsYqAZQvJPEXJYCyiPMKQPlCkn9RAbiIMwFwLgf4CsAkDoBKDrGoABQxjgAcR/mt/Rd/BvIewHWMMwDvomgGNHveAHh5SCoE87BrRy9yMt7qTFnNPFlN0nzKj9UkTXOXHatJmkayYzVJ00h2rCZpGsmO1SRNI9mxmqRpJDtWkzSN5GdJ0jSSoY40jeRIVg+N5Gl81lSeNlqt8jQypbpOK/qYjeJtnr6SKk8taVKY9o8PD4+rdX0wfR+kvtF0f1kfxney86tvFMebaXp1S7L1snP636RWz0my99kohnxKq56TZCeeVjHsUwoLcj6wc5LsxbPWDH2bgCZbEbGaJHvx/cbgapqK1STZi69lxC+JWE1SrcX7m0ut1s8+nCZhNUm1Fe8Z3b2I9NqjS8Fokmor/n9GrGXY6VEmhaHZSsCll+zuxnAWi3tNIyFbP5HdYsQ2jc8Pw8du2M8cOoRIrx2/0vBs48g6FRWCkcTxN8wLAB/3/FlorZVH5/ga6MaxDlMAqIrB+Nl0rziXQTYtnbMwMgFw7ufdB6h/0D2XwJcAqhexZsrrp+LIZaiiBFC+iCR3rr+DteboJpS8BIDyPNLa9SRiW46/l/CvMawm70IPZOlg29JTNRHk9SDinpl2+K8k6qsynuxUoE5ivzqOJhsdZCkpnrwM7ZCdDrCSTHbKo91KNncr7VLtWvK6+dM9PCxX65n8Aww=';
+  IMG['pe-icclips'] = 'data:image/webp;base64,UklGRrQCAABXRUJQVlA4TKcCAAAvV8AVEA9BkG3Tmdyf8SBk0japk/nXuENB2zZSsu14HH+MexACTJhuEEII95e4whEWQbF984IhgE+auZzRkELFWGFhWHZYGHHqQBhVUMnfDwBQHJwQVB2gbVtbmEiiBFPVmjRJ61TmQCup//3f8v+DrsDdzEVE/ydA/jN/fpdvbkjvyvfWMv49K6WxDxjfcwXf1g2Se4dLsLR1AZZ3DMDYVgHKOwqwtYd7LdDej4qvxQ5cVHotq7Gtm8K/sqJjW9/G9MrV+KctZyRX55IR2pK/iqVuQD+k8ckodcWYWvMGriZg+tYkGbHmZmRpPhq5Jhtjex8Gfm/FDO1JMaa9q7FJB72R3E4y7j2QpLhbAzpLF6NRrGLc++CSwqmAzq4PEo2oovElnXRJJZWN0AuJCi+yokfppktqErkaoR8yqeRcUqN0NCiWAR16Ij+qFDVKV72yQ1+k7G3SWb93740kK0t3ozX2x1mhP1LUJh3OKndoxfT9uVo/3QnYyfVm2GHpTd4rHVjHDKn8DiLygU4AXkTcXBI8x+8W1sz+LHJV40VNInNiN/vD/aH6GZLyXqXwpHo+2B+A/HXytwdAAsgiCSABbLfTKWaA5VAB4FPMIWOPIlEB2Yv5BaTzkQrwKbshW2cRb+UguwNQDhSAUSq98RARKcZJKifgfJwbEGqkqEVFtUmtA5bjXCBL9U0FFdRSJX9hPNRW9w1sYhbA1z2Oll9brBtwb+cGuKoIBCsAS5UDluN4YKnK8JDdArlqAM7HkQIpVMzAfS8Cc0XIkOXAHniGnRnIsu8yMO+EJ3A/kvwAefxXxK0FwFeIByiriKxzAkY5tHtgZswvqf7EzAn9dMcSdzHMNMiLQ1b2LyeHHzYrjUFeDpedzUuT4RRjPDl5qzvFKQ5O/o8UAA==';
+  if (typeof VTICON === 'object' && VTICON) VTICON['Long Video to Clips'] = 'pe-icclips';
+})();
+/* vSHORTS — the nine Short styles (Figma 1465-9032). Each tile shows the poster from
+   ../assets/videos/shorts/ and plays the matching muted, looping clip over it, the same way the
+   AI MV tiles do. Clips and posters: content/ShortV2 (Vita, 2026-12-10). */
+(function shortStyleClips() {
+  if (!window.IMG) return;
+  var SH = '../assets/videos/shorts/';
+  ['cinematic-ad','product-showcase-ad','demo-solution-ad','ugc-demo','unboxing-ad',
+   'ugc-review','pro-sports','action-short','dance-short'].forEach(function (k) {
+    IMG['short-' + k] = SH + k + '.jpg';
+  });
+  function clips() {
+    document.querySelectorAll('.qi > img').forEach(function (im) {
+      var m = /videos\/shorts\/([\w-]+)\.jpg$/.exec(im.getAttribute('src') || '');
+      if (!m || im.dataset.mv) return; im.dataset.mv = '1';
+      var v = document.createElement('video');
+      v.className = 'mv'; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.poster = im.src; v.src = SH + m[1] + '.mp4';
+      v.onerror = function () { v.remove(); };
+      im.insertAdjacentElement('afterend', v);
+      var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
+    });
+  }
+  function start() { clips(); new MutationObserver(clips).observe(document.body, { childList:true, subtree:true }); }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+/* vCOMP2 — typing is now a state change for the composer, so the box has to be re-decorated
+   on every keystroke (decorateBig only ran when media changed). */
+(function retallOnType() {
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'bta') return;
+    if (typeof decorateBig === 'function') decorateBig();
+  }, true);
+})();
+/* vCOMP2 — Figma 1965:128139: a typed prompt alone already opens the tall composer with the
+   dashed Add Media tile. decorateBig lives inside its own closure, so the text case is
+   handled here; once real clips exist, the original code owns the row again. */
+(function promptOpensComposer() {
+  var PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#212127" stroke-width="2" ' +
+                 'stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  function tile() {
+    var t = document.createElement('button');
+    t.type = 'button'; t.className = 'addtile';
+    t.setAttribute('aria-label', 'Add photo or video');
+    t.innerHTML = PLUS_SVG + '<span>Add media</span>';
+    t.addEventListener('click', function () {
+      var add = document.getElementById('bAdd'); if (add) add.click();
+    });
+    return t;
+  }
+  function sync() {
+    var b = document.getElementById('bigc'); if (!b) return;
+    var ta = document.getElementById('bta');
+    // a picked command counts as a prompt even before anything is typed after it
+    var hasText = !!(ta && ta.value.trim()) || b.classList.contains('has-slash');
+    var att = b.querySelector('.att');
+    if (att && att.querySelector('.at')) return;      // real clips: not ours to manage
+    if (hasText) {
+      if (!att) {
+        att = document.createElement('div');
+        att.className = 'att'; att.dataset.auto = '1';
+        att.appendChild(tile());
+        b.insertBefore(att, b.firstChild);
+      }
+      b.classList.add('c-tall');
+    } else if (att && att.dataset.auto) {
+      att.remove(); b.classList.remove('c-tall');
+    }
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'bta') sync();
+  }, true);
+  new MutationObserver(sync).observe(document.body, { subtree:true, childList:true });
+})();
+/* vSLASH — picking a Daily vlog card or a tool drops its command into the composer as a blue
+   token; the sentence the scenarios match on is put back at send time, so the flow is intact. */
+(function agentSlash() {
+  var cur = null;                                  // the label the token stands for
+  function slugOf(l) {
+    return '/' + l.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-')
+                  .replace(/^-+|-+$/g, '');
+  }
+  /* Both composers can carry the token: the quick-actions block (#bigc / #bta) and the chat
+     reply bar (.pill / #cin) the launcher hands over to. */
+  function targets() {
+    var out = [], b = document.getElementById('bigc'), bta = document.getElementById('bta');
+    if (b && bta && b.contains(bta)) out.push({ box:b, row:bta.parentNode, ta:bta });
+    var cin = document.getElementById('cin');
+    var pill = cin && cin.closest ? cin.closest('.pill') : null;
+    if (pill) out.push({ box:pill, row:pill, ta:cin });
+    return out;
+  }
+  function node(t) {
+    if (!t || !t.row) return null;
+    var el = t.row.querySelector('.slash');
+    if (!el) {
+      el = document.createElement('span'); el.className = 'slash'; el.hidden = true;
+      t.row.insertBefore(el, t.ta);
+    }
+    return el;
+  }
+  function paintOne(t) {
+    if (t.ta.id === 'cin' && t.box.classList.contains('has-tchip')) return;   // vTPL owns the bar while a template chip is in it
+    var el = node(t); if (!el) return;
+    /* The chat reply bar never shows the token: by the time it is on screen the command has
+       already been sent and reads in the user's bubble above (Vita, 2026-12-09). */
+    var cur = t.ta.id === 'cin' ? null : curSlash();
+    /* vCHIP (Vita, 2026-12-10) — the token is a light-blue chip with the card's own name
+       ("Daily vlog", no "/") and an x that clears the pick, the typed text stays */
+    var want = cur || '';
+    if (el.dataset.v !== want) {
+      el.dataset.v = want;
+      el.innerHTML = cur ? '<span class="tx">' + esc(cur) + '</span><button type="button" class="sx" aria-label="Clear ' +
+        esc(cur) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+        'stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button>' : '';
+    }
+    if (el.hidden !== !cur) el.hidden = !cur;
+    t.box.classList.toggle('has-slash', !!cur);
+    // with a token in front the field shows no hint at all — typing after it is optional
+    var ta = t.ta;
+    if (ta.dataset.ph == null) ta.dataset.ph = ta.getAttribute('placeholder') || '';
+    var ph = cur ? '' : ta.dataset.ph;
+    if (ta.getAttribute('placeholder') !== ph) ta.setAttribute('placeholder', ph);
+    placeOne(t, el);
+  }
+  function curSlash() { return cur; }
+  function paint() { targets().forEach(paintOne); }
+
+  /* Lay the token over the first line of the field and indent that line past it, so the
+     prompt reads as one paragraph and wraps back to the left edge. Flex cannot do that
+     across two boxes; text-indent affects line 1 only. */
+  function placeOne(t, el) {
+    var ta = t.ta;
+    el = el || node(t); if (!el) return;
+    if (!cur || ta.id === 'cin') { ta.style.textIndent = ''; return; }
+    var cs = getComputedStyle(ta);
+    el.style.fontSize = cs.fontSize;              // follow whichever composer it sits in
+    el.style.left = ta.offsetLeft + 'px';
+    // the token is painted over the first line, so it has to ride the field's own scroll
+    el.style.top  = (ta.offsetTop + parseFloat(cs.paddingTop || 0) - ta.scrollTop) + 'px';
+    var line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+    el.style.visibility = ta.scrollTop > line ? 'hidden' : 'visible';
+    ta.style.textIndent = Math.round(el.offsetWidth + parseFloat(cs.fontSize) * 0.32) + 'px';
+  }
+  function place() { targets().forEach(function (t) { placeOne(t); }); }
+  window.addEventListener('resize', place);
+  // scroll does not bubble, so it is caught on the way down
+  document.addEventListener('scroll', function (e) {
+    if (e.target && (e.target.id === 'bta' || e.target.id === 'cin')) place();
+  }, true);
+
+  function setSlash(label) { cur = label || null; paint(); }
+
+  // renderBig() rebuilds the row, so the token is painted back whenever that happens
+  (function watch() {
+    var v = document.getElementById('vChat');
+    if (!v) { setTimeout(watch, 200); return; }
+    new MutationObserver(paint).observe(v, { subtree:true, childList:true });
+    paint();
+  })();
+  document.addEventListener('input', function (e) {
+    if (e.target && (e.target.id === 'bta' || e.target.id === 'cin')) paint();
+  }, true);
+  /* Tapping the picked card or tool again clears the pick, token and all. The original
+     handler is bound to each .qi, so this runs in the capture phase to get there first.
+     Anything the user typed after the token is left alone. */
+  // un-picking a card or tool is already handled further up, and that handler swallows the
+  // click, so the token clears on the event it fires rather than on the click itself
+  document.addEventListener('ycv:quickcleared', function () { setSlash(null); });
+  // the chip's x: same as un-picking the card, but what the user typed after it stays
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.slash .sx')) e.preventDefault();   // keep the caret
+  }, true);
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest && e.target.closest('.slash .sx'); if (!x) return;
+    e.preventDefault(); e.stopPropagation();
+    if (typeof S === 'object' && S) S.quick = null;
+    document.querySelectorAll('#qs .qi.on').forEach(function (q) { q.classList.remove('on'); });
+    window.__handSlash = null;
+    setSlash(null);
+    document.dispatchEvent(new CustomEvent('ycv:quickcleared'));
+    var ta = document.getElementById('bta');
+    if (ta) { ta.dispatchEvent(new Event('input', { bubbles:true })); ta.focus(); }
+  }, true);
+  document.addEventListener('ycv:quickpicked', function (e) { setSlash(e.detail || null); });
+
+  /* Once the clips arrive the command has been acted on and the agent takes over, so the
+     token goes with it — lockInput(true) is exactly that moment. */
+  if (typeof lockInput === 'function') {
+    var _lock = lockInput;
+    lockInput = function (on) { if (on) setSlash(null); return _lock.apply(this, arguments); };
+  }
+
+  // Backspace on an empty field drops the token, the way a real command chip behaves
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Backspace' || !cur) return;
+    var ta = e.target;
+    if (!ta || (ta.id !== 'bta' && ta.id !== 'cin') || ta.value !== '') return;
+    e.preventDefault(); setSlash(null);
+  }, true);
+
+  if (typeof typeInto === 'function') {
+    var _type = typeInto;
+    typeInto = function (input, text) {
+      if (input && input.id === 'bta' && typeof S === 'object' && S && S.quick) {
+        // only the command changes; anything the user wrote after it is left alone
+        setSlash(S.quick);
+        input.dispatchEvent(new Event('input', { bubbles:true }));
+        return Promise.resolve();
+      }
+      return _type.apply(this, arguments);
+    };
+  }
+  if (typeof sendFirst === 'function') {
+    var _send = sendFirst;
+    sendFirst = function () {
+      var ta = document.getElementById('bta');
+      if (ta && cur && typeof quickPrompt === 'function') {
+        var base = quickPrompt(S.goal, cur), extra = ta.value.trim();
+        ta.value = extra ? base + ' ' + extra : base;
+      }
+      cur = null;
+      return _send.apply(this, arguments);
+    };
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('#bSend');
+      if (b) setTimeout(paint, 0);
+    }, true);
+  }
+})();
+/* vFIX4 */
+(function composerFixes() {
+  var BOX_MAX = 257;        // Figma 1463:176763 — the composer stops growing at 288 x 257
+  var LINE_MIN = 22;
+  function unit() {
+    var d = document.getElementById('device');
+    return d ? (parseFloat(getComputedStyle(d).width) / 320) : 1;
+  }
+  function grow(ta) {
+    if (!ta) return;
+    var u = unit();
+    // Measure with every clamp lifted, or scrollHeight comes back as the previous ceiling.
+    // The real limit is the max-height in CSS (vMAX): max-height always beats a set height,
+    // so the block lands on Figma's 257 without any arithmetic here.
+    ta.style.setProperty('max-height', 'none', 'important');
+    ta.style.setProperty('height', 'auto', 'important');
+    var sh = ta.scrollHeight;
+    ta.style.removeProperty('max-height');
+    ta.style.setProperty('height', Math.max(sh, LINE_MIN * u) + 'px', 'important');
+  }
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'bta') return;
+    // the composer's own fit() also sets the height, with its own 140px ceiling, and it runs
+    // after this capture listener — so the last word has to be scheduled behind it
+    var ta = e.target;
+    grow(ta); setTimeout(function () { grow(ta); }, 0);
+  }, true);
+  new MutationObserver(function () {
+    var ta = document.getElementById('bta');
+    var b = document.getElementById('bigc');
+    if (ta && b && b.classList.contains('c-tall')) grow(ta);
+  }).observe(document.body, { subtree:true, childList:true });
+})();
+/* vPICK2 — every choice card follows Figma's guided-refinement card (1940:29525):
+   single select = tap a row to pick it (blue check), type in the in-card field instead if
+   you like, and Next acts on it. Multi select keeps its own toggle rows and gains the field.
+   The rows keep their original handlers: they are only held back until Next. */
+(function pickThenNext() {
+  var panel = document.getElementById('panel');
+  if (!panel) return;
+  function ownField(card, before) {
+    var own = document.createElement('div'); own.className = 'own';
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.placeholder = 'Or type your own…'; inp.autocomplete = 'off';
+    inp.setAttribute('aria-label', 'Or type your own');
+    var mic = document.createElement('button');
+    mic.type = 'button'; mic.className = 'mic'; mic.setAttribute('aria-label', 'Voice input');
+    mic.innerHTML = ICON.mic;
+    own.appendChild(inp); own.appendChild(mic);
+    card.insertBefore(own, before || null);
+    return inp;
+  }
+  /* a typed answer goes through the chat composer, so each card's own text handler
+     (plan2 / topic / dir / lang ...) answers it exactly as before */
+  function sendTyped(t) {
+    var cin = document.getElementById('cin'), send = document.getElementById('cSend');
+    if (!cin || !send || (typeof S !== 'undefined' && S.busy)) return;
+    panel.innerHTML = '';
+    cin.value = t;
+    cin.dispatchEvent(new Event('input', { bubbles:true }));
+    send.click();
+  }
+  function enhance(card) {
+    if (card.dataset.pick) return; card.dataset.pick = '1';
+    if (card.querySelector('.mrow')) return;      // the voice list previews and picks in one tap
+    var rows = Array.prototype.slice.call(card.querySelectorAll('.opt'));
+    var go = card.querySelector('.cwrap .cbtn');
+    var inp;
+    if (card.querySelector('.opt.ms') && go) {                       // multi select
+      inp = ownField(card, go.parentNode);
+      var submit = go.onclick;
+      function msync() {
+        go.disabled = !inp.value.trim() && !rows.some(function (r) { return r.classList.contains('pick'); });
+      }
+      rows.forEach(function (r) { r.addEventListener('click', function () { inp.value = ''; msync(); }); });
+      inp.addEventListener('input', function () {
+        if (inp.value.trim()) rows.forEach(function (r) { r.classList.remove('pick'); });
+        msync();
+      });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+      go.onclick = function (e) {
+        var t = inp.value.trim();
+        if (t) sendTyped(t); else if (submit) submit.call(go, e);
+      };
+      return;
+    }
+    var acts = rows.map(function (r) { var a = r.onclick; if (a) r.onclick = null; return a; });
+    if (!acts.some(Boolean)) return;                                  // nothing to hold back
+    inp = ownField(card, null);
+    var wrap = document.createElement('div'); wrap.className = 'cwrap';
+    var next = document.createElement('button');
+    next.type = 'button'; next.className = 'cbtn'; next.textContent = 'Next'; next.disabled = true;
+    wrap.appendChild(next); card.appendChild(wrap);
+    /* vRADIO (Vita, 2026-12-10; Figma 1977:29239) — single select shows radios and numbered
+       labels ("1. Confirm plan"). The field below takes the number too: "2" picks row 2, and
+       anything after it ("2 make it shorter") rides along as the user's own prompt. Text with
+       no number is the user's own answer, or the extra prompt for a row they tapped. */
+    card.classList.add('single');
+    rows.forEach(function (r, i) {
+      var k = r.querySelector('.k');
+      if (k && !k.classList.contains('kic')) { k.classList.add('radio'); k.textContent = ''; }
+      var a = r.querySelector('.a');
+      if (a && !a.querySelector('.no')) a.insertAdjacentHTML('afterbegin', '<span class="no">' + (i + 1) + '. </span>');
+    });
+    var picked = -1, by = '';
+    function mark(i) {
+      picked = i;
+      rows.forEach(function (x, j) {
+        x.classList.toggle('on', j === i);
+        if (x.hasAttribute('aria-checked')) x.setAttribute('aria-checked', j === i ? 'true' : 'false');
+      });
+    }
+    function parse() {
+      var m = /^\s*(\d+)\s*(?:[.、:：)\-]\s*|\s+|$)([\s\S]*)$/.exec(inp.value);
+      if (m) { var n = +m[1] - 1; if (n >= 0 && n < rows.length && acts[n]) return { i: n, extra: m[2].trim() }; }
+      return { i: -1, extra: inp.value.trim() };
+    }
+    function sync() { next.disabled = picked < 0 && !inp.value.trim(); }
+    rows.forEach(function (r, i) {
+      r.classList.remove('pri');               // single select starts with nothing chosen
+      if (!acts[i]) return;
+      r.setAttribute('role', 'radio'); r.setAttribute('aria-checked', 'false');
+      r.addEventListener('click', function () {
+        var p = parse();
+        if (p.i >= 0) inp.value = p.extra;      // a typed number gives way to the tapped row
+        mark(i); by = 'tap'; sync();
+      });
+    });
+    inp.addEventListener('input', function () {
+      var p = parse();
+      if (p.i >= 0) { mark(p.i); by = 'type'; }
+      else if (by === 'type') { mark(-1); by = ''; }   // the number was deleted
+      sync();
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!next.disabled) next.click(); }
+    });
+    next.addEventListener('click', function (e) {
+      var p = parse(), extra = p.i >= 0 ? p.extra : (picked >= 0 ? p.extra : '');
+      if (picked < 0) { if (p.extra) sendTyped(p.extra); return; }
+      if (extra) {                              // the user's own words ride on their choice's bubble
+        var mo = new MutationObserver(function (list) {
+          list.forEach(function (m) { m.addedNodes.forEach(function (n) {
+            if (!mo || n.nodeType !== 1) return;
+            var u = n.matches('.me,.chose') ? n : n.querySelector && n.querySelector('.me,.chose');
+            if (!u) return;
+            var box = u.classList.contains('chose') ? (u.querySelector('div') || u) : u;
+            var q = document.createElement('em'); q.className = 'xtra'; q.textContent = extra;
+            box.appendChild(q); mo.disconnect(); mo = null;
+          }); });
+        });
+        mo.observe(msgs, { childList:true, subtree:true });
+        setTimeout(function () { if (mo) { mo.disconnect(); mo = null; } }, 3000);
+      }
+      if (acts[picked]) acts[picked].call(rows[picked], e);
+    });
+  }
+  function scan() { panel.querySelectorAll('.choose').forEach(enhance); }
+  scan();
+  // #panel is rebuilt wholesale; the rows' onclick is bound in the same task, before this runs
+  new MutationObserver(scan).observe(document.body, { subtree:true, childList:true });
+})();
+/* vRADIO styles — Figma 1977:29239: 16 radio, 1px #C9CED7; picked = 1.5px #28B1DE ring and a
+   9 dot; the picked row keeps the 10% blue wash; the single card has no close button. */
+(function radioCss() {
+  var st = document.createElement('style');
+  st.textContent =
+    '#vChat .choose.single .xbtn{display:none}' +
+    '#vChat .choose.single .opt .k.radio{box-sizing:border-box;width:calc(var(--f)*16);height:calc(var(--f)*16);' +
+      'min-width:calc(var(--f)*16);border-radius:50%;background:#fff;border:1px solid #C9CED7;font-size:0;' +
+      'display:flex;align-items:center;justify-content:center}' +
+    '#vChat .choose.single .opt.on .k.radio{background:#fff;border:1.5px solid #28B1DE}' +
+    '#vChat .choose.single .opt.on .k.radio::after{content:"";width:calc(var(--f)*9);height:calc(var(--f)*9);' +
+      'border-radius:50%;background:#28B1DE}' +
+    '#vChat .me .xtra,#vChat .chose .xtra{display:block;font-style:normal;font-weight:400;margin-top:2px;opacity:.8}';
+  document.head.appendChild(st);
+})();
+/* vTPL (Vita, 2026-12-10) — templates inside the chat.
+   (2026-12-10: now its own message before the directions — see buildRow below.)
+   The first "Which direction" reply carries one row of template thumbs (3.5 in view, swipe for
+   more). See all opens the Templates sheet at full height with category chips (Figma 2098:188312);
+   a thumb opens the full-screen preview (Figma 2098:188882): Before = the user's own clip,
+   After = the template. Use template closes both and drops the template into the reply bar as
+   a chip (same look as the quick-action chip); the user can add words and send. */
+(function chatTemplates() {
+  var ROOT = '../assets/images/launcher/';
+  var CATS = [
+    { k:'Dance Moves', dir:'04_Category_ 13601645 - 🕺 Dance Moves',
+      items:['B-Boy Dance','Dynamic Dance','Girls Hip Hop','Graceful Dance','Happy Dance','Hip Hop','Love Dance','Sway Dance','Y2K Dance'] },
+    { k:'Aesthetic', dir:'03_Category_ 13601828 - 🫧 Aesthetic',
+      items:['Burning Bloom','Ethereal Bloom','Flower Dust','JuicyPop','Light Blooms','Meadow Mirage','Parisian Sweets','Shanghai Dream','When We Meet'] },
+    { k:'Summer Fun', dir:'Category_ 13601784 - Summer Fun ☀️',
+      items:['Carrot Surreal','Melo Macaron','Milk Splash','Poolside Chic','Poolside Chill','Salad Mix','Summer It Girl','Summer Vacation','Watermelon Surreal'] },
+    { k:'Trending', dir:'02_Category_ 13601720 - Trending 🪄👻',
+      items:['Devil Transform','Digital Muse','Drape Ghost','Gloom Clown','Gothica','Misty Witch','Pumpkin Pals','Spooklet','Vampire Aura'] },
+    { k:'Text to Video', dir:'Category_ 13601600 - 🎬 Text to video motion prompter',
+      items:['Bubble Dream','Cat Belly Rub','Corn Chef','Egg Village','Fireworks','Sky Bloom','Winter Elf'] }
+  ];
+  function T(c, n) { return { name:n, cat:c.k, jpg:encodeURI(ROOT + c.dir + '/' + n + '.jpg'), mp4:encodeURI(ROOT + c.dir + '/' + n + '.mp4') }; }
+  function list(cat) { var c = CATS.filter(function (x) { return x.k === cat; })[0]; return c.items.map(function (n) { return T(c, n); }); }
+  var SUGGEST = [T(CATS[0],'B-Boy Dance'), T(CATS[1],'Ethereal Bloom'), T(CATS[2],'Poolside Chill'), T(CATS[0],'Happy Dance'),
+                 T(CATS[1],'Light Blooms'), T(CATS[2],'Summer Vacation'), T(CATS[4],'Sky Bloom'), T(CATS[0],'Sway Dance')];
+
+  /* what fits each scenario (CATS: 0 Dance, 1 Aesthetic, 2 Summer, 3 Trending, 4 Text to Video) */
+  var FIT = {
+    day:   { why:'a cozy morning',  p:[[1,'Light Blooms'],[1,'When We Meet'],[1,'Meadow Mirage'],[1,'Parisian Sweets'],[1,'Ethereal Bloom']] },
+    trip:  { why:'a trip',          p:[[2,'Summer Vacation'],[2,'Poolside Chill'],[1,'Shanghai Dream'],[1,'Parisian Sweets'],[1,'Meadow Mirage']] },
+    guide: { why:'a travel guide',  p:[[2,'Summer Vacation'],[1,'Shanghai Dream'],[1,'Parisian Sweets'],[2,'Poolside Chill'],[1,'Meadow Mirage']] },
+    party: { why:'a celebration',   p:[[4,'Fireworks'],[4,'Sky Bloom'],[0,'Happy Dance'],[1,'JuicyPop'],[1,'Light Blooms']] },
+    kids:  { why:'a family day',    p:[[4,'Bubble Dream'],[0,'Happy Dance'],[4,'Cat Belly Rub'],[2,'Melo Macaron'],[4,'Egg Village']] },
+    food:  { why:'a food video',    p:[[1,'Parisian Sweets'],[2,'Melo Macaron'],[2,'Salad Mix'],[2,'Milk Splash'],[2,'Watermelon Surreal']] }
+  };
+  function fitFor() {
+    var said = typeof S === 'object' && S && S.title ? match(S.title) : null;   // their own words win ("…make them dance")
+    if (said) return { why:'\u201C' + said.word + '\u201D', items:said.items.slice(0, 8) };
+    var f = typeof S === 'object' && S && FIT[S.scn];
+    return f ? { why:f.why, items:f.p.map(function (x) { return T(CATS[x[0]], x[1]); }) } : null;
+  }
+  var picked = null, savedSug = null;
+
+  var css = document.createElement('style');
+  css.textContent = [
+    '#vChat .tplrow{display:flex;flex-direction:column;gap:calc(var(--f)*6)}',
+    '#vChat .tplh{display:flex;justify-content:space-between;align-items:center;font-weight:600}',
+    '#vChat .tplh button{border:0;background:none;padding:0;font:inherit;font-weight:500;color:#28B1DE;cursor:pointer}',
+    '#vChat .tplsc{display:flex;gap:calc(var(--f)*6);overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin-right:calc(var(--f)*-16);padding-right:calc(var(--f)*16)}',
+    '#vChat .tplsc::-webkit-scrollbar{display:none}',
+    '.tplt{flex:0 0 calc((100% - var(--g,6px) * 3) / 3.5);border:0;padding:0;background:none;text-align:left;cursor:pointer;scroll-snap-align:start;color:#676779;font:inherit}',
+    '#vChat .tplsc .tplt{--g:calc(var(--f)*6)}',
+    '.tplt i{display:block;position:relative;aspect-ratio:3/4;border-radius:calc(var(--u)*8);background:#EBEBEC center/cover no-repeat;margin-bottom:calc(var(--u)*3)}',
+    '.tplt span{display:block;font-size:calc(var(--u)*10);line-height:calc(var(--u)*12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.tplt.on i{outline:calc(var(--u)*2) solid #28B1DE;outline-offset:calc(var(--u)*-2)}',
+    '.tplt.on i::after{content:"\\2713";position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*4);width:calc(var(--u)*16);height:calc(var(--u)*16);border-radius:50%;background:#28B1DE;color:#fff;font-size:calc(var(--u)*10);font-weight:700;display:flex;align-items:center;justify-content:center;font-style:normal}',
+    '#vChat .tplrow.done .tplt:not(.on){opacity:.45}',
+    /* sheet */
+    '.tplsheet{position:absolute;inset:0;z-index:60}',
+    '.tplsheet .dim{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fadein .25s both}',
+    '.tplsheet .sh{position:absolute;left:0;right:0;bottom:0;top:calc(var(--st) + var(--u)*6);background:#fff;border-radius:calc(var(--u)*16) calc(var(--u)*16) 0 0;display:flex;flex-direction:column;animation:sheet .34s cubic-bezier(.2,.8,.2,1) both;color:#212127}',
+    '.tplsheet.out .sh{animation:tplDown .26s cubic-bezier(.4,0,1,1) both}.tplsheet.out .dim{animation:fadein .26s reverse both}',
+    '@keyframes tplDown{to{transform:translateY(100%)}}',
+    '.tplsheet .gr{width:calc(var(--u)*34);height:calc(var(--u)*4);border-radius:2px;background:#D1D1D9;margin:calc(var(--u)*8) auto calc(var(--u)*4);flex:0 0 auto}',
+    '.tplsheet .hd{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*4) calc(var(--u)*16) calc(var(--u)*8);font-size:calc(var(--u)*16);font-weight:700}',
+    '.tplsheet .hd button{border:0;background:none;padding:0;width:calc(var(--u)*24);height:calc(var(--u)*24);cursor:pointer}',
+    '.tplsheet .cats{display:flex;gap:calc(var(--u)*6);overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--u)*16) calc(var(--u)*10);flex:0 0 auto}',
+    '.tplsheet .cats::-webkit-scrollbar{display:none}',
+    '.tplsheet .cats button{flex:0 0 auto;border:1px solid #DADAE0;background:#fff;border-radius:999px;padding:calc(var(--u)*5) calc(var(--u)*12);font-size:calc(var(--u)*12);font-weight:500;color:#212127;cursor:pointer}',
+    '.tplsheet .cats button.on{background:#49C6EF;border-color:#49C6EF;color:#fff}',
+    '.tplsheet .bd{flex:1;overflow-y:auto;padding:0 calc(var(--u)*16) calc(var(--u)*24);scrollbar-width:none}',
+    '.tplsheet .sec{margin-bottom:calc(var(--u)*16)}.tplsheet .sec.best b{margin-bottom:calc(var(--u)*2)}.tplsheet .sec.best small{display:block;font-size:calc(var(--u)*11);color:#676779;margin-bottom:calc(var(--u)*8)}.tplsheet .grid{margin-top:0}',
+    '.tplsheet .sec b{display:block;font-size:calc(var(--u)*14);margin-bottom:calc(var(--u)*8)}',
+    '.tplsheet .rw{display:flex;gap:calc(var(--u)*6);overflow-x:auto;scrollbar-width:none;margin-right:calc(var(--u)*-16)}.tplsheet .rw .tplt{--g:calc(var(--u)*6)}',
+    '.tplsheet .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*10) calc(var(--u)*6)}.tplsheet .grid .tplt{flex:none}',
+    /* preview */
+    '.tplprev{position:absolute;inset:0;z-index:70;background:#000;color:#fff;animation:fadein .2s both}',
+    '.tplprev .bk{position:absolute;left:calc(var(--u)*8);top:calc(var(--st) + var(--u)*4);z-index:3;border:0;background:none;width:calc(var(--u)*32);height:calc(var(--u)*32);cursor:pointer}',
+    '.tplprev .pane{position:absolute;left:0;right:0;overflow:hidden;background:#111}',
+    '.tplprev .pane img,.tplprev .pane video{width:100%;height:100%;object-fit:cover;display:block}',
+    '.tplprev .pane em{position:absolute;left:calc(var(--u)*10);top:calc(var(--u)*10);font-style:normal;font-size:calc(var(--u)*12);font-weight:600;background:rgba(0,0,0,.5);border-radius:999px;padding:calc(var(--u)*3) calc(var(--u)*10)}',
+    '.tplprev .nm{position:absolute;left:calc(var(--u)*12);bottom:calc(var(--u)*58);font-size:calc(var(--u)*14);font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6)}',
+    '.tplprev .ft{position:absolute;left:0;right:0;bottom:calc(var(--u)*14);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*12)}',
+    '.tplprev .nx{border:0;background:none;color:#fff;font-size:calc(var(--u)*11);display:flex;flex-direction:column;align-items:center;cursor:pointer;position:absolute;left:50%;transform:translateX(-50%)}',
+    '.tplprev .pane.one{top:calc(var(--u)*84);bottom:calc(var(--u)*43)}',
+    '.tplprev .aib{position:absolute;left:calc(var(--u)*10);bottom:calc(var(--u)*85);z-index:2;font-size:calc(var(--u)*9);font-weight:700;line-height:1;color:#fff;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);border-radius:calc(var(--u)*6);padding:calc(var(--u)*3) calc(var(--u)*5)}',
+    '.tplprev .nm{left:0!important;right:0;bottom:auto!important;top:calc(var(--u)*84 + (100% - var(--u)*127) * .72);text-align:center;font-size:calc(var(--u)*13)!important;font-weight:600!important}',
+    '.tplprev .ft{bottom:calc(var(--u)*50)!important}',
+    '.tplprev .use{background:linear-gradient(90deg,#49C6EF,#1A9BC9)!important;padding:calc(var(--u)*9) calc(var(--u)*20)!important;font-size:calc(var(--u)*14)!important}',
+    '.tplprev .use{border:0;background:#28B1DE;color:#fff;border-radius:999px;padding:calc(var(--u)*9) calc(var(--u)*18);font-size:calc(var(--u)*13);font-weight:600;cursor:pointer}',
+    '.tplprev .vol{width:calc(var(--u)*20);height:calc(var(--u)*20)}',
+    /* reply-bar chip + bubble */
+    '#vChat .pill.has-tchip{position:relative}',
+    '#vChat .pill .tchip{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:calc(var(--f)*3);white-space:nowrap;padding:calc(var(--f)*2) calc(var(--f)*4) calc(var(--f)*2) calc(var(--f)*3);border-radius:999px;background:rgba(73,198,239,.14);color:#1A9BC9;font-size:calc(var(--f)*12);line-height:calc(var(--f)*14);font-weight:600}',
+    '#vChat .pill .tchip i{width:calc(var(--f)*12);height:calc(var(--f)*16);border-radius:3px;background:center/cover no-repeat}',
+    '#vChat .pill .tchip button{border:0;background:none;padding:0;width:calc(var(--f)*16);height:calc(var(--f)*16);display:flex;align-items:center;justify-content:center;color:#1A9BC9;cursor:pointer}',
+    '#vChat .pill .tchip svg{width:calc(var(--f)*10);height:calc(var(--f)*10)}',
+    '#vChat .me .tmini{display:inline-block;width:calc(var(--f)*12);height:calc(var(--f)*16);border-radius:3px;background:center/cover no-repeat;vertical-align:calc(var(--f)*-3);margin-right:calc(var(--f)*4)}'
+  ].join('');
+  document.head.appendChild(css);
+
+  var XS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  function thumb(t) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tplt'; b.dataset.n = t.name;
+    b.innerHTML = '<i style="background-image:url(&quot;' + t.jpg + '&quot;)"></i><span>' + esc(t.name) + '</span>';
+    return b;
+  }
+  function canUse() { return typeof S === 'object' && S && S.mode === 'dir' && !S.busy; }
+
+  /* Vita 2026-12-10: the templates are their own agent message, sent before the directions
+     (seen → templates → "Here are a few ways…"), instead of a row tucked under the directions. */
+  function buildRow(title) {
+    var row = document.createElement('div'); row.className = 'tplrow';
+    row.innerHTML = '<div class="tplh"><span>' + esc(title || 'Start from a template') + '</span><button type="button" class="tplall">See all</button></div><div class="tplsc"></div>';
+    var sc = row.querySelector('.tplsc');
+    SUGGEST.forEach(function (t, i) { var b = thumb(t); b.onclick = function () { openPreview(SUGGEST, i); }; sc.appendChild(b); });
+    row.querySelector('.tplall').onclick = openSheet;
+    return row;
+  }
+  if (typeof dirStart === 'function' && typeof agent === 'function') {
+    var _dirStart = dirStart;
+    dirStart = async function (c, sc) {
+      if (document.querySelector('#msgs .tplrow')) return _dirStart.apply(this, arguments);
+      /* Vita 2026-12-10: only templates that fit this video and request. Nothing fits → no
+         template message (they stay reachable by typing a keyword or from the + menu). */
+      var fit = fitFor();
+      SUGGEST.length = 0;
+      if (!fit) return _dirStart.apply(this, arguments);
+      fit.items.forEach(function (t) { SUGGEST.push(t); });
+      agent().appendChild(buildRow('Templates for ' + fit.why));              // c keeps the "seen" reply; templates, then directions, each its own message
+      if (typeof scrollEnd === 'function') scrollEnd();
+      await sleep(500);
+      return _dirStart.call(this, agent(), sc);
+    };
+  }
+
+  /* See all: the Templates sheet at full height */
+  var sheet = null;
+  function openSheet() {
+    closeSheet(true);
+    sheet = document.createElement('div'); sheet.className = 'tplsheet';
+    sheet.innerHTML = '<div class="dim"></div><div class="sh" role="dialog" aria-label="Templates"><div class="gr"></div>' +
+      '<div class="hd"><span>Templates</span><button type="button" aria-label="Close">' + XS.replace('2.4', '2') + '</button></div>' +
+      '<div class="cats"></div><div class="bd"></div></div>';
+    var cats = sheet.querySelector('.cats'), bd = sheet.querySelector('.bd');
+    ['Hot'].concat(CATS.map(function (c) { return c.k; })).forEach(function (k, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = k; if (!i) b.className = 'on';
+      b.onclick = function () { cats.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); fill(k); bd.scrollTop = 0; };
+      cats.appendChild(b);
+    });
+    function fill(k) {
+      bd.innerHTML = '';
+      // Vita 2026-12-10: the templates that fit this task come first (in a category: only that category's)
+      var best = k === 'Hot' ? SUGGEST.slice() : SUGGEST.filter(function (t) { return t.cat === k; });
+      if (best.length) {
+        var bs = document.createElement('div'); bs.className = 'sec best';
+        bs.innerHTML = '<b>Best for this video</b><small>' + (k === 'Hot' ? 'Picked from your photos and what you asked for' : esc(k) + ' picked for your photos and request') + '</small><div class="rw"></div>';
+        var brw = bs.querySelector('.rw');
+        best.forEach(function (t, i) { var b = thumb(t); b.onclick = function () { openPreview(best, i); }; brw.appendChild(b); });
+        bd.appendChild(bs);
+      }
+      if (k === 'Hot') {
+        // Vita 2026-12-10: a category the Best row already pushes (half or more of its picks) gets no row of its own
+        var mostly = {}; best.forEach(function (t) { mostly[t.cat] = (mostly[t.cat] || 0) + 1; });
+        CATS.filter(function (c) { return !(best.length && (mostly[c.k] || 0) * 2 >= best.length); }).forEach(function (c) {
+          var sec = document.createElement('div'); sec.className = 'sec';
+          sec.innerHTML = '<b>' + esc(c.k) + '</b><div class="rw"></div>';
+          var l = list(c.k), rw = sec.querySelector('.rw');
+          l.forEach(function (t, i) { var b = thumb(t); b.onclick = function () { openPreview(l, i); }; rw.appendChild(b); });
+          bd.appendChild(sec);
+        });
+      } else {
+        var g = document.createElement('div'); g.className = 'grid'; var l = list(k);
+        l.forEach(function (t, i) { var b = thumb(t); b.onclick = function () { openPreview(l, i); }; g.appendChild(b); });
+        bd.appendChild(g);
+      }
+      mark();
+    }
+    fill('Hot');
+    sheet.querySelector('.dim').onclick = function () { closeSheet(); };
+    sheet.querySelector('.hd button').onclick = function () { closeSheet(); };
+    // drag the grabber down to close
+    var gr = sheet.querySelector('.gr'), sh = sheet.querySelector('.sh'), y0 = null;
+    gr.style.touchAction = 'none'; gr.style.cursor = 'grab';
+    gr.addEventListener('pointerdown', function (e) { y0 = e.clientY; gr.setPointerCapture(e.pointerId); });
+    gr.addEventListener('pointermove', function (e) { if (y0 !== null) sh.style.transform = 'translateY(' + Math.max(0, e.clientY - y0) + 'px)'; });
+    gr.addEventListener('pointerup', function (e) { var d = y0 === null ? 0 : e.clientY - y0; y0 = null; sh.style.transform = ''; if (d > 80) closeSheet(); });
+    dev.scrollLeft = dev.scrollTop = 0;     // the frame clips, but a stray scrollIntoView can still shift it
+    dev.appendChild(sheet);
+  }
+  function closeSheet(now) {
+    if (!sheet) return; var s = sheet; sheet = null;
+    if (now) { s.remove(); return; }
+    s.classList.add('out'); setTimeout(function () { s.remove(); }, 260);
+  }
+
+  /* full-screen preview: Before (your clip) / After (the template); Next goes down the list */
+  var prev = null;
+  function openPreview(l, i) {
+    if (prev) prev.remove();
+    prev = document.createElement('div'); prev.className = 'tplprev'; prev.setAttribute('role', 'dialog');
+    /* Vita 2026-12-10: single full-screen template (Figma Character Motion Swap 2135:200692) —
+       no Before/After split; the name sits on the video, AI badge + sound bottom-left. */
+    prev.innerHTML = '<button type="button" class="bk" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<div class="pane af one"><video muted playsinline loop autoplay></video></div><span class="aib">AI</span>' +
+      '<div class="nm"></div><div class="ft"><svg class="vol" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>' +
+      '<button type="button" class="nx"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>Next Template</button>' +
+      '<button type="button" class="use">Use It</button></div>';
+    var v = prev.querySelector('video'), nm = prev.querySelector('.nm'), k = i;
+    function show() { var t = l[k]; v.poster = t.jpg; v.src = t.mp4; v.play && v.play().catch(function () {}); nm.textContent = t.name; }
+    show();
+    /* Vita 2026-12-10: Next Template / swipe up — the next one slides in from the bottom and pushes
+       the current one out the top (inside the video area), the name rides along. */
+    var busy = false;
+    function next() {
+      if (busy) return;
+      var pane = prev.querySelector('.pane.one'), cur = l[k];
+      k = (k + 1) % l.length;
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm || !pane || !pane.animate) { show(); return; }
+      busy = true;
+      var g = document.createElement('img'); g.alt = ''; g.src = cur.jpg;
+      g.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1';
+      pane.appendChild(g);
+      show();
+      var o = { duration:380, easing:'cubic-bezier(.2,.8,.2,1)' };
+      g.animate([{ transform:'translateY(0)' }, { transform:'translateY(-100%)' }], o);
+      v.animate([{ transform:'translateY(100%)' }, { transform:'translateY(0)' }], o);
+      nm.animate([{ transform:'translateY(40px)', opacity:0 }, { transform:'translateY(0)', opacity:1 }], o);
+      setTimeout(function () { g.remove(); busy = false; }, 400);
+    }
+    prev.querySelector('.nx').onclick = next;
+    var y0 = null;
+    prev.addEventListener('pointerdown', function (e) { if (!e.target.closest('button')) y0 = e.clientY; });
+    prev.addEventListener('pointerup', function (e) { if (y0 !== null && y0 - e.clientY > 60) next(); y0 = null; });
+    prev.querySelector('.bk').onclick = function () { prev.remove(); prev = null; };
+    prev.querySelector('.use').onclick = function () {
+      if (!canUse()) { toast('Templates can be picked while the agent asks for a direction'); return; }
+      use(l[k]); prev.remove(); prev = null; closeSheet();
+    };
+    dev.scrollLeft = dev.scrollTop = 0;
+    dev.appendChild(prev);
+  }
+
+  /* the chosen template rides in the reply bar as a chip */
+  function mark() {
+    var sc = document.querySelector('#msgs .tplrow .tplsc');
+    if (picked && sc && !sc.querySelector('.tplt[data-n="' + picked.name + '"]')) {   // picked from See all: it joins the row up front
+      var t = picked, b = thumb(t); b.onclick = function () { openPreview([t].concat(SUGGEST), 0); };
+      sc.insertBefore(b, sc.firstChild); sc.scrollLeft = 0;
+    }
+    document.querySelectorAll('.tplt').forEach(function (b) { b.classList.toggle('on', !!picked && b.dataset.n === picked.name); });
+    var row = document.querySelector('#msgs .tplrow'); if (row) row.classList.toggle('done', !!picked);
+  }
+  function chipPaint() {
+    var cin = document.getElementById('cin'); if (!cin) return;
+    var pill = cin.closest('.pill'), el = pill.querySelector('.tchip');
+    if (!picked) {
+      if (el) el.remove(); pill.classList.remove('has-tchip'); cin.style.textIndent = '';
+      if (savedSug !== null) { S.suggestion = savedSug; savedSug = null; }
+      if (cin.dataset.tph != null) { cin.placeholder = cin.dataset.tph; delete cin.dataset.tph; }
+      if (typeof updSend === 'function') updSend(); return;
+    }
+    if (!el) {
+      el = document.createElement('span'); el.className = 'tchip';
+      pill.insertBefore(el, cin);
+    }
+    el.innerHTML = '<i style="background-image:url(&quot;' + picked.jpg + '&quot;)"></i>' + esc(picked.name) + '<button type="button" aria-label="Remove ' + esc(picked.name) + '">' + XS + '</button>';
+    el.querySelector('button').onclick = function (e) { e.preventDefault(); e.stopPropagation(); picked = null; mark(); chipPaint(); };
+    pill.classList.add('has-tchip');
+    var cs = getComputedStyle(cin);
+    el.style.left = cin.offsetLeft + 'px';
+    el.style.top = (cin.offsetTop + parseFloat(cs.paddingTop || 0) + (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2) / 2 - el.offsetHeight / 2) + 'px';
+    cin.style.textIndent = Math.round(el.offsetWidth + parseFloat(cs.fontSize) * 0.4) + 'px';
+    if (typeof updSend === 'function') updSend();
+  }
+  function use(t) {
+    picked = t;
+    if (savedSug === null) { savedSug = S.suggestion || ''; S.suggestion = ''; }
+    var cin = document.getElementById('cin'); if (cin) { cin.value = ''; if (cin.dataset.tph == null) cin.dataset.tph = cin.placeholder; cin.placeholder = ''; }   // like the quick-action chip: no hint after it
+    mark(); chipPaint();
+  }
+  if (typeof updSend === 'function') {
+    var _upd = updSend;
+    updSend = function () { var r = _upd.apply(this, arguments); var b = document.getElementById('cSend');
+      if (picked && b && !S.making) b.disabled = !!S.busy; return r; };
+  }
+  // Backspace on an empty reply bar drops the chip
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Backspace' && picked && e.target && e.target.id === 'cin' && !e.target.value) { e.preventDefault(); picked = null; mark(); chipPaint(); }
+  }, true);
+  // send: the agent gets a sentence, the bubble shows the template
+  var bubble = null;
+  document.addEventListener('click', function (e) {
+    if (!picked || !e.target.closest || !e.target.closest('#cSend')) return;
+    var cin = document.getElementById('cin'), extra = cin.value.trim();
+    bubble = { t:picked, extra:extra }; window.__tplPick = bubble;   // vTPL2 writes the plan from it
+    cin.value = 'Use the ' + picked.name + ' template' + (extra ? '. ' + extra : '');
+    picked = null; chipPaint();                                     // the chip goes; the row keeps the mark (below)
+  }, true);
+  var _add2 = add;
+  add = function (html) {
+    if (bubble && typeof html === 'string' && /^<div class="me">/.test(html)) {
+      var b = bubble; bubble = null;
+      arguments[0] = '<div class="me"><span class="tmini" style="background-image:url(&quot;' + b.t.jpg + '&quot;)"></span><span class="sl">' +
+        esc(b.t.name) + '</span>' + (b.extra ? ' ' + esc(b.extra) : '') + '</div>';
+      document.querySelectorAll('.tplt').forEach(function (x) { x.classList.toggle('on', x.dataset.n === b.t.name); });
+      var row = document.querySelector('#msgs .tplrow'); if (row) row.classList.add('done');
+    }
+    return _add2.apply(this, arguments);
+  };
+  window.addEventListener('resize', function () { if (picked) chipPaint(); });
+
+  /* vSUGBAR (Vita 2026-12-10) — Figma § ⑨ E3a (2137:43176), component agent_tpl_suggest_bar 2137:43001.
+     While the agent waits for a direction and the user types a word that fits a template (dance,
+     summer, flower, spooky …), a bar sits on top of the reply bar: "✨ Templates for “dance”",
+     View all › (the Templates sheet), ✕, and a row of small thumbs (5.5 in view). A thumb opens the
+     preview; Use It drops the template in as a chip and keeps what the user typed (E3b 2137:44762). */
+  var KW = [
+    { cat:'Dance Moves', w:['dance','dancing','dancer','hip hop','hiphop','b-boy','bboy','groove','sway','moves'] },
+    { cat:'Summer Fun',  w:['summer','beach','pool','poolside','vacation','holiday','watermelon','sunny','splash'] },
+    { cat:'Aesthetic',   w:['flower','flowers','bloom','aesthetic','dreamy','pastel','paris','romantic'] },
+    { cat:'Trending',    w:['halloween','spooky','ghost','witch','vampire','scary','clown','pumpkin'] },
+    { cat:'Text to Video', w:['fireworks','winter','snow','cat','bubble'] }
+  ];
+  function match(text) {
+    var q = ' ' + text.toLowerCase().replace(/[^a-z0-9\- ]+/g, ' ') + ' ';
+    for (var i = 0; i < KW.length; i++) for (var j = 0; j < KW[i].w.length; j++) {
+      var w = KW[i].w[j], at = q.indexOf(' ' + w);
+      if (at < 0) continue;
+      var word = q.slice(at + 1).split(' ')[0]; if (w.indexOf(' ') > 0) word = w;   // show what they typed: "dancing", "hip hop"
+      var items = list(KW[i].cat), first = items.filter(function (t) { return q.indexOf(' ' + t.name.toLowerCase().split(' ')[0]) >= 0; });
+      return { word:word, cat:KW[i].cat, items:first.concat(items.filter(function (t) { return first.indexOf(t) < 0; })) };
+    }
+    return null;
+  }
+  var sb = document.createElement('style');
+  sb.textContent = [
+    '#vChat .tsug{position:relative;margin-bottom:calc(var(--f)*-6);padding:calc(var(--f)*10) 0 calc(var(--f)*16) calc(var(--f)*16);border-radius:calc(var(--f)*16) calc(var(--f)*16) 0 0;background:linear-gradient(90deg,#E2F7FF,#FFECF6);animation:tsugIn .22s cubic-bezier(.2,.8,.2,1) both}',
+    '@keyframes tsugIn{from{opacity:0;transform:translateY(calc(var(--f)*10))}}',
+    '#vChat .tsug .hd{display:flex;align-items:center;justify-content:space-between;padding-right:calc(var(--f)*16);margin-bottom:calc(var(--f)*8);font-size:calc(var(--f)*13);line-height:calc(var(--f)*18);font-weight:600;color:#212127}',
+    '#vChat .tsug .hd b{color:#1A9BC9;font-weight:700}',
+    '#vChat .tsug .ac{display:flex;align-items:center;gap:calc(var(--f)*10)}',
+    '#vChat .tsug .va{border:0;cursor:pointer;display:flex;align-items:center;gap:calc(var(--f)*2);height:calc(var(--f)*22);padding:0 calc(var(--f)*8) 0 calc(var(--f)*10);border-radius:calc(var(--f)*12);background:#fff;box-shadow:0 1px 3px rgba(26,155,201,.18);font:inherit;font-size:calc(var(--f)*12);font-weight:600;color:#1A9BC9}',
+    '#vChat .tsug .va svg{width:calc(var(--f)*10);height:calc(var(--f)*10)}',
+    '#vChat .tsug .x{border:0;background:none;padding:0;cursor:pointer;color:#8C8C99;width:calc(var(--f)*16);height:calc(var(--f)*16);display:flex;align-items:center;justify-content:center}',
+    '#vChat .tsug .x svg{width:calc(var(--f)*11);height:calc(var(--f)*11)}',
+    '#vChat .tsug .ls{display:flex;gap:calc(var(--f)*6);overflow-x:auto;scrollbar-width:none;padding-right:calc(var(--f)*16)}',
+    '#vChat .tsug .ls::-webkit-scrollbar{display:none}',
+    '#vChat .tsug .tplt{flex:0 0 calc(var(--f)*50);width:calc(var(--f)*50);min-width:0;overflow:hidden}',
+    '#vChat .tsug .tplt i{aspect-ratio:auto;height:calc(var(--f)*66);border-radius:calc(var(--f)*10);border:calc(var(--f)*1.5) solid #fff;box-shadow:0 calc(var(--f)*2) calc(var(--f)*6) rgba(0,0,0,.12);margin-bottom:calc(var(--f)*3);box-sizing:border-box}',
+    '#vChat .tsug .tplt span{font-size:calc(var(--f)*9);line-height:calc(var(--f)*12);color:#676779;text-align:center}'
+  ].join('');
+  document.head.appendChild(sb);
+  var bar = null, shown = null, hush = null;
+  function hideBar() { if (bar) { bar.remove(); bar = null; } shown = null; }
+  function sugPaint() {
+    var cin = document.getElementById('cin'), dock = document.getElementById('dock');
+    var m = cin && canUse() && !picked && cin.value.trim() ? match(cin.value) : null;
+    if (!m || m.word === hush) { hideBar(); return; }
+    if (shown && shown.word === m.word && shown.cat === m.cat) return;
+    hideBar(); shown = m;
+    bar = document.createElement('div'); bar.className = 'tsug';
+    bar.innerHTML = '<div class="hd"><span>✨ Templates for <b>“' + esc(m.word) + '”</b></span><span class="ac">' +
+      '<button type="button" class="va">View all<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>' +
+      '<button type="button" class="x" aria-label="Hide templates">' + XS + '</button></span></div><div class="ls"></div>';
+    var ls = bar.querySelector('.ls');
+    m.items.forEach(function (t, i) { var b = thumb(t); b.onclick = function () { openPreview(m.items, i); }; ls.appendChild(b); });
+    bar.querySelector('.va').onclick = openSheet;
+    bar.querySelector('.x').onclick = function () { hush = m.word; hideBar(); };
+    dock.insertBefore(bar, dock.querySelector('.comp'));
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'cin') { if (!e.target.value.trim()) hush = null; sugPaint(); } });
+  // Use It from the bar keeps the words already typed after the chip
+  var _use = use;
+  use = function (t) {
+    var cin = document.getElementById('cin'), keep = bar && cin ? cin.value : '';
+    _use(t); hideBar();
+    if (keep && cin) { cin.value = keep; cin.dispatchEvent(new Event('input', { bubbles:true })); chipPaint(); }
+  };
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#cSend')) setTimeout(hideBar, 0); }, true);
+  ['ycv:quickcleared'].forEach(function (ev) { document.addEventListener(ev, hideBar); });
+})();
+/* vTPL2 (Vita, 2026-12-10) — after a template is picked, the agent answers about THAT template the
+   way a model would: it acknowledges the pick, says what it will do with the user's photos, folds
+   in the user's own words (length, music, look …) and writes a plan and a result line for it,
+   instead of the scripted "Highlight reel" plan. */
+(function templatePlan() {
+  if (typeof pickDir !== 'function') return;
+  var LOOK = {
+    'Dance Moves': { story:function (n) { return 'The person in your first photo dances the ' + n + ' routine; your second photo comes in for the last beat.'; },
+      say:function (n) { return n + ' is a fun pick. I’ll take the person in your first photo and have them dance its moves, then finish on your second photo.'; },
+      vis:'Stage lighting with quick zooms on the beat. No added subtitles.', done:'The moves land right on the beat.' },
+    'Aesthetic': { story:function (n) { return 'Both photos get the ' + n + ' look, one after the other, with a soft crossfade between them.'; },
+      say:function (n) { return 'Good choice. ' + n + ' gives your photos a soft, dreamy glow. I’ll apply it to both and add gentle motion between them.'; },
+      vis:'Soft bloom light and dreamy color. No added subtitles.', done:'Your photos got a soft, dreamy glow.' },
+    'Summer Fun': { story:function (n) { return 'Both photos get the sunny ' + n + ' restyle, cut together on the beat.'; },
+      say:function (n) { return n + ' will make this feel bright and sunny. I’ll restyle your photos with its summer look and cut them to the beat.'; },
+      vis:'Bright, sunny color and playful props. No added subtitles.', done:'It’s bright and sunny all the way through.' },
+    'Trending': { story:function (n) { return 'Your first photo transforms into the ' + n + ' look, then your second photo follows with the same effect.'; },
+      say:function (n) { return n + ' is trending right now. I’ll turn your photos into its transformation and keep your faces easy to recognize.'; },
+      vis:'Dark, cinematic mood with a reveal at the drop. No added subtitles.', done:'The transformation hits right at the drop.' },
+    'Text to Video': { story:function (n) { return n + ' plays out as an animated scene starring the subject of your first photo.'; },
+      say:function (n) { return n + ' builds a whole animated scene. I’ll put the subject of your first photo in it and let the story play out.'; },
+      vis:'The template’s animated world around your photo. No added subtitles.', done:'Your photo stars in the scene.' }
+  };
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  var _pick = pickDir;
+  pickDir = async function (i, note) {
+    var p = window.__tplPick; window.__tplPick = null;
+    if (!p) return _pick.apply(this, arguments);
+    var t = p.t, L = LOOK[t.cat] || LOOK['Dance Moves'], extra = p.extra || '';
+    var m = extra.match(/(\d+)\s*(?:s|sec|secs|seconds|秒)\b/i), secs = m ? +m[1] : 15;
+    var rest = extra.replace(/(?:make it\s+|keep it\s+)?(\d+)\s*(?:s|sec|secs|seconds|秒)\b/i, '').replace(/^[\s,.;—-]+|[\s,.;—-]+$/g, '');
+    var rows = [L.story(t.name), 'About ' + secs + 's at ' + (S.ratio || '9:16') + ', paced to the template.',
+      'No voice-over; the template’s track carries it.', 'Starts from the ' + t.name + ' track; you can swap it after confirming.', L.vis];
+    var said = L.say(t.name);
+    if (m) said += ' I’ll keep it ' + secs + 's, like you asked.';
+    if (rest) {                                        // the user's own words go where they belong
+      var k = /music|song|track|beat|sound/i.test(rest) ? 3 : /voice|narrat/i.test(rest) ? 2 : /color|colour|bright|warm|dark|look|caption|subtit|text/i.test(rest) ? 4 : /slow|fast|quick|pace|ending/i.test(rest) ? 1 : 0;
+      rows[k] = rows[k].replace(/\.$/, '') + '. ' + cap(rest.replace(/^(please\s+)?(make it|make the|use|with|and)\s+/i, '')) + '.';
+      said += ' I’ve added your note too.';
+    }
+    var d = [t.name, '', secs, rows[2], rows[3], rows[4], t.cat === 'Aesthetic' || t.cat === 'Text to Video' ? 'chill' : 'upbeat'];
+    S.dir = d; S.secs = secs; S.voice = null; S.voLang = null; S.round = 0; S.fullShown = true; S.tpl = t;
+    S.planRows = rows; S.toolResult = 'Here’s your ' + t.name + ' video! ' + L.done;
+    lockInput(true);
+    var c = agent();
+    await working(c, 'Working', '<b>Worked through 3 steps</b>', 1400);
+    await renderPlan(c, t.name + ' plan', null, said);
+    reviewCard('Choose how to proceed');
+  };
+})();
+/* vSHARE2 — full-page player: Share draws the share-nodes mark (Figma 1866:11409, ic-share),
+   the same glyph as the button on the result video; the rail tiles are 34 rounded squares. */
+(function playerShareGlyph() {
+  var NODES = '<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/>' +
+              '<path d="M8.32 10.76 15.7 6.42M8.32 13.24l7.38 4.34"/>';
+  function swap() {
+    document.querySelectorAll('.player #ps2 svg').forEach(function (sv) {
+      if (sv.dataset.sg) return; sv.dataset.sg = '1';
+      sv.setAttribute('stroke-width', '1.9'); sv.innerHTML = NODES;
+    });
+  }
+  swap();
+  new MutationObserver(swap).observe(document.body, { subtree:true, childList:true });
+})();
+/* vMINE — what was made in this session stays in My Projects › AI Agent.
+   Back / New chat call reset(), which wipes S.project, so the list used to fall back to the
+   empty state right after a video was made. Each project is remembered just before the wipe
+   and drawn at the top of the list (newest first, above the three samples). Nothing is kept
+   across a reload: no project made = the empty state, as before. */
+(function keepMine() {
+  if (typeof reset !== 'function' || typeof renderProjects !== 'function') return;
+  var MINE = [];
+  var PROC = 'Feel free to explore other features or close the app while waiting. When ready, ' +
+             'you will receive a notification, or you can tap the "History" icon to check the results';
+  function stamp() { var d = new Date();
+    return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2); }
+  function dur(l) { var m = /(\d+):(\d+)/.exec(l || ''); if (!m) return '';
+    var n = +m[1] * 60 + +m[2]; return n < 60 ? n + 's' : Math.floor(n / 60) + 'm ' + ('0' + n % 60).slice(-2) + 's'; }
+  /* vREOPEN — a finished project in the list opens its own conversation again, not the
+     full-screen player (Vita, 2026-12-10). newChat() is the only caller of reset(), and it
+     empties the chat right after, so the messages and the option panel are moved out here
+     (the nodes keep their click handlers) and moved back when the row is tapped. */
+  function snapshot() {
+    var cin = $('#cin'), fr = document.createDocumentFragment(), pf = document.createDocumentFragment(), pn = $('#panel');
+    while (msgs.firstChild) fr.appendChild(msgs.firstChild);
+    while (pn && pn.firstChild) pf.appendChild(pn.firstChild);
+    var st = {}; for (var k in S) if (k !== 'timers') st[k] = S[k];
+    return { S: st, msgs: fr, panel: pf, dock: $('#dock').style.display, ph: cin ? cin.placeholder : '',
+             pill: cin ? cin.closest('.pill').className : '' };
+  }
+  function reopen(m) {
+    var sn = m.snap;
+    newChat();                                        // keeps the chat that was open, if it made something
+    var k = MINE.indexOf(m); if (k >= 0) MINE.splice(k, 1);   // it is the open one now (#pMine)
+    S = Object.assign({}, sn.S, { timers: [], view: 'chat', everHadList: true, from: 'projects', reopened: true });
+    msgs.appendChild(sn.msgs); $('#panel').appendChild(sn.panel);
+    $('#bigc').classList.add('hide'); $('#qs').classList.add('hide'); $('#hero').style.display = 'none'; setBackX(false);
+    msgs.style.display = 'flex'; $('#fade').style.opacity = 1;
+    $('#bTop').innerHTML = ICON.newc; $('#bTop').setAttribute('aria-label', 'New chat');
+    $('#dock').style.display = sn.dock || 'block';
+    var cin = $('#cin'); if (cin) { cin.placeholder = sn.ph; if (sn.pill) cin.closest('.pill').className = sn.pill; }
+    if (typeof updSend === 'function') updSend();
+    openChat();
+    requestAnimationFrame(function () { msgs.scrollTop = msgs.scrollHeight; });
+  }
+  var _reset = reset;
+  reset = function () {
+    try {
+      if (typeof S === 'object' && S && S.project) {
+        var sc = (typeof SCN === 'object' && SCN[S.scn]) || {};
+        MINE.unshift({ title: S.title || 'Untitled', thumb: S.thumb, n: S.videos || 1, len: sc.len || '',
+                       meta: stamp() + (dur(sc.len) ? ' | ' + dur(sc.len) : ''),
+                       making: !!S.making, when: stamp() + ' | ' + (S.secs || 15) + 's', snap: snapshot() });
+      }
+    } catch (e) {}
+    return _reset.apply(this, arguments);
+  };
+  var _render = renderProjects;
+  renderProjects = function () {
+    if (MINE.length) S.everHadList = true;            // a made project means the list, not the empty state
+    var r = _render.apply(this, arguments);
+    var list = document.querySelector('#vProjects .plist');
+    if (list && MINE.length) {
+      var after = list.querySelector('#pMine');       // the project still open in the chat stays first
+      var html = MINE.map(function (m, i) {
+        /* left while the video was still being made: the same row as a finished one, with
+           "Processing..." where the date goes (Vita, 2026-12-08) */
+        if (m.making) return '<button class="it new pjwait" data-mine="' + i + '"><div class="t"><span class="tt">' + esc(m.title) +
+          '</span><div class="d">Processing...</div><div class="pbar" role="progressbar" aria-label="Processing"><i></i></div></div>' +
+          '<div class="th"><img src="' + I(m.thumb) + '" alt=""><span class="ring" aria-hidden="true"></span></div></button>';
+        return '<button class="it new" data-mine="' + i + '"><div class="t"><span class="tt">' + esc(m.title) +
+          '</span><div class="d">' + m.meta + '</div></div><div class="th' + (m.n > 1 ? ' stack' : '') + '"><img src="' +
+          I(m.thumb) + '" alt="">' + (m.n > 1 ? '<span class="badge">' + m.n + '</span>' : '') + '</div></button>';
+      }).join('');
+      if (after) after.insertAdjacentHTML('afterend', html); else list.insertAdjacentHTML('afterbegin', html);
+      list.querySelectorAll('[data-mine]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var m = MINE[+b.dataset.mine];
+          if (m && m.making) { if (typeof toast === 'function') toast('Still processing'); return; }
+          if (m && m.snap) { reopen(m); return; }
+          if (m && typeof openPlayer === 'function') openPlayer('v1', { thumb: m.thumb, len: m.len, vers: ['v1'] });
+        });
+      });
+    }
+    return r;
+  };
+})();
+/* vTABP — the Projects tab on the AI Agent hero had no handler, so My Projects could only be
+   reached from the launcher's own bar. It now opens the same Projects view. */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('#vChat .tabbar [data-tab="projects"]');
+  if (b && typeof switchTab === 'function') switchTab('projects');
+});
+/* vTRACKS — the music previews were all the same sound: sine chords, one every 2 s, so the
+   three tracks in a card could not be told apart. Each track now has its own instrument,
+   rhythm and register, still synthesised (there are no audio files in the prototype).
+   Voice previews do not pass through here: they have no entry in STYLE and use the original. */
+(function distinctPreviews() {
+  if (typeof playTrack !== 'function' || typeof stopTrack !== 'function') return;
+  /* n = steps per chord (a chord lasts 2 s) · pat = how the chord is played · hits = steps that sound */
+  var STYLE = {
+    'Lo-fi Morning':   { n:8, pat:'stab',  hits:[0,3,6],     wave:'triangle', len:1.7, oct:1, lp:1100, bass:[0,5],             kick:[0,5],     hat:[2,6],     hv:.05, vol:.11 },
+    'Soft Acoustic':   { n:8, pat:'arp',                     wave:'triangle', len:2.4, oct:2, lp:3400, bass:[0],                                               vol:.10 },
+    'Quiet Morning':   { n:4, pat:'arp',                     wave:'sine',     len:3.6, oct:2, harm:1,                                                          vol:.12 },
+    'Sunny Pop':       { n:8, pat:'stab',  hits:[0,2,3,5,6], wave:'square',   len:.7,  oct:1, lp:2400, bass:[0,3,6],           kick:[0,4],     hat:[1,3,5,7], hv:.09, vol:.06 },
+    'Bright Beat':     { n:8, pat:'stab',  hits:[2,6],       wave:'sawtooth', len:.9,  oct:1, lp:2000, bass:[0,1,2,3,4,5,6,7], kick:[0,2,4,6], hat:[1,3,5,7], hv:.10, vol:.055 },
+    'Golden Hour Run': { n:8, pat:'arp',                     wave:'sawtooth', len:.9,  oct:1, lp:1700, bass:[0,4],             kick:[0,4],     hat:[2,6],     hv:.07, vol:.06 },
+    'Easy Groove':     { n:8, pat:'stab',  hits:[2,6],       wave:'triangle', len:1.2, oct:1, lp:1800, bass:[0,3,4,7],                         hat:[0,2,4,6], hv:.04, vol:.10 },
+    'Gentle Keys':     { n:6, pat:'arp',                     wave:'sine',     len:2.6, oct:2, harm:1,                                                          vol:.11 },
+    'Open Road':       { n:4, pat:'strum',                   wave:'triangle', len:1.8, oct:2, lp:3000, bass:[0],                               hat:[1,3],     hv:.05, vol:.10 }
+  };
+  var _play = playTrack;
+  playTrack = function (row, chords) {
+    var nm = ((row.querySelector('.a') || {}).textContent || '').trim(), st = STYLE[nm];
+    if (!st || !chords || !chords.length) return _play.apply(this, arguments);
+    var same = NOW && NOW.row === row; stopTrack(); if (same) return;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
+    var dur = 8, nodes = [], g = null;
+    if (AC) {
+      var t0 = AC.currentTime + 0.03;
+      g = AC.createGain(); g.gain.value = 0; g.connect(AC.destination);
+      g.gain.setTargetAtTime(st.vol, t0, 0.04); g.gain.setTargetAtTime(0, t0 + dur - 0.4, 0.15);
+      var out = g;
+      if (st.lp) { var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = st.lp; lp.connect(g); out = lp; }
+      var keep = function (n) { nodes.push({ stop: function (t) { try { n.stop(t); } catch (e) {} } }); };
+      var note = function (f, at, len, wave, peak, dest) {
+        var o = AC.createOscillator(), og = AC.createGain();
+        o.type = wave; o.frequency.value = f;
+        og.gain.setValueAtTime(0.0001, at); og.gain.linearRampToValueAtTime(peak, at + 0.012);
+        og.gain.exponentialRampToValueAtTime(0.0008, at + len);
+        o.connect(og); og.connect(dest || out); o.start(at); o.stop(at + len + 0.05); keep(o);
+      };
+      var kick = function (at) {
+        var o = AC.createOscillator(), og = AC.createGain();
+        o.frequency.setValueAtTime(140, at); o.frequency.exponentialRampToValueAtTime(45, at + 0.12);
+        og.gain.setValueAtTime(1.6, at); og.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
+        o.connect(og); og.connect(g); o.start(at); o.stop(at + 0.25); keep(o);
+      };
+      var nb = null;
+      var hat = function (at, v) {
+        if (!nb) { nb = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.05), AC.sampleRate);
+          var d = nb.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+        var s = AC.createBufferSource(), hp = AC.createBiquadFilter(), hg = AC.createGain();
+        s.buffer = nb; hp.type = 'highpass'; hp.frequency.value = 7000;
+        hg.gain.setValueAtTime(v / st.vol, at); hg.gain.exponentialRampToValueAtTime(0.001, at + 0.05);
+        s.connect(hp); hp.connect(hg); hg.connect(g); s.start(at); s.stop(at + 0.06); keep(s);
+      };
+      var chordLen = dur / chords.length, step = chordLen / st.n;
+      chords.forEach(function (ch, ci) {
+        var base = t0 + ci * chordLen, ns = ch.map(function (f) { return f * st.oct; });
+        var seq = ns.concat(ns.slice(1, -1).reverse());                    // up then back down
+        for (var s = 0; s < st.n; s++) {
+          var at = base + s * step;
+          if (st.pat === 'stab' && st.hits.indexOf(s) >= 0) ns.forEach(function (f) { note(f, at, step * st.len, st.wave, 0.42); });
+          if (st.pat === 'arp') { var f = seq[s % seq.length]; note(f, at, step * st.len, st.wave, 0.7); if (st.harm) note(f * 2, at, step * st.len * 0.6, 'sine', 0.18); }
+          if (st.pat === 'strum') ns.forEach(function (f, k) { note(f, at + k * 0.035, step * st.len, st.wave, 0.45); });
+          if (st.bass && st.bass.indexOf(s) >= 0) note(ch[0] / 2, at, step * (st.bass.length > 4 ? 0.8 : 1.8), st.bass.length > 4 ? 'sawtooth' : 'sine', 0.75);
+          if (st.kick && st.kick.indexOf(s) >= 0) kick(at);
+          if (st.hat && st.hat.indexOf(s) >= 0) hat(at, st.hv);
+        }
+      });
+    }
+    row.classList.add('on'); row.querySelector('.pb').innerHTML = ICON.tpause;
+    var bar = row.querySelector('.bar i'); bar.style.cssText = 'width:0;transition:none';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.cssText = 'width:100%;transition:width ' + dur + 's linear'; }); });
+    NOW = { row: row, g: g, oscs: nodes, to: setTimeout(stopTrack, dur * 1000) };
+  };
+})();
+/* vVOICE — narration-voice previews speak. They used to play the same synthesised chords as
+   the music card, so "Lily" sounded like a tune. With no voice files in the prototype, the
+   browser's own speech synthesis reads one sample line, in the card's language; the four
+   voices differ by system voice (female / male where the device has both), pitch and rate.
+   Devices without speech synthesis fall back to the old tones. */
+(function spokenVoicePreviews() {
+  if (typeof playTrack !== 'function' || typeof stopTrack !== 'function') return;
+  var SS = window.speechSynthesis;
+  if (!SS || typeof SpeechSynthesisUtterance !== 'function') return;
+  var LANG = { 'English':'en-US', 'Spanish':'es-ES', 'Traditional Chinese':'zh-TW', 'Simplified Chinese':'zh-CN', 'Japanese':'ja-JP',
+               'Korean':'ko-KR', 'German':'de-DE', 'French':'fr-FR', 'Italian':'it-IT', 'Portuguese':'pt-BR' };
+  var LINE = { en:'Hi, I’m {n}. This is how I’ll sound in your video.', es:'Hola, soy {n}. Así sonará mi voz en tu video.',
+               'zh-TW':'嗨，我是{n}。這是我在影片中的聲音。', 'zh-CN':'嗨，我是{n}。这是我在视频中的声音。',
+               ja:'こんにちは、{n}です。動画ではこの声でお話しします。', ko:'안녕하세요, {n}입니다. 영상에서는 이런 목소리로 들립니다.',
+               de:'Hallo, ich bin {n}. So klinge ich in deinem Video.', fr:'Bonjour, je suis {n}. Voici ma voix dans votre vidéo.',
+               it:'Ciao, sono {n}. Ecco come suonerò nel tuo video.', pt:'Olá, eu sou {n}. É assim que vou soar no seu vídeo.' };
+  var FEMALE = /samantha|karen|moira|tessa|victoria|allison|ava|susan|zoe|fiona|female|mei-?jia|ting-?ting|sin-?ji|monica|paulina|kyoko|yuna|anna|amelie|amélie|alice|luciana|joana|zira|hazel|aria|jenny|xiaoxiao|hanhan|nanami|sunhi|flo\b|sandy|shelley|\u7f8e\u4f73|\u5a77\u5a77/i;
+  var MALE   = /daniel|alex|tom\b|aaron|rishi|oliver|diego|jorge|juan|otoya|thomas|luca|male|david|mark|guy|yunxi|yunjhe|keita|injoon|reed|eddy/i;   // novelty voices (Fred, Grandpa, Rocko) left out
+  var TRAIT = { cheerful:[0.15, 1.08], warm:[-0.05, 0.94], neutral:[0, 1], serious:[-0.12, 0.9], calm:[-0.08, 0.9] };
+  SS.getVoices(); if (SS.addEventListener) SS.addEventListener('voiceschanged', function () { SS.getVoices(); });
+  function pick(lang, male, nth) {
+    var all = SS.getVoices() || [], pre = lang.split('-')[0];
+    var inLang = all.filter(function (v) { return v.lang === lang; });
+    if (!inLang.length) inLang = all.filter(function (v) { return v.lang && v.lang.split(/[-_]/)[0] === pre; });
+    var g = inLang.filter(function (v) { return (male ? MALE : FEMALE).test(v.name) && !(male ? FEMALE : MALE).test(v.name); });
+    return g.length ? g[nth % g.length] : (inLang[0] || null);
+  }
+  var speaking = null;
+  var _stop = stopTrack;
+  stopTrack = function () {
+    if (speaking) { var u = speaking; speaking = null; u.onend = u.onerror = null; try { SS.cancel(); } catch (e) {} }
+    return _stop.apply(this, arguments);
+  };
+  var _play = playTrack;
+  playTrack = function (row) {
+    var isVoice = row && row.querySelector && row.querySelector('img.vav') && !row.querySelector('img.vav.mic');
+    if (!isVoice) return _play.apply(this, arguments);
+    var same = NOW && NOW.row === row; stopTrack(); if (same) return;
+    var name = ((row.querySelector('.a') || {}).textContent || '').trim();
+    var sub = ((row.querySelector('.b') || {}).textContent || '').toLowerCase();
+    var male = /^male/.test(sub), trait = TRAIT[(sub.split('·')[1] || '').trim()] || TRAIT.neutral;
+    var lname = (typeof voLang === 'function' ? voLang() : 'English'), lang = LANG[lname] || 'en-US';
+    var rows = Array.prototype.slice.call(row.parentNode.querySelectorAll('.mrow'));
+    var sameGenderBefore = rows.slice(0, rows.indexOf(row)).filter(function (r) { return /^male/i.test(((r.querySelector('.b') || {}).textContent || '')) === male; }).length;
+    var u = new SpeechSynthesisUtterance((LINE[lang] || LINE[lang.split('-')[0]] || LINE.en).replace('{n}', name));
+    u.lang = lang; var v = pick(lang, male, sameGenderBefore); if (v) u.voice = v;
+    u.pitch = Math.max(0.1, Math.min(2, (male ? 0.8 : 1.2) + trait[0])); u.rate = trait[1]; u.volume = 1;
+    var dur = 5;
+    row.classList.add('on'); row.querySelector('.pb').innerHTML = ICON.tpause;
+    var bar = row.querySelector('.bar i'); if (bar) { bar.style.cssText = 'width:0;transition:none';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.cssText = 'width:100%;transition:width ' + dur + 's linear'; }); }); }
+    var done = function () { if (speaking === u) { speaking = null; if (NOW && NOW.row === row) stopTrack(); } };
+    u.onend = done; u.onerror = done;
+    NOW = { row: row, g: { gain: { cancelScheduledValues: function () {}, setTargetAtTime: function () {} } }, oscs: [], to: setTimeout(function () { if (NOW && NOW.row === row) stopTrack(); }, 12000) };
+    speaking = u;
+    try { SS.cancel(); SS.speak(u); } catch (e) { done(); }
+  };
+  window.__voicePreviewInfo = function (row) {            // for checking which voice a row would use
+    var sub = ((row.querySelector('.b') || {}).textContent || '').toLowerCase(), male = /^male/.test(sub);
+    var lang = LANG[typeof voLang === 'function' ? voLang() : 'English'] || 'en-US'; var v = pick(lang, male, 0);
+    return { lang: lang, male: male, voice: v && v.name, voices: (SS.getVoices() || []).length };
+  };
+})();
+
+/* vQUIET — tag the "Everything else stays the same." line so CSS can size it (it is set inline at 14px). */
+(function quietLine(){ if (typeof line !== 'function') return; var _l = line;
+  line = function (c, t) { var e = _l.apply(this, arguments); if (e && t === 'Everything else stays the same.') e.classList.add('quiet'); return e; }; })();
+
+/* vBUBBLE — the first user bubble shows the picked skill as "/daily-vlog", then a space and
+   whatever the user typed after it, instead of the sentence the command expands to
+   ("Make a daily vlog from my clips"). Display only: the scenario matching still gets the
+   sentence, so the flow is unchanged. */
+(function slashBubble() {
+  if (typeof add !== 'function' || typeof esc !== 'function') return;
+  function slug(l) { return '/' + String(l).toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  var _add = add;
+  add = function (html) {
+    var m = typeof html === 'string' && /^<div class="me">([\s\S]*)<\/div>$/.exec(html);
+    if (m && !document.querySelector('#msgs .me')) {
+      var pairs = [];
+      if (window.__handSlash) pairs.push(window.__handSlash);
+      if (typeof S === 'object' && S && S.goal && S.quick && typeof quickPrompt === 'function') {
+        var b = quickPrompt(S.goal, S.quick); if (b) pairs.push({ label:S.quick, base:b });
+      }
+      window.__handSlash = null;
+      for (var i = 0; i < pairs.length; i++) {
+        var base = esc(pairs[i].base), t = m[1];
+        if (t === base || t.indexOf(base + ' ') === 0) {
+          var rest = t.slice(base.length).trim();
+          arguments[0] = '<div class="me"><span class="sl">' + esc(pairs[i].label) + '</span>'   /* vCHIP: card name, no "/" (Vita, 2026-12-10) */
+             + (rest ? ' ' + rest : '') + '</div>';
+          break;
+        }
+      }
+    }
+    return _add.apply(this, arguments);
+  };
+})();
+
+/* vREC3 — card rows are built as [tag][title][subline]; the tag is moved to sit after the title. */
+(function recAfterTitle() {
+  function fix() {
+    var tags = document.querySelectorAll('#panel .choose .opt.rec > div > .rtag');
+    for (var i = 0; i < tags.length; i++) {
+      var t = tags[i], a = t.parentNode.querySelector('.a');
+      if (!a || a.nextSibling === t) continue;
+      if (a.nextSibling && a.nextSibling.nodeType === 3 && a.nextSibling.nextSibling === t) continue;   // already placed
+      a.parentNode.insertBefore(t, a.nextSibling);
+      a.parentNode.insertBefore(document.createTextNode(' '), t);        // the gap, so a wrapped tag starts flush left
+    }
+  }
+  new MutationObserver(fix).observe(document.body, { subtree:true, childList:true });
+  fix();
+})();
+
+/* vREQ — Auto Edit and AI MV need a style; the other goals' cards are optional (Vita 2026-12-10).
+   Until a style is picked the composer says so and Send stays off, on top of the usual
+   "add a clip first" rule. */
+(function requiredStyle() {
+  var REQ = { 'Auto Edit': 1, 'AI MV': 1 };
+  var HINT = 'Pick a style above first';
+  function need() { return typeof S === 'object' && S && REQ[S.goal] && !S.quick; }
+  function paint() {
+    var ta = document.getElementById('bta'), b = document.getElementById('bSend');
+    if (!ta || !b) return;
+    if (!ta.dataset.ph0) ta.dataset.ph0 = ta.placeholder;
+    ta.placeholder = need() ? HINT : ta.dataset.ph0;
+    if (need()) b.disabled = true;
+    b.classList.toggle('needstyle', !!need());
+  }
+  if (typeof renderBig === 'function') {
+    var _rb = renderBig;
+    renderBig = function () { var r = _rb.apply(this, arguments); goalCheck(); paint(); return r; };
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'bta') paint(); });
+  ['ycv:quickpicked', 'ycv:quickcleared'].forEach(function (ev) {
+    document.addEventListener(ev, function () { setTimeout(paint, 0); });
+  });
+  document.addEventListener('click', function () { setTimeout(paint, 0); });
+  /* Switching to another goal drops the previous goal's style chip (e.g. "Daily vlog" from
+     Auto Edit must not ride along into AI Creation). A pick handed over with the goal, as
+     the launcher does, sets S.quick and is kept. */
+  var lastGoal = typeof S === 'object' && S ? S.goal : null;
+  function goalCheck() {
+    if (typeof S !== 'object' || !S) return;
+    if (S.goal !== lastGoal) {
+      lastGoal = S.goal;
+      if (!S.quick) {
+        window.__handSlash = null;
+        document.dispatchEvent(new CustomEvent('ycv:quickcleared'));
+      }
+    }
+  }
+  if (typeof renderQuick === 'function') {
+    var _rq = renderQuick;
+    renderQuick = function () { var r = _rq.apply(this, arguments); goalCheck(); paint(); return r; };
+  }
+})();
+
+/* vVETOOLS — prompts for the launcher's Video Editing features added to the tools (Vita 2026-12-10) */
+(function veToolPrompts() {
+  var P = {"Mosaic Blur": "Blur out the faces and plates in my video", "Remove BG": "Remove the background from my video", "Stabilize": "Stabilize my shaky video", "Frame Interpolation": "Make my video smoother with frame interpolation", "Speed": "Speed up the slow parts of my video", "Reverse": "Play my video in reverse", "Crop & Rotate": "Crop my video to 9:16 and straighten it", "Filters": "Add a warm film filter to my video", "Effects": "Add fun effects to my video", "Stickers": "Add cute stickers to my video", "Text": "Add a title text to my video", "Adjust": "Brighten my video and boost the contrast"};
+  if (typeof quickPrompt !== 'function') return;
+  var _qp = quickPrompt;
+  quickPrompt = function (goal, l) { if (goal === 'Video Editing' && P[l]) return P[l]; return _qp.apply(this, arguments); };
+})();
+
+/* vGOALIMG — start-page thumbnails from Figma 1973:25990 (Vita 2026-12-10) */
+(function goalThumbs() {
+  if (typeof GOALS === 'undefined') return;
+  GOALS.forEach(function (g) {
+    var id = 'goal2-' + g.k.toLowerCase().replace(/ /g, '-');
+    window.IMG[id] = '../assets/images/agent/' + id + '.jpg'; g.img = id;
+  });
+  if (typeof renderGoals === 'function' && document.getElementById('goals')) renderGoals();
+})();
+
+/* vHEROCOMP (Vita 2026-12-10) — on the start screen (.nav-on) the visible composer is the reply bar
+   (#cin), which had no start-screen wiring: + toasted and send did nothing. Here + picks media
+   (thumbs show in the bar, ✕ removes), typed words alone can be sent, and send starts the chat
+   exactly like the big composer (sendFirst). Words and media carry over when a goal is picked. */
+(function heroComposer() {
+  var v = document.getElementById('vChat'), cin = document.getElementById('cin'),
+      cAdd = document.getElementById('cAdd'), cSend = document.getElementById('cSend');
+  if (!v || !cin || !cAdd || !cSend || typeof openPicker !== 'function' || typeof sendFirst !== 'function') return;
+  var css = document.createElement('style');
+  css.textContent = '#vChat.nav-on .pill .hatt{order:-2;flex:1 0 100%;display:flex;gap:calc(var(--f)*6);overflow-x:auto;scrollbar-width:none;margin-bottom:calc(var(--f)*6)}' +
+    '#vChat .pill .hatt .at{position:relative;flex:0 0 auto;width:calc(var(--f)*52);height:calc(var(--f)*52);border-radius:calc(var(--f)*8);overflow:hidden}' +
+    '#vChat .pill .hatt .at img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '#vChat .pill .hatt .at .x{position:absolute;right:calc(var(--f)*3);top:calc(var(--f)*3);width:calc(var(--f)*16);height:calc(var(--f)*16);border:0;padding:0;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;cursor:pointer}' +
+    '#vChat .pill .hatt .at .x svg{width:calc(var(--f)*9);height:calc(var(--f)*9)}' +
+    '#vChat .pill .hatt .at .d{position:absolute;left:calc(var(--f)*4);bottom:calc(var(--f)*3);font-size:calc(var(--f)*9);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}' +
+    '#vChat:not(.nav-on) .pill .hatt{display:none}';
+  document.head.appendChild(css);
+  var X = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  function onHero() { return v.classList.contains('nav-on'); }
+  function paint() {
+    var pill = cin.closest('.pill'), row = pill.querySelector('.hatt');
+    if (!S.atts || !S.atts.length) { if (row) row.remove(); }
+    else {
+      if (!row) { row = document.createElement('div'); row.className = 'hatt'; pill.insertBefore(row, pill.firstChild); }
+      row.innerHTML = S.atts.map(function (a, i) { return '<div class="at"><img alt="" src="' + I(a.id) + '"><button type="button" class="x" data-i="' + i + '" aria-label="Remove">' + X + '</button>' + (a.d ? '<span class="d">' + a.d + '</span>' : '') + '</div>'; }).join('');
+      row.querySelectorAll('.x').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); S.atts.splice(+b.dataset.i, 1); paint(); }; });
+    }
+    if (onHero()) cSend.disabled = !(S.atts && S.atts.length) && !cin.value.trim();
+  }
+  cAdd.addEventListener('click', function (e) {
+    if (!onHero()) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    openPicker(function (items) { S.atts = (S.atts || []).concat(items); paint(); setTimeout(function () { cin.focus(); }, 300); });
+  }, true);
+  cSend.addEventListener('click', function (e) {
+    if (!onHero()) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    var t = cin.value.trim(); if (!t && !(S.atts && S.atts.length)) return;
+    var bta = document.getElementById('bta'); if (bta) bta.value = t;
+    cin.value = ''; var row = cin.closest('.pill').querySelector('.hatt'); if (row) row.remove();
+    sendFirst();
+  }, true);
+  cin.addEventListener('input', function () {
+    if (!onHero()) return;
+    var bta = document.getElementById('bta'); if (bta) bta.value = cin.value;   // carried into the goal's composer
+    paint();
+  });
+  if (typeof updSend === 'function') {
+    var _u = updSend;
+    updSend = function () { var r = _u.apply(this, arguments); if (onHero()) paint(); return r; };
+  }
+  new MutationObserver(function () { if (onHero()) paint(); }).observe(v, { attributes:true, attributeFilter:['class'] });
+  paint();
+})();
+
+/* vDANCE (Vita 2026-12-10) — "dance" in the request gets a dance answer: the seen line, the three
+   directions, the plan and the result all talk about dancing (was: the clips decided, so a dance
+   request got "Calm morning diary"). Uses the same clips; built on the daily-vlog scenario. */
+(function danceScenario() {
+  if (typeof SCN !== 'object' || !SCN.day || typeof KEYS === 'undefined') return;
+  SCN.dance = Object.assign({}, SCN.day, {
+    prompt:'Make a dance video from my clips',
+    seen:'Fun, a dance video! I see you by the window with your morning coffee. I can cut it to a beat, or have you dance with a template.',
+    ask:'How long should it be, and what vibe: hype, cute or chill?', reply:'Hype, 15s',
+    intro:'You want a dance video, so I’ll cut your clip to the beat and keep the energy up. Here’s my plan:',
+    intro2:'You want a dance video, 0~15s at 9:16, so quick cuts on the beat fit well. Here’s my plan:',
+    plan:[['Story order','Open on you by the window, then cut to the beat and end on a big move.'],['Length and rhythm','About 15s, quick cuts and zooms on every beat.'],['Sound','Upbeat dance music; no voice-over.'],['Look and text','Bright, punchy color and bold captions on the beat.'],['Format','9:16 for Reels and Shorts.']],
+    adjust:'Make it cuter', adjusted:[[3,'Sound','Bubbly K-pop beat; no voice-over.']],
+    go:'On it: a 15s dance video on the beat. Making it now.',
+    todos:[['Pick the best moments from {n}','Picking the best moments…','Picked the best moments','{n} → 8 shots'],['Find the beat','Finding the beat…','Found the beat','124 BPM'],['Cut to the beat','Cutting to the beat…','Cut to the beat','8 shots · 15s'],['Add zooms and captions','Adding zooms and captions…','Added zooms and captions','6 beats'],['Export 9:16, 15s','Exporting…','Exported','9:16 · 1080p']],
+    result:'Here’s your dance video! Every cut lands on the beat.',
+    follow:'Add a “Let’s dance” title at the start',
+    v2steps:[['Added a title','“Let’s dance”']], v2:'Done! Added a “Let’s dance” title at the start.'
+  });
+  if (typeof DETAIL === 'object' && DETAIL.day) DETAIL.dance = DETAIL.day;
+  if (typeof DEFSECS === 'object') DEFSECS.dance = 15;
+  if (typeof DIRS === 'object') DIRS.dance = [
+    ['Beat-cut dance edit','Recommended: about 15s, cuts and zooms on every beat with upbeat dance music. No voice-over.',15,'Music only, no voice-over.','Upbeat dance music, cut on every beat.','Bright, punchy color and bold captions on the beat. No added subtitles.','upbeat'],
+    ['Make you dance','About 15s, you dance a short routine from a dance template, then it ends back on your clip.',15,'The template’s track. No voice-over.','The dance template’s own track.','Stage lighting on the routine, your own color at the end. No added subtitles.','upbeat'],
+    ['Slow-mo groove','About 20s, slow motion on your moves with a chill beat and soft color.',20,'Music only, no voice-over.','Chill lo-fi beat.','Soft, dreamy color and a slow zoom. No added subtitles.','chill']];
+  KEYS.unshift(['dance', /\bdanc|hip ?hop|b-?boy|choreo|groove/i]);
 })();
 </script>
 </body>
