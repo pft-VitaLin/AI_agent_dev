@@ -122,6 +122,14 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
   font-size:13px; font-weight:600; line-height:1.5; letter-spacing:.2px;
   color:var(--accent-2); user-select:none; -webkit-user-select:none;
 }
+/* Vita 2026-12-14: the picked sub-chip is a skill_chip (Figma 1973:24589 › 2198:51314) — no "/",
+   a 14% blue pill, 18 tall, p 2/6/2/8, gap 3, SF Pro Semibold 12/14 #1A9BC9, then an ✕ that removes it */
+.slash { height:18px; margin-top:1px; padding:2px 6px 2px 8px; gap:3px; box-sizing:border-box;
+  border-radius:999px; background:rgba(73,198,239,.14); color:#1A9BC9;
+  font-size:12px; line-height:14px; letter-spacing:0; }
+.slash .sx { flex:0 0 auto; width:14px; height:14px; margin:0; padding:0; border:0; background:none;
+  display:flex; align-items:center; justify-content:center; color:inherit; cursor:pointer; }
+.slash .sx svg { width:8px; height:8px; display:block; }
 .slash[hidden] { display:none; }
 .prompt {
   flex:1 1 auto; min-width:0; border:0; outline:0; resize:none; background:transparent; display:block;
@@ -1292,14 +1300,18 @@ function openLauncherPicker(onAdd) {
   var PH_DEFAULT = prompt.getAttribute('placeholder');
   var subPrompt  = '';      // the full sentence the picked sub-chip stands for
 
-  /* 'Kids & family' -> /kids-family */
+  /* 'Kids & family' -> kids-family (Vita 2026-12-14: no leading "/", as in Figma's skill_chip) */
   function slashOf(label) {
-    return '/' + label.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-')
+    return label.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-')
                       .replace(/^-+|-+$/g, '');
   }
   function setSlash(label, text) {
     // with a token in front the field shows no hint at all — typing after it is optional
-    if (label) { slash.textContent = slashOf(label); slash.hidden = false;
+    if (label) { slash.innerHTML = ''; var nm = document.createElement('span'); nm.textContent = slashOf(label);
+                 var sx = document.createElement('button'); sx.type = 'button'; sx.className = 'sx'; sx.setAttribute('aria-label', 'Remove ' + label);
+                 sx.innerHTML = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';
+                 sx.addEventListener('click', function (e) { e.stopPropagation(); clearToken(); prompt.focus(); });
+                 slash.appendChild(nm); slash.appendChild(sx); slash.hidden = false;
                  subPrompt = text; prompt.placeholder = ''; }
     else       { slash.textContent = ''; slash.hidden = true;
                  subPrompt = ''; prompt.placeholder = PH_DEFAULT; }
@@ -1503,13 +1515,16 @@ function openLauncherPicker(onAdd) {
     openLauncherPicker(function (items) { items.forEach(addAttach); });
   });
 
-  /* Backspace with nothing typed removes the token, the way a real command chip behaves */
-  prompt.addEventListener('keydown', function (e) {
-    if (e.key !== 'Backspace' || slash.hidden || prompt.value !== '') return;
-    e.preventDefault();
+  /* the token's ✕, or Backspace with nothing typed, removes it — the way a real command chip behaves */
+  function clearToken() {
     pickedSub = null;
     Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) { c.classList.remove('sub-on'); });
     setSlash(null); syncSend();
+  }
+  prompt.addEventListener('keydown', function (e) {
+    if (e.key !== 'Backspace' || slash.hidden || prompt.value !== '') return;
+    e.preventDefault();
+    clearToken();
   });
 
   var chipFill = false;          // true while a sub-chip is writing into the prompt
