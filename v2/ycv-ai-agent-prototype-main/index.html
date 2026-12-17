@@ -397,7 +397,7 @@ input,textarea{font:inherit;color:inherit;border:0;outline:0;background:transpar
 /* Vita 2026-12-17: single / multi select follow Figma 2564:70696. The framed card: 16 in from the sides, white with
    a 4% blue wash, 1.5px #EBEBEC 70% edge, r16, soft blue shadow, 6 between blocks. Options are flat rows that touch
    (41.6 each, p 8, gap 8) with a .6px #49C6EF 20% rule between them; 14 radio or checkbox, 11/500 label, 9 subline.
-   A picked row takes 20% blue (m-blue-alpha-20; Vita 2026-12-17, was 30%), r8, no rule. The ratio grid and the i2v switch row keep their own look. */
+   A picked row takes 10% blue (m-blue-alpha-10; Vita 2026-12-17, was 30%, then 20%), r8, no rule. The ratio grid and the i2v switch row keep their own look. */
 #device #vChat #panel .choose{gap:calc(var(--f)*6);border-color:rgba(235,235,236,.7);background:linear-gradient(rgba(73,198,239,.04),rgba(73,198,239,.04)),#fff;box-shadow:0 calc(var(--f)*4) calc(var(--f)*14) rgba(27,173,226,.12)}
 #device #vChat #panel .choose .grab i{width:calc(var(--f)*32);height:calc(var(--f)*3);background:rgba(33,33,39,.2)}
 #device #vChat #panel .choose > .t{font-size:calc(var(--f)*12);font-weight:500}
@@ -408,7 +408,7 @@ input,textarea{font:inherit;color:inherit;border:0;outline:0;background:transpar
 #device #vChat #panel .choose > .opt:not(.arow) + .opt:not(.arow){margin-top:calc(var(--f)*-6)}
 #device #vChat #panel .choose > .opt:not(.arow):not(:has(+ .opt)){background:none}
 #device #vChat #panel .choose > .opt:not(.arow).on,#device #vChat #panel .choose > .opt:not(.arow).ms.pick{
-  border:solid transparent;border-width:1px 0;border-radius:calc(var(--f)*8);padding-top:calc(var(--f)*8 - 1px);padding-bottom:calc(var(--f)*8 - 1px);background:rgba(73,198,239,.2) padding-box}   /* 2px between picked neighbours, so they read as separate rows */
+  border:solid transparent;border-width:1px 0;border-radius:calc(var(--f)*8);padding-top:calc(var(--f)*8 - 1px);padding-bottom:calc(var(--f)*8 - 1px);background:rgba(73,198,239,.1) padding-box}   /* 2px between picked neighbours, so they read as separate rows */
 #device #vChat #panel .choose > .opt:not(.arow) .a{font-size:calc(var(--f)*11);line-height:calc(var(--f)*13);font-weight:500}
 #device #vChat #panel .choose > .opt:not(.arow) .b{font-size:calc(var(--f)*9);line-height:calc(var(--f)*11)}
 #device #vChat #panel .choose > .mrow:not(.on) .bar{background:none}   /* the progress line only shows while a preview plays, so it does not double the rule */
@@ -2879,7 +2879,7 @@ body,#device{touch-action:manipulation}
 #vChat .choose.ratio .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--f)*8);padding:0 0 calc(var(--f)*4);margin:0}
 #vChat .choose.ratio .rgrid .opt{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--f)*4);box-sizing:border-box;
   height:calc(var(--f)*32);min-height:0;margin:0;padding:0;background:#fff;border:.6px solid #C9CED7;border-radius:calc(var(--f)*8);box-shadow:none}
-#device #vChat .choose.ratio .rgrid .opt.on{border:2px solid #49C6EF;background:linear-gradient(rgba(73,198,239,.2),rgba(73,198,239,.2)),#fff}
+#device #vChat .choose.ratio .rgrid .opt.on{border:2px solid #49C6EF;background:linear-gradient(rgba(73,198,239,.1),rgba(73,198,239,.1)),#fff}
 #vChat .choose.ratio .rgrid .opt>.k,#vChat .choose.ratio .rgrid .opt>svg,#vChat .choose.ratio .rgrid .opt .b,
 #vChat .choose.ratio .rgrid .opt .rtag,#vChat .choose.ratio .rgrid .opt .no{display:none}
 #vChat .choose.ratio .rgrid .opt>div{display:block;flex:none;min-height:0;text-align:left;padding:0;margin:0;font-size:calc(var(--f)*11);line-height:normal;white-space:nowrap}
