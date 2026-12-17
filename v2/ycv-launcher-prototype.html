@@ -118,19 +118,24 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
 /* Figma 1875-436165: the picked sub-chip shows as a #28b1de semibold command token. It is
    not part of the textarea's value — the user keeps typing to the right of it. */
 .slash {
-  flex:0 0 auto; height:20px; display:flex; align-items:center; white-space:nowrap;
-  font-size:13px; font-weight:600; line-height:1.5; letter-spacing:.2px;
-  color:var(--accent-2); user-select:none; -webkit-user-select:none;
+  /* Figma agent_tpl_chip: tinted pill, name + ✕ (no leading /) */
+  flex:0 0 auto; height:18px; margin-top:1px; display:inline-flex; align-items:center; gap:3px;
+  white-space:nowrap; padding:0 4px 0 8px; border-radius:999px; background:rgba(73,198,239,.14);
+  font-size:12px; font-weight:600; line-height:14px; color:#1A9BC9;
+  user-select:none; -webkit-user-select:none;
 }
-/* Vita 2026-12-14: the picked sub-chip is a skill_chip (Figma 1973:24589 › 2198:51314) — no "/",
-   a 14% blue pill, 18 tall, p 2/6/2/8, gap 3, SF Pro Semibold 12/14 #1A9BC9, then an ✕ that removes it */
-.slash { height:18px; margin-top:1px; padding:2px 6px 2px 8px; gap:3px; box-sizing:border-box;
-  border-radius:999px; background:rgba(73,198,239,.14); color:#1A9BC9;
-  font-size:12px; line-height:14px; letter-spacing:0; }
-.slash .sx { flex:0 0 auto; width:14px; height:14px; margin:0; padding:0; border:0; background:none;
-  display:flex; align-items:center; justify-content:center; color:inherit; cursor:pointer; }
-.slash .sx svg { width:8px; height:8px; display:block; }
+.slash-x { border:0; background:none; padding:0; width:14px; height:14px; display:flex;
+  align-items:center; justify-content:center; color:#1A9BC9; cursor:pointer; }
+.slash-x svg { width:9px; height:9px; }
 .slash[hidden] { display:none; }
+/* Vita 2026-12-15: text after the token wraps back to the left edge, under the token —
+   the token sits over the first line and the textarea's first line is indented by its width */
+.input-type { position:relative; }
+.input-type.has-slash .slash { position:absolute; left:12px; top:0; }
+/* with a token, the row scrolls instead of the textarea, so the token scrolls away with the first line */
+.input-type.has-slash { max-height:80px; overflow-y:auto; scrollbar-width:none; }
+.input-type.has-slash::-webkit-scrollbar { display:none; }
+.input-type.has-slash .prompt { max-height:none; }
 .prompt {
   flex:1 1 auto; min-width:0; border:0; outline:0; resize:none; background:transparent; display:block;
   /* longhands, not the `font:` shorthand: `inherit` is not a legal family inside it, so the
@@ -141,9 +146,19 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
 }
 .prompt::placeholder { color:var(--text); opacity:.5; }
 
-.input-bar-l { display:flex; align-items:center; gap:4px; min-width:0; }
+.input-bar-l { display:flex; align-items:center; gap:4px; min-width:0; flex:1 1 auto; margin-right:6px; }
 .attach-row { display:none; gap:4px; align-items:center; }      /* Figma: pics, 40x24, gap 4 */
-.attach-row.on { display:flex; }
+/* Vita 2026-12-15: many clips scroll sideways between ＋ and the mic; the cut-off edge fades into the card */
+.attach-row.on { display:flex; flex:1 1 auto; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+  overscroll-behavior-x:contain; --fl:0px; --fr:0px; touch-action:pan-x; cursor:grab;
+  user-select:none; -webkit-user-select:none;   /* a drag scrolls the row; it never selects the ✕ glyphs */
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%);
+          mask-image:linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+.attach-row.on::-webkit-scrollbar { display:none; }
+.attach-row.on.drag { cursor:grabbing; }
+/* Vita 2026-12-17: the cut-off chip has to read clearly — its thumb stays solid, only the last 8px fades */
+.attach-row.fade-l { --fl:8px; }
+.attach-row.fade-r { --fr:8px; }
 /* Figma non1: a 40x24 chip — #212127 @6% fill, r6, padding 4 — holding a 16x16 thumb (r4),
    a 2px gap, then a 14x14 remove glyph (10px, #676779). */
 .attach {
@@ -166,7 +181,7 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
   color:var(--text); cursor:pointer; background:none; border:0; padding:0;
 }
 .icon-btn svg { display:block; }
-.input-bar-r { display:flex; align-items:center; gap:6px; }
+.input-bar-r { display:flex; align-items:center; gap:6px; flex-shrink:0; }
 .send {
   width:26px; height:26px; border-radius:30px; background:var(--accent-2);
   display:flex; align-items:center; justify-content:center; opacity:.5;
@@ -178,7 +193,7 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
 
 /* chips — Figma agent_pill: NO stroke, drop shadow only.
    #chips itself does not scroll. The selected topic pill is PINNED in .chips-pin and the
-   pills to its right scroll inside .chips-scroll, so the black pill never moves. */
+   pills to its right scroll inside .chips-scroll, so the topic pill never moves. */
 .chips {
   width:100%; padding:8px 0 6px 0; display:flex; align-items:center; position:relative;
   margin-bottom:10px;          /* 6 padding + 10 = the 16px input_launcher pb */
@@ -242,21 +257,26 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
   height:25px; padding:0 10px; border-radius:30px; white-space:nowrap;
   font-size:11px; font-weight:500; line-height:13px; letter-spacing:.2px; color:var(--text);
   background:var(--card); border:0; cursor:pointer;
-  box-shadow:0 0 4px var(--m-text-a10), 0 1px 3px rgba(33,33,39,.08);
+  /* every pill state lists the same three shadows (ring, glow, drop), so one can fade into another */
+  box-shadow:inset 0 0 0 1px rgba(40,177,222,0), 0 0 4px var(--m-text-a10), 0 1px 3px rgba(33,33,39,.08);
   transition:background .15s, color .15s, box-shadow .15s;
 }
-.chip:active { transform:scale(.97); }
-/* C_2 selected topic: #212127 fill, white text, no border — Figma padding is 0/8 */
-.chip.topic-on { padding:0 8px; background:var(--text); color:#fff;
-                 box-shadow:0 1px 3px rgba(33,33,39,.12); }
+/* Vita 2026-12-17: no press scale here — the pill popped back to full size as it changed state */
+/* C_2 selected topic. Vita 2026-12-17: the two selected looks are swapped — the topic is now the
+   white pill with the #28b1de stroke and label. Later that day (option C): a stronger highlight, 2px stroke plus a 3px
+   soft blue halo. Same 0/10 padding and 500 weight as the default pill, so the label does not shift. Inset ring so it keeps its 25px box. */
+.chip.topic-on { background:var(--card); color:var(--accent-2);
+                 box-shadow:inset 0 0 0 2px var(--accent-2), 0 0 0 3px rgba(40,177,222,.25), 0 1px 3px rgba(33,33,39,.08); }
 /* C_2 sub-chip: white fill + 1px stroke. INSET so the stroke sits inside the 25x pill,
    the way Figma measures it — an outer ring would make every pill 2px wider. */
-.chip.sub      { box-shadow:inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 3px rgba(33,33,39,.08); }
-/* C_2 selected sub-chip (Figma 1946-112273): white fill + 1px #28b1de stroke, #28b1de
-   semibold label with a leading check. Inset ring so the pill keeps its 25px box. */
-.chip.sub-on   { background:var(--card); color:var(--accent-2); font-weight:600; padding:0 8px;
-                 box-shadow:inset 0 0 0 1px var(--accent-2); }
-.chip.sub-on::after  { content:'\2713'; font-size:11px; line-height:13px; }   /* Figma: check sits AFTER the label */
+.chip.sub      { box-shadow:inset 0 0 0 1px rgba(0,0,0,.12), 0 0 4px rgba(33,33,39,0), 0 1px 3px rgba(33,33,39,.08); }
+/* C_2 selected sub-chip. Vita 2026-12-17: #212127 fill, white text, no border, trailing check */
+.chip.sub-on   { background:var(--text); color:#fff;
+                 box-shadow:inset 0 0 0 1px rgba(33,33,39,0), 0 0 4px rgba(33,33,39,0), 0 1px 3px rgba(33,33,39,.12); }
+/* Figma: check sits AFTER the label. It is always there at zero width, so picking a tool eases the pill open */
+.chip.sub::after     { content:'\2713'; font-size:11px; line-height:13px; width:0; margin-left:-4px; opacity:0;
+                       transition:width .16s ease-out, margin-left .16s ease-out, opacity .16s linear; }
+.chip.sub-on::after  { width:10px; margin-left:0; opacity:1; }
 .chip .x { font-size:11px; opacity:.9; }
 
 /* ───────────────────────── tiles ───────────────────────── */
@@ -503,8 +523,10 @@ body[data-ab="a"] .tab-items { position:relative; z-index:1; }
 .lpk-t i { display:block; font-style:normal; font-size:12px; color:var(--text-muted); margin-top:2px; }
 .lpk-next {
   margin-left:auto; height:34px; padding:0 20px; border:0; border-radius:17px;
-  background:#49C6EF; color:#fff; font-size:15px; font-weight:600; cursor:pointer;
+  background:#49C6EF; color:#fff; font-size:15px; font-weight:400; cursor:pointer;
+  display:inline-flex; align-items:center; gap:5px;   /* Vita 2026-12-16: Figma 2286:55324 - Regular 15 + chevron, no ">" */
 }
+.lpk-next svg { width:7px; height:11.5px; }
 .lpk-next[disabled] { opacity:.4; }
 .lpk-tray { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:12px 10px 2px 2px; }
 .lpk-tray::-webkit-scrollbar { display:none; }
@@ -614,10 +636,10 @@ body, .phone-frame { touch-action:manipulation; }
           <div class="input-card">
             <div class="input-type">
               <!-- C_2: the picked sub-chip becomes a blue /slash token; the user types after it -->
-              <span class="slash" id="slash" hidden></span>
+              <span class="slash" id="slash" hidden><span class="slash-t" id="slash-t"></span><button type="button" class="slash-x" id="slash-x" aria-label="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
               <textarea class="prompt" id="prompt" rows="2"
-                placeholder="Describe the video you want to make"
-                aria-label="Describe the video you want to make"></textarea>
+                placeholder="Describe what you want to create"
+                aria-label="Describe what you want to create"></textarea>
             </div>
             <div class="input-bar">
               <span class="input-bar-l">
@@ -789,16 +811,26 @@ var TABS = [
    prototype — https://ycv-ai-agent-prototype.vercel.app (its QUICK / VTOOLS tables and
    quickPrompt()). "Video Editing" there is QUICK + VTOOLS, which is why it has 11. */
 var TOPICS = [
-  /* Vita 2026-12-10: Video Editing comes first in the chips row */
+  /* Vita 2026-12-15: Auto Edit comes first in the chips row. Vita 2026-12-10: Auto Edit is its own topic (the five styles); Video Editing keeps only tools */
+  { l:'Auto Edit', subs:[
+      ['Daily vlog',           'Make a daily vlog from my clips'],
+      ['Travel memo',          'Make a travel memo from my clips'],
+      ['Destination Guide',    'Make a destination guide from my clips'],
+      ['Kids & family',        'Make a sweet family video of the kids from my clips'],
+      ['Celebrate a moment',   'Make a birthday video from my clips']
+    ] },
+  /* Video Editing second (it was first until 2026-12-15) */
   { l:'Video Editing', subs:[
       /* the Tools half of Video Editing (Figma 1973-26106), after the Auto Edit set;
          prompts match the agent prototype's toolScn / SCN.clips (Vita 2026-12-10) */
       ['Video Enhance',        'Enhance the quality of my video'],
       ['Object Removal',       'Remove the thing I don\u2019t want in this video'],
-      ['Relighting',           'Relight my video with warm sunset light'],
+      ['Lighting',             'Relight my video with warm sunset light'],
       ['Video Denoise',        'Clean up the noise in my video'],
       ['Video Expansion',      'Expand my video to 16:9'],
       ['Long Video to Clips',  'Cut my long video into short clips'],
+      ['AI Video Editor',      'Edit my video with AI'],          /* Vita 2026-12-17 */
+      ['AI Color',             'Give my video a new color look'],
       /* the launcher's own Video Editing features, names unchanged (Vita 2026-12-10).
          Hidden for now (Vita 2026-12-10: 先 hide) — move them out of this comment to show them again.
       ["Mosaic Blur", "Blur out the faces and plates in my video"],
@@ -815,14 +847,6 @@ var TOPICS = [
       ["Adjust", "Brighten my video and boost the contrast"],
       */
     ] },
-  /* Vita 2026-12-10: Auto Edit is its own topic (the five styles); Video Editing keeps only tools */
-  { l:'Auto Edit', subs:[
-      ['Daily vlog',           'Make a daily vlog from my clips'],
-      ['Travel memo',          'Make a travel memo from my clips'],
-      ['Destination Guide',    'Make a destination guide from my clips'],
-      ['Kids & family',        'Make a sweet family video of the kids from my clips'],
-      ['Celebrate a moment',   'Make a birthday video from my clips']
-    ] },
   /* AI Shorts: the nine Short styles from Figma 1465-9032 (Vita 2026-12-10) */
   { l:'AI Shorts', subs:[
       ['Cinematic Ad',          'Make a cinematic ad'],
@@ -835,21 +859,22 @@ var TOPICS = [
       ['Action Short',          'Make an action short'],
       ['Dance Short',           'Make a dance short']
     ] },
-  { l:'Beauty', subs:[
-      ['Smoother',        'Smooth my skin all over'],
-      ['Face Smoother',   'Smooth the skin on my face'],
-      ['Eye Bag Removal', 'Remove my eye bags'],
-      ['Hair Color',      'Change my hair color in this video'],
-      ['Teeth Whitener',  'Whiten my teeth in this photo'],
-      ['Blush',           'Add a soft, natural blush in this photo']
-    ] },
   { l:'AI Creation', subs:[
       ['Image to Video',  'Turn this photo into a short video'],
       ['Image to Image',  'Make a new image from this photo in a watercolor style'],
       ['Motion Swap',     'Make me do the moves from this dance video'],
       ['Text to Video',   'Make a cinematic video of an old wizard in a dark cave'],
-      ['Text to Image',   'Create an image of a surfer riding a wave at sunset'],
-      ['Restyle Video',   'Restyle my video to look like an anime']
+      ['Text to Image',   'Create an image of a surfer riding a wave at sunset']   /* Vita 2026-12-15: Restyle Video removed */
+    ] },
+  /* Vita 2026-12-17: the same seven as the agent's Beauty page (its QUICK['Beauty'] / quickPrompt); change both together */
+  { l:'Beauty', subs:[
+      ['Face Retouch',    'Retouch my face so it looks fresh and natural'],
+      ['Face Reshape',    'Reshape my face in a soft, natural way'],
+      ['Body Reshape',    'Reshape my body in a subtle, natural way'],
+      ['Makeup',          'Add a natural makeup look'],
+      ['Hair Color',      'Change my hair color in this video'],
+      ['Teeth Whitener',  'Whiten my teeth in this photo'],
+      ['Looks',           'Give me a new look in this photo']
     ] },
   { l:'Photo Editing', subs:[
       ['Boost Color',        'Make the colors in my photo pop'],
@@ -1124,7 +1149,7 @@ var AUTO_CLIP = LAUNCH + 'feature_intro_autoclip_travel_memo_480x640_1500kb.mp4'
 /* The iframe is versioned by the launcher's own URL: open the launcher with ?v=anything and
    the agent reloads with it. With no ?v, the build stamp below is used — bump it on release.
    ?fresh=1 adds a timestamp, for when the browser is holding on to an old copy. */
-var AGENT_BUILD = '20261209l';
+var AGENT_BUILD = '20261217i';
 var AGENT_SRC = 'ycv-ai-agent-prototype-main/index.html?embed=1&v='
               + ((location.search.match(/[?&]v=([^&]+)/) || [])[1]
                  /* opened from disk the browser keeps its own copy of the iframe, and a
@@ -1147,19 +1172,30 @@ function agentSend() {
   if (agentHand) { msg.hand = agentHand; agentHand = null; }   // hand over once, not on every resize
   agentFrame.contentWindow.postMessage(msg, '*');
 }
+function loadAgent() {
+  if (agentFrame) return;
+  agentFrame = document.createElement('iframe');
+  agentFrame.title = 'AI Agent'; agentFrame.setAttribute('allow', 'autoplay; microphone');
+  agentFrame.src = AGENT_SRC;
+  document.getElementById('agent-layer').appendChild(agentFrame);
+}
+/* Vita 2026-12-15: the agent page is ~3 MB, so load it in the background once the launcher is up —
+   a chip tap then opens it at once instead of waiting on the download */
+window.addEventListener('load', function () { setTimeout(loadAgent, 1200); });
+function agentWaitArm() {
+  /* only a ready agent may be uncovered by the safety timeout: before 'ready' it still shows its
+     default view (My Projects), which used to flash between the spinner and the picked screen */
+  var layer = document.getElementById('agent-layer');
+  clearTimeout(agentWaitT);
+  if (agentReady) agentWaitT = setTimeout(function () { layer.classList.remove('wait'); }, 4000);   // an agent build that never answers
+}
 function openAgent(view, hand) {
   var layer = document.getElementById('agent-layer');
   agentView = view;
   if (hand) agentHand = hand;
-  if (!agentFrame) {
-    agentFrame = document.createElement('iframe');
-    agentFrame.title = 'AI Agent'; agentFrame.setAttribute('allow', 'autoplay; microphone');
-    agentFrame.src = AGENT_SRC;
-    layer.appendChild(agentFrame);
-  }
+  loadAgent();
   layer.classList.add('wait');                       // uncovered on the agent's 'shown'
-  clearTimeout(agentWaitT);
-  agentWaitT = setTimeout(function () { layer.classList.remove('wait'); }, 4000);   // an agent build that never answers
+  agentWaitArm();
   layer.classList.add('on'); layer.setAttribute('aria-hidden', 'false');
   var sw = document.getElementById('ab-switch'); if (sw) sw.style.display = 'none';   // launcher-only control
   agentSend();
@@ -1173,7 +1209,7 @@ function closeAgent() {
 }
 window.addEventListener('message', function (e) {
   if (!agentFrame || e.source !== agentFrame.contentWindow || !e.data) return;
-  if (e.data.ycv === 'ready') { agentReady = true; agentSend(); }
+  if (e.data.ycv === 'ready') { agentReady = true; if (agentView) agentWaitArm(); agentSend(); }
   if (e.data.ycv === 'home')  { closeAgent(); }
   if (e.data.ycv === 'shown') { clearTimeout(agentWaitT); document.getElementById('agent-layer').classList.remove('wait'); }
 });
@@ -1207,20 +1243,28 @@ var PICK_POOL = (function () {
     if (m.sec && out[4] && !out[4].sec) out[4].sec = m.sec;
     m.sec = null; out.splice(3, 1); out.push(m);
   }
-  return out;
+  /* Vita 2026-12-15: the same 15 portraits the AI Agent picker leads its Photos tab with */
+  var por = [];
+  for (var p = 1; p <= 15; p++) por.push({ id:'portrait-' + p, jpg:'assets/images/portrait/portrait-' + p + '.jpg',
+                                          mp4:null, d:null, t:'day', sec:null, rz:'1080 x 1920' });
+  if (out[0]) { por[0].sec = out[0].sec; out[0].sec = null; }
+  return por.concat(out);
 })();
 
-function openLauncherPicker(onAdd) {
+/* single: one photo only, a new pick swaps it. have: what is attached already — the picker opens
+   with it selected (Vita 2026-12-17), and onAdd gets the whole selection, not just the new picks */
+function openLauncherPicker(onAdd, tab, single, have) {
   var host = document.getElementById('agent-layer').parentNode;
-  var sel = [];
+  var sel = (have || []).map(function (it) { return PICK_POOL.indexOf(it); }).filter(function (i) { return i >= 0; });
+  var had = sel.length;
   var scrim = document.createElement('div'); scrim.className = 'lpick-scrim';
-  var sh = document.createElement('div'); sh.className = 'lpick'; sh.dataset.f = 'v';
+  var sh = document.createElement('div'); sh.className = 'lpick'; sh.dataset.f = tab || 'v';
 
   var cells = PICK_POOL.map(function (it, i) {
     /* the AI Agent picker hides its date headers, so this one carries none either */
     return '<button class="lgi' + (it.d ? ' vid' : '') + '" data-i="' + i + '" type="button">' +
              '<img src="' + it.jpg + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
-             '<span class="rz">' + (i % 7 === 3 ? '1920 x 1080' : '1080 x 1920') + '</span>' +
+             '<span class="rz">' + (it.rz || (i % 7 === 3 ? '1920 x 1080' : '1080 x 1920')) + '</span>' +
              (it.d ? '<span class="du">' + it.d + '</span>' : '') +
            '</button>';
   }).join('');
@@ -1229,13 +1273,14 @@ function openLauncherPicker(onAdd) {
     '<div class="lpk-hd"><button type="button" class="lpk-x" aria-label="Close">✕</button>' +
       '<span class="lpk-tab on">Recents</span><span class="lpk-tab">Project</span>' +
       '<span class="lpk-cam"><svg viewBox="0 0 24 24" fill="#03ADE2"><path d="M9.5 4h5l1.2 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4.3L9.5 4z"/><circle cx="12" cy="13" r="3.6" fill="#fff"/></svg></span></div>' +
-    '<div class="lpk-seg"><button type="button" class="on" data-f="v">Videos</button>' +
-      '<button type="button" data-f="p">Photos</button><button type="button" data-f="l">Live Photos</button></div>' +
+    '<div class="lpk-seg"><button type="button"' + (sh.dataset.f === 'v' ? ' class="on"' : '') + ' data-f="v">Videos</button>' +
+      '<button type="button"' + (sh.dataset.f === 'p' ? ' class="on"' : '') + ' data-f="p">Photos</button>' +
+      '<button type="button"' + (sh.dataset.f === 'l' ? ' class="on"' : '') + ' data-f="l">Live Photos</button></div>' +
     '<div class="lpk-up"><div><b>Remove time constraints</b><i>Upgrade for unlimited video length</i></div>' +
       '<button type="button">Upgrade</button></div>' +
     '<div class="lpk-grid">' + cells + '<div class="lpk-empty">No Live Photos</div></div>' +
     '<div class="lpk-sf"><div class="lpk-top"><div class="lpk-t"><b>Selected Items</b><i>0 item(s) selected</i></div>' +
-      '<button type="button" class="lpk-next" disabled>Next &gt;</button></div><div class="lpk-tray"></div></div>';
+      '<button type="button" class="lpk-next" disabled>Next<svg viewBox="0 0 8 13" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5"/></svg></button></div><div class="lpk-tray"></div></div>';
 
   var close = function () {
     sh.style.animation = 'lpickin .22s reverse both'; scrim.style.opacity = 0;
@@ -1246,7 +1291,7 @@ function openLauncherPicker(onAdd) {
 
   function sync() {
     lab.textContent = sel.length + ' item(s) selected';
-    next.disabled = !sel.length;
+    next.disabled = !sel.length && !had;   // everything deselected is a change too: Next clears the row
     tray.innerHTML = '';
     sel.forEach(function (i) {
       var w = document.createElement('span'); w.className = 'lpk-th';
@@ -1260,11 +1305,13 @@ function openLauncherPicker(onAdd) {
   }
   function toggle(i) {
     var k = sel.indexOf(i);
-    if (k >= 0) sel.splice(k, 1); else sel.push(i);
+    if (single) sel = [i]; else if (k >= 0) sel.splice(k, 1); else sel.push(i);
+    mark(); sync();
+  }
+  function mark() {
     Array.prototype.forEach.call(sh.querySelectorAll('.lgi'), function (b) {
       b.classList.toggle('on', sel.indexOf(+b.dataset.i) >= 0);
     });
-    sync();
   }
 
   sh.querySelector('.lpk-x').addEventListener('click', close);
@@ -1276,14 +1323,22 @@ function openLauncherPicker(onAdd) {
     });
   });
   Array.prototype.forEach.call(sh.querySelectorAll('.lgi'), function (b) {
-    b.addEventListener('click', function () { toggle(+b.dataset.i); });
+    b.addEventListener('click', function () {
+      toggle(+b.dataset.i);
+      /* Vita 2026-12-15: a one-photo tool has no Selected Items footer — the tap itself is the pick */
+      if (single && sel.length) { var it = PICK_POOL[sel[0]]; setTimeout(function () { close(); setTimeout(function () { onAdd([it]); }, 230); }, 120); }
+    });
   });
+  if (single) {
+    sh.querySelector('.lpk-sf').style.display = 'none';
+    ['v', 'l'].forEach(function (f) { sh.querySelector('.lpk-seg button[data-f="' + f + '"]').style.display = 'none'; });   // Photos only, as in the agent
+  }
   next.addEventListener('click', function () {
     var items = sel.map(function (i) { return PICK_POOL[i]; });
     close(); setTimeout(function () { onAdd(items); }, 230);
   });
 
-  host.appendChild(scrim); host.appendChild(sh); sync();
+  host.appendChild(scrim); host.appendChild(sh); mark(); sync();
 }
 
 /* ═══════════════ composer: C_1 ⇄ C_2 ═══════════════ */
@@ -1298,23 +1353,67 @@ function openLauncherPicker(onAdd) {
   var attachRow= document.getElementById('attach-row');
   var slash    = document.getElementById('slash');
   var PH_DEFAULT = prompt.getAttribute('placeholder');
+  /* Vita 2026-12-17: every topic has its own hint, one line each; nothing picked keeps the default */
+  var PH_TOPIC = { 'Auto Edit':'Upload clips and describe your idea',
+                   'Video Editing':'Describe how to edit your video',
+                   'AI Shorts':'Describe the scene you have in mind',
+                   'AI Creation':'Describe your idea and bring it to life',
+                   'Beauty':'Describe your look, from skin to hair',
+                   'Photo Editing':'Add a photo and tell me what to change' };
+  function topicHint() { return (picked && PH_TOPIC[picked.l]) || PH_DEFAULT; }
+  /* Vita 2026-12-17: these topics take one photo, tool picked or not — same as the agent's ＋ */
+  var PHOTO_TOPICS = ['AI Creation', 'Photo Editing'];
+  function photoOnly() { return !!(picked && PHOTO_TOPICS.indexOf(picked.l) >= 0); }
   var subPrompt  = '';      // the full sentence the picked sub-chip stands for
 
-  /* 'Kids & family' -> kids-family (Vita 2026-12-14: no leading "/", as in Figma's skill_chip) */
+  /* 'Kids & family' -> kids-family (shown in a chip, no leading /) */
   function slashOf(label) {
     return label.toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-')
                       .replace(/^-+|-+$/g, '');
   }
+  /* Vita 2026-12-15: AI Creation tools — picking one never opens the picker by itself; with a photo
+     tool ＋ opens it on Photos, the text tools take no media at all (no ＋) */
+  var AIC_TEXT = ['Text to Video', 'Text to Image'];
+  /* Vita 2026-12-15: the text tools have nothing to work from but words, so the field hints at a prompt */
+  var AIC_PH = { 'Text to Video':'Describe a video, e.g. a wizard in a dark cave',
+                 'Text to Image':'Describe an image, e.g. a surfer at sunset' };
+  /* Vita 2026-12-15: a text tool also types a starter prompt (typing effect), like the agent does once a photo is in;
+     the user can send it as is or write over it */
+  var AIC_DEF = { 'Text to Video':'An old wizard lights a glowing staff in a dark cave, slow push-in, cinematic light',
+                  'Text to Image':'A surfer riding a big wave at sunset, golden light and spray in the air' };
+  var autoTxt = '', autoTok = 0;
+  function isAuto() { return !prompt.value || (autoTxt && autoTxt.indexOf(prompt.value) === 0); }
+  function typeAuto(txt) {
+    var my = ++autoTok, i = 0; autoTxt = txt; prompt.value = '';
+    (function step() {
+      if (my !== autoTok) return;
+      i = Math.min(txt.length, i + 2); prompt.value = txt.slice(0, i); prompt.dispatchEvent(new Event('input'));
+      if (i < txt.length) setTimeout(step, 22);
+    })();
+  }
+  function clearAuto() { autoTok++; if (autoTxt && isAuto()) { prompt.value = ''; prompt.dispatchEvent(new Event('input')); } autoTxt = ''; }
+  function aicTool(list) { return !!(picked && picked.l === 'AI Creation' && pickedSub && list.indexOf(pickedSub) >= 0); }
+  /* the textarea grows to its text; with a token the row scrolls (see .has-slash), without one it stops at 72 */
+  function fitPrompt() {
+    var tok = prompt.parentElement.classList.contains('has-slash');
+    prompt.style.height = '20px';
+    prompt.style.height = (tok ? prompt.scrollHeight : Math.min(prompt.scrollHeight, 72)) + 'px';
+  }
   function setSlash(label, text) {
+    prompt.setAttribute('aria-label', topicHint());
+    addBtn.setAttribute('aria-label', photoOnly() ? 'Add photo' : 'Add photo or video');
+    addBtn.style.display = (label && aicTool(AIC_TEXT)) ? 'none' : '';
+    attachRow.style.display = (label && aicTool(AIC_TEXT)) ? 'none' : '';   // a photo stays put but is hidden, as in the agent
     // with a token in front the field shows no hint at all — typing after it is optional
-    if (label) { slash.innerHTML = ''; var nm = document.createElement('span'); nm.textContent = slashOf(label);
-                 var sx = document.createElement('button'); sx.type = 'button'; sx.className = 'sx'; sx.setAttribute('aria-label', 'Remove ' + label);
-                 sx.innerHTML = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';
-                 sx.addEventListener('click', function (e) { e.stopPropagation(); clearToken(); prompt.focus(); });
-                 slash.appendChild(nm); slash.appendChild(sx); slash.hidden = false;
-                 subPrompt = text; prompt.placeholder = ''; }
-    else       { slash.textContent = ''; slash.hidden = true;
-                 subPrompt = ''; prompt.placeholder = PH_DEFAULT; }
+    var st = document.getElementById('slash-t');
+    slash.parentElement.classList.toggle('has-slash', !!label);
+    if (label) { st.textContent = slashOf(label); slash.hidden = false; prompt.style.textIndent = (slash.offsetWidth + 4) + 'px';
+                 document.getElementById('slash-x').setAttribute('aria-label', 'Remove ' + slashOf(label));
+                 subPrompt = text; prompt.placeholder = AIC_PH[label] && aicTool(AIC_TEXT) ? AIC_PH[label] : '';
+                 fitPrompt(); }   // the hint may need two lines
+    else       { st.textContent = ''; slash.hidden = true; prompt.style.textIndent = '';
+                 subPrompt = ''; prompt.placeholder = topicHint();
+                 fitPrompt(); slash.parentElement.scrollTop = 0; }
   }
   var picked   = null;    // topic object, or null = C_1
   var pickedSub= null;
@@ -1330,9 +1429,8 @@ function openLauncherPicker(onAdd) {
   window.addEventListener('resize', syncChipFades);
 
   function syncSend() {
-    // a picked token is enough to send, with or without extra typing; media alone is not —
-    // the agent has nothing to act on until a skill is picked or a prompt is written
-    send.classList.toggle('on', prompt.value.trim().length > 0 || !slash.hidden);
+    // Vita 2026-12-16: nothing has to be picked — attached media or a prompt is enough (a picked token still is too)
+    send.classList.toggle('on', prompt.value.trim().length > 0 || attachN > 0 || !slash.hidden);
   }
 
   function chip(label, cls, onTap, withX) {
@@ -1347,15 +1445,38 @@ function openLauncherPicker(onAdd) {
      already carries. Whatever sits before it keeps showing on the left and the mask fades
      it out as it slides under the pinned pill. */
   var GUTTER_R = 16;
+  /* the phone frame is scaled to the screen: rects are screen px, scroll and translate are layout px */
+  function frameScale() { return chips.offsetWidth ? chips.getBoundingClientRect().width / chips.offsetWidth : 1; }
+  /* Vita 2026-12-17: 200 ms, one move. The browser's own smooth scroll has no duration to set.
+     The checks ease in and out meanwhile, so aim for where the pill ends up, also when tapping fast. */
+  var SCROLL_MS = 200, scrollRaf = 0;
+  function stopChipScroll() { cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
+  function checkLeft(c) {                                    // width this pill has still to gain (+) or lose (-): check 10 + gap 4
+    var a = getComputedStyle(c, '::after');
+    return (c.classList.contains('sub-on') ? 14 : 0) - (parseFloat(a.width) + parseFloat(a.marginLeft) + 4 || 0);
+  }
   function scrollChipLeft(el) {
-    var want = scroller.scrollLeft + (el.getBoundingClientRect().right - scroller.getBoundingClientRect().right) + GUTTER_R;
-    var max  = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    stopChipScroll();
+    var grow = 0, more = 0, past = false;                    // grow: up to el's right edge; more: the whole row
+    Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) {
+      var d = checkLeft(c); more += d; if (!past) grow += d; if (c === el) past = true;
+    });
+    var from = scroller.scrollLeft;
+    var want = from + (el.getBoundingClientRect().right - scroller.getBoundingClientRect().right) / frameScale() + GUTTER_R + grow;
+    var max  = Math.max(0, scroller.scrollWidth - scroller.clientWidth + more);
     want = Math.min(Math.max(0, want), max);
-    if (Math.abs(scroller.scrollLeft - want) < 1) return false;
-    if (scroller.scrollTo) scroller.scrollTo({ left: want, behavior: 'smooth' });
-    else scroller.scrollLeft = want;
+    if (Math.abs(from - want) < 1) return false;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { scroller.scrollLeft = want; return true; }
+    var t0 = null;
+    scrollRaf = requestAnimationFrame(function step(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / SCROLL_MS);
+      scroller.scrollLeft = from + (want - from) * (1 - Math.pow(1 - k, 3));
+      scrollRaf = k < 1 ? requestAnimationFrame(step) : 0;
+    });
     return true;
   }
+  ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { scroller.addEventListener(ev, stopChipScroll, { passive:true }); });   // a finger on the row takes over
 
   /* Rebuild on a topic change, then FLIP: the pill that was tapped slides from where it was
      to where it now lives, instead of jumping. One single move — no pre-scroll, or the pill
@@ -1413,21 +1534,34 @@ function openLauncherPicker(onAdd) {
     resetPromptHeight();
     var from = anchorEl ? anchorEl.getBoundingClientRect().left : null;
     var a = anchorEl ? getComputedStyle(anchorEl) : null;
-    var was = a ? { bg:a.backgroundColor, fg:a.color } : null;
+    var fs = frameScale();
+    var was = a ? { bg:a.backgroundColor, fg:a.color, sh:a.boxShadow, w:anchorEl.getBoundingClientRect().width / fs } : null;
     if (!closing) openScroll = scroller.scrollLeft;          // where the list stood when it was left
+    stopChipScroll();
     row.innerHTML = ''; pin.innerHTML = ''; scroller.scrollLeft = 0;
     build();
     if (closing) { scroller.scrollLeft = openScroll; syncChipFades(); }   // every pill back in its place
     var target = findTarget();
     if (!target || !target.animate) return;
-    var d = (from == null) ? 0 : from - target.getBoundingClientRect().left;
+    var d = (from == null) ? 0 : (from - target.getBoundingClientRect().left) / fs;
     var b = getComputedStyle(target);
     var k0 = { transform:'translateX(' + d + 'px)' }, k1 = { transform:'translateX(0)' };
-    if (was) { k0.backgroundColor = was.bg; k0.color = was.fg; k1.backgroundColor = b.backgroundColor; k1.color = b.color; }
+    if (was) { k0.backgroundColor = was.bg; k0.color = was.fg; k1.backgroundColor = b.backgroundColor; k1.color = b.color;
+      /* Vita 2026-12-17: the pill eases between its two widths (with / without ✕) instead of snapping;
+         the margin makes up the difference, so its neighbours stay put meanwhile */
+      var w1 = target.getBoundingClientRect().width / fs;
+      k0.width = was.w + 'px'; k1.width = w1 + 'px'; k0.marginRight = (w1 - was.w) + 'px'; k1.marginRight = '0px';
+      k0.boxShadow = was.sh; k1.boxShadow = b.boxShadow; }
     var MOVE = moveMs(d), SUB_DELAY = Math.round(MOVE / 2);
     target.style.position = 'relative'; target.style.zIndex = '3';       // rides over its neighbours
+    target.style.overflow = 'hidden';
+    var gone = null;
+    if (closing) {                                                         // the ✕ fades out on the way home
+      gone = document.createElement('span'); gone.className = 'x'; gone.textContent = '✕'; target.appendChild(gone);
+      gone.animate([{ opacity:.9 }, { opacity:0 }], { duration:MOVE, easing:'linear', fill:'forwards' });
+    }
     target.animate([k0, k1], { duration:MOVE, easing:EASE }).onfinish = function () {
-      target.style.position = ''; target.style.zIndex = '';
+      target.style.position = ''; target.style.zIndex = ''; target.style.overflow = ''; if (gone) gone.remove();
     };
     if (!closing) {
       var x = target.querySelector('.x');
@@ -1445,7 +1579,7 @@ function openLauncherPicker(onAdd) {
   function topicChip(t) {
     var b = chip(t.l, '', function () {
       /* no pre-scroll: the FLIP below carries the pill straight to the pinned slot */
-      rebuild(b, function () { picked = t; pickedSub = null; prompt.value = ''; setSlash(null); syncSend(); paint(); },
+      rebuild(b, function () { picked = t; pickedSub = null; autoTok++; autoTxt = ''; prompt.value = ''; keepPhoto(); setSlash(null); syncSend(); paint(); },
               function () { return pin.firstChild; });
     });
     b.dataset.topic = t.l;
@@ -1454,11 +1588,12 @@ function openLauncherPicker(onAdd) {
 
   function paint() {
     chips.classList.toggle('has-pin', !!picked);
-    if (!picked) { TOPICS.forEach(function (t) { row.appendChild(topicChip(t)); }); return; }
+    /* Vita 2026-12-14: AI MV is hidden from the composer's options for now (its entry stays in TOPICS) */
+    if (!picked) { TOPICS.forEach(function (t) { if (t.l !== 'AI MV') row.appendChild(topicChip(t)); }); return; }
 
     var was = picked.l;
     var on = chip(picked.l, 'topic-on', function () {
-      rebuild(on, function () { picked = null; pickedSub = null; prompt.value = ''; setSlash(null); syncSend(); paint(); },
+      rebuild(on, function () { picked = null; pickedSub = null; autoTok++; autoTxt = ''; prompt.value = ''; setSlash(null); syncSend(); paint(); },
               function () { return row.querySelector('[data-topic="' + was + '"]'); });
     }, true);
     pin.appendChild(on);                                  // pinned: never scrolls
@@ -1466,16 +1601,20 @@ function openLauncherPicker(onAdd) {
     picked.subs.forEach(function (pair) {
       var label = pair[0], text = pair[1];
       var b = chip(label, 'sub' + (pickedSub === label ? ' sub-on' : ''), function () {
+        /* Vita 2026-12-15: AI Creation tools no longer jump straight to the agent's picker — like every
+           other sub-chip they become the /token here; Send opens the agent's start screen on that tool */
         // sub-chips only toggle a class — no rebuild
         pickedSub = (pickedSub === label) ? null : label;
         Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) { c.classList.remove('sub-on'); });
-        if (pickedSub) { b.classList.add('sub-on'); scrollChipLeft(b); }   // glide into the first slot
+        stopChipScroll();
+        if (pickedSub) { b.classList.add('sub-on'); scrollChipLeft(b); }
         // the chip becomes a /slash token; the textarea stays empty for the user to type into
         chipFill = true;
         setSlash(pickedSub ? label : null, text);
-        prompt.value = '';
+        autoTok++; prompt.value = ''; autoTxt = '';
         prompt.dispatchEvent(new Event('input'));
         chipFill = false;
+        if (pickedSub && aicTool(AIC_TEXT) && AIC_DEF[label]) typeAuto(AIC_DEF[label]);
       });
       row.appendChild(b);
     });
@@ -1489,6 +1628,46 @@ function openLauncherPicker(onAdd) {
 
   /* ＋ opens the picker; the thumbnails only appear once something is chosen there */
   var attachItems = [];          // what the picker handed over, in order, for the chat
+  /* the fades show only on a side that has more to scroll to */
+  function syncAttachFades() {
+    var max = attachRow.scrollWidth - attachRow.clientWidth;
+    attachRow.classList.toggle('fade-l', attachRow.scrollLeft > 1);
+    attachRow.classList.toggle('fade-r', max > 1 && attachRow.scrollLeft < max - 1);
+  }
+  attachRow.addEventListener('scroll', syncAttachFades, { passive:true });
+  /* Vita 2026-12-15: the row ends partway into a clip, so the cut-off one shows it scrolls */
+  var ATT_STEP = 44, ATT_PEEK = 36;   // a 40px chip + the 4px gap; how much of the next one shows
+  function sizeAttach() {
+    attachRow.style.maxWidth = '';
+    var w = attachRow.clientWidth;
+    if (attachRow.scrollWidth - w > 1) {
+      var k = Math.max(1, Math.floor((w - ATT_PEEK) / ATT_STEP));
+      attachRow.style.maxWidth = (k * ATT_STEP + ATT_PEEK) + 'px';
+    }
+    syncAttachFades();
+  }
+  window.addEventListener('resize', sizeAttach);
+  /* a mouse drags the row (a finger already scrolls it); the wheel scrolls it sideways */
+  var drag = null;
+  attachRow.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x:e.clientX, s:attachRow.scrollLeft, moved:false, id:e.pointerId };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 4) { drag.moved = true; attachRow.classList.add('drag'); }
+    if (drag.moved) { attachRow.scrollLeft = drag.s - dx; e.preventDefault(); }
+  });
+  window.addEventListener('pointerup', function () {
+    if (!drag) return;
+    var moved = drag.moved; drag = null; attachRow.classList.remove('drag');
+    if (moved) attachRow.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); }, { capture:true, once:true });   // a drag is not a tap on ✕
+  });
+  attachRow.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || attachRow.scrollWidth <= attachRow.clientWidth) return;
+    attachRow.scrollLeft += e.deltaY; e.preventDefault();
+  }, { passive:false });
   function addAttach(item) {
     attachN++; attachItems.push(item);
     var wrap = document.createElement('span'); wrap.className = 'attach';
@@ -1504,34 +1683,61 @@ function openLauncherPicker(onAdd) {
     x.addEventListener('click', function (e) {
       e.stopPropagation(); wrap.remove(); attachN--;
       var k = attachItems.indexOf(item); if (k >= 0) attachItems.splice(k, 1);
-      attachRow.classList.toggle('on', attachN > 0); syncSend();
+      attachRow.classList.toggle('on', attachN > 0); syncSend(); sizeAttach();
     });
     wrap.appendChild(x);
     attachRow.appendChild(wrap);
     attachRow.classList.add('on');
+    attachRow.scrollLeft = 0;   // start at the first clip; the last one in view is cut, so the row reads as scrollable
+    sizeAttach();
     syncSend();
   }
+  /* opening a one-photo topic with media already attached: keep its first photo, drop the rest */
+  function keepPhoto() {
+    if (!photoOnly() || !attachN) return;
+    var ph = attachItems.filter(function (it) { return !it.d; })[0];
+    setAttach(ph ? [ph] : []);
+  }
+  function setAttach(items) {
+    attachRow.innerHTML = ''; attachN = 0; attachItems = []; attachRow.classList.remove('on');
+    items.forEach(addAttach); syncSend();
+  }
   addBtn.addEventListener('click', function () {
-    openLauncherPicker(function (items) { items.forEach(addAttach); });
+    /* Vita 2026-12-15: one photo exactly — the picker allows one, and picking again replaces the
+       attached one. 2026-12-17: for all of AI Creation and Photo Editing, not just the photo tools */
+    if (photoOnly()) {
+      openLauncherPicker(function (items) {
+        if (items.length) setAttach([items[0]]);
+      }, 'p', true, attachItems);
+      return;
+    }
+    /* opens on the tab that shows what is attached: Photos when it is photos only */
+    var pics = attachN > 0 && attachItems.every(function (it) { return !it.d; });
+    openLauncherPicker(setAttach, pics ? 'p' : 'v', false, attachItems);
   });
 
-  /* the token's ✕, or Backspace with nothing typed, removes it — the way a real command chip behaves */
-  function clearToken() {
+  /* Backspace with nothing typed, or the chip's ✕, removes the token */
+  function dropSlash() {
+    clearAuto();   // the starter prompt goes with its tool
     pickedSub = null;
     Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) { c.classList.remove('sub-on'); });
     setSlash(null); syncSend();
   }
   prompt.addEventListener('keydown', function (e) {
+    if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') autoTok++;   // the user takes over: stop typing ours
     if (e.key !== 'Backspace' || slash.hidden || prompt.value !== '') return;
-    e.preventDefault();
-    clearToken();
+    e.preventDefault(); dropSlash();
+  });
+  document.getElementById('slash-x').addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation(); dropSlash(); prompt.focus();
   });
 
   var chipFill = false;          // true while a sub-chip is writing into the prompt
   prompt.addEventListener('input', function () {
     if (!chipFill) {
-      prompt.style.height = '20px';
-      prompt.style.height = Math.min(prompt.scrollHeight, 72) + 'px';
+      fitPrompt();
+      var tr = prompt.parentElement;
+      if (tr.classList.contains('has-slash') && prompt.selectionEnd === prompt.value.length) tr.scrollTop = tr.scrollHeight;   // keep the caret line in view
     }
     syncSend();
   });
@@ -1550,13 +1756,19 @@ function openLauncherPicker(onAdd) {
                  /* the sentence the picked chip stands for, so the chat can show it as /command again */
                  sub: subPrompt || null,
                  /* the exact stills the user picked, as the iframe will see them */
-                 atts: attachItems.map(function (it) { return { src: '../' + it.jpg, d: it.d || null }; }) };
+                 atts: attachItems.map(function (it) { return { src: '../' + it.jpg, d: it.d || null, id: it.id, t: it.t }; }) };
+    /* an AI Creation tool lands on the agent's own start screen for it, with the photo and words given here */
+    if (hand.goal === 'AI Creation' && AIC_START.indexOf(hand.quick) >= 0) { hand.start = true; hand.text = typed; }
     openAgent('agent', hand);
-    setTimeout(function () {                      // leave the launcher composer clean behind the overlay
-      prompt.value = ''; setSlash(null); prompt.dispatchEvent(new Event('input'));
-      attachRow.innerHTML = ''; attachRow.classList.remove('on'); attachN = 0; attachItems = []; syncSend();
-    }, 260);
+    setTimeout(clearComposer, 260);               // leave the launcher composer clean behind the overlay
   });
+  function clearComposer() {
+    autoTok++; autoTxt = '';
+    pickedSub = null; Array.prototype.forEach.call(row.querySelectorAll('.chip.sub'), function (c) { c.classList.remove('sub-on'); });
+    prompt.value = ''; setSlash(null); prompt.dispatchEvent(new Event('input'));
+    attachRow.innerHTML = ''; attachRow.classList.remove('on'); attachN = 0; attachItems = []; syncSend();
+  }
+  var AIC_START = ['Image to Video', 'Image to Image', 'Motion Swap', 'Text to Video', 'Text to Image'];   // the tools the agent runs end to end
 
   render();
   syncSend();
