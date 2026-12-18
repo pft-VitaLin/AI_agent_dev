@@ -264,9 +264,10 @@ button, input, textarea { font-family:inherit; letter-spacing:inherit; }
 /* Vita 2026-12-17: no press scale here — the pill popped back to full size as it changed state */
 /* C_2 selected topic. Vita 2026-12-17: the two selected looks are swapped — the topic is now the
    white pill with the #28b1de stroke and label. Later that day (option C): a stronger highlight, 2px stroke plus a 3px
-   soft blue halo. Same 0/10 padding and 500 weight as the default pill, so the label does not shift. Inset ring so it keeps its 25px box. */
+   soft blue halo. Same 0/10 padding and 500 weight as the default pill, so the label does not shift. Inset ring so it keeps its 25px box.
+   Vita 2026-12-18: the stroke is 1.5px (was 2px); the halo stays. */
 .chip.topic-on { background:var(--card); color:var(--accent-2);
-                 box-shadow:inset 0 0 0 2px var(--accent-2), 0 0 0 3px rgba(40,177,222,.25), 0 1px 3px rgba(33,33,39,.08); }
+                 box-shadow:inset 0 0 0 1.5px var(--accent-2), 0 0 0 3px rgba(40,177,222,.25), 0 1px 3px rgba(33,33,39,.08); }
 /* C_2 sub-chip: white fill + 1px stroke. INSET so the stroke sits inside the 25x pill,
    the way Figma measures it — an outer ring would make every pill 2px wider. */
 .chip.sub      { box-shadow:inset 0 0 0 1px rgba(0,0,0,.12), 0 0 4px rgba(33,33,39,0), 0 1px 3px rgba(33,33,39,.08); }
@@ -1149,7 +1150,7 @@ var AUTO_CLIP = LAUNCH + 'feature_intro_autoclip_travel_memo_480x640_1500kb.mp4'
 /* The iframe is versioned by the launcher's own URL: open the launcher with ?v=anything and
    the agent reloads with it. With no ?v, the build stamp below is used — bump it on release.
    ?fresh=1 adds a timestamp, for when the browser is holding on to an old copy. */
-var AGENT_BUILD = '20261217j';
+var AGENT_BUILD = '20261218a';
 var AGENT_SRC = 'ycv-ai-agent-prototype-main/index.html?embed=1&v='
               + ((location.search.match(/[?&]v=([^&]+)/) || [])[1]
                  /* opened from disk the browser keeps its own copy of the iframe, and a

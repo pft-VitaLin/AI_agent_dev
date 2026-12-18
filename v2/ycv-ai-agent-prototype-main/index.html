@@ -394,12 +394,14 @@ input,textarea{font:inherit;color:inherit;border:0;outline:0;background:transpar
 #device .opt:not(.ms) > .k:not(.radio),#device .opt.pri:not(.ms) > .k:not(.radio){background:rgba(33,33,39,.3);color:#fff;border:0}
 </style>
 <style id="choiceTray">
-/* Vita 2026-12-17: single / multi select follow Figma 2564:70696. The framed card: 16 in from the sides, white with
-   a 4% blue wash, 1.5px #EBEBEC 70% edge, r16, soft blue shadow, 6 between blocks. Options are flat rows that touch
-   (41.6 each, p 8, gap 8) with a .6px #49C6EF 20% rule between them; 14 radio or checkbox, 11/500 label, 9 subline.
-   A picked row takes 10% blue (m-blue-alpha-10; Vita 2026-12-17, was 30%, then 20%), r8, no rule. The ratio grid and the i2v switch row keep their own look. */
-#device #vChat #panel .choose{gap:calc(var(--f)*6);border-color:rgba(235,235,236,.7);background:linear-gradient(rgba(73,198,239,.04),rgba(73,198,239,.04)),#fff;box-shadow:0 calc(var(--f)*4) calc(var(--f)*14) rgba(27,173,226,.12)}
-#device #vChat #panel .choose .grab i{width:calc(var(--f)*32);height:calc(var(--f)*3);background:rgba(33,33,39,.2)}
+/* Vita 2026-12-18: single / multi select follow Figma 2564:71128. The framed card: 16 in from the sides, white with
+   a 4% blue wash, .6px #49C6EF 20% edge (m-blue-alpha-20), r16, soft blue shadow, 6 between blocks; the grabber is
+   32x3 #49C6EF 30%. Options are flat rows at 80% opacity that touch (41.6 each, p 8, gap 8) with a .6px #49C6EF 20%
+   rule between them; 14 radio or checkbox, 11/500 label, 9 subline. A picked row only fills its radio or checkbox:
+   no blue wash (Vita 2026-12-18, was 10%), it keeps its rule. Skip is an outline button (.6px #49C6EF, #28B1DE text);
+   Next stays filled. The ratio grid and the i2v switch row keep their own look. */
+#device #vChat #panel .choose{gap:calc(var(--f)*6);border:max(.5px,calc(var(--f)*.6)) solid rgba(73,198,239,.2);background:linear-gradient(rgba(73,198,239,.04),rgba(73,198,239,.04)),#fff;box-shadow:0 calc(var(--f)*4) calc(var(--f)*14) rgba(27,173,226,.12)}
+#device #vChat #panel .choose .grab i{width:calc(var(--f)*32);height:calc(var(--f)*3);background:rgba(73,198,239,.3)}
 #device #vChat #panel .choose > .t{font-size:calc(var(--f)*12);font-weight:500}
 #device #vChat #panel .choose > .opt.arow{margin:0;box-sizing:border-box;min-height:calc(var(--f)*44);padding:calc(var(--f)*8) calc(var(--f)*10);
   border:.6px solid rgba(235,235,235,.7);border-radius:calc(var(--f)*8);background:#fff}
@@ -407,8 +409,7 @@ input,textarea{font:inherit;color:inherit;border:0;outline:0;background:transpar
   border:0;border-radius:0;background:linear-gradient(rgba(73,198,239,.2),rgba(73,198,239,.2)) bottom/100% max(.5px,calc(var(--f)*.6)) no-repeat}
 #device #vChat #panel .choose > .opt:not(.arow) + .opt:not(.arow){margin-top:calc(var(--f)*-6)}
 #device #vChat #panel .choose > .opt:not(.arow):not(:has(+ .opt)){background:none}
-#device #vChat #panel .choose > .opt:not(.arow).on,#device #vChat #panel .choose > .opt:not(.arow).ms.pick{
-  border:solid transparent;border-width:1px 0;border-radius:calc(var(--f)*8);padding-top:calc(var(--f)*8 - 1px);padding-bottom:calc(var(--f)*8 - 1px);background:rgba(73,198,239,.1) padding-box}   /* 2px between picked neighbours, so they read as separate rows */
+#device #vChat #panel .choose > .opt:not(.arow){opacity:.8}
 #device #vChat #panel .choose > .opt:not(.arow) .a{font-size:calc(var(--f)*11);line-height:calc(var(--f)*13);font-weight:500}
 #device #vChat #panel .choose > .opt:not(.arow) .b{font-size:calc(var(--f)*9);line-height:calc(var(--f)*11)}
 #device #vChat #panel .choose > .mrow:not(.on) .bar{background:none}   /* the progress line only shows while a preview plays, so it does not double the rule */
@@ -422,6 +423,9 @@ input,textarea{font:inherit;color:inherit;border:0;outline:0;background:transpar
 #device #vChat #panel .choose.single .own:has(input:not(:placeholder-shown)) .osend{display:flex}
 #device #vChat #panel .choose.single .own:has(input:not(:placeholder-shown)) .mic{display:none}
 #device #vChat #panel .choose > .cwrap .cbtn{padding:calc(var(--f)*6) calc(var(--f)*12);line-height:calc(var(--f)*14)}
+/* Skip (nothing picked, nothing typed) is the outline button of Figma 2564:70929 */
+#device #vChat #panel .choose:has(> .opt.ms):not(:has(> .opt.pick)):not(:has(.own input:not(:placeholder-shown))) > .cwrap .cbtn{
+  background:linear-gradient(rgba(73,198,239,.04),rgba(73,198,239,.04)),#fff;color:#28B1DE;box-shadow:inset 0 0 0 max(.5px,calc(var(--f)*.6)) #49C6EF}
 /* the field in use — focused, or holding typed words — takes the 1.5px #28B1DE edge (Figma 113, 116);
    the extra width is an inner shadow so nothing moves */
 #device #vChat #panel .choose .own{cursor:text}
@@ -3247,6 +3251,10 @@ body,#device{touch-action:manipulation}
 #vChat .bigc,#vChat .pill{animation:inBreath 6s ease-in-out infinite}
 #vChat .dock.card-on .pill:not(:focus-within){animation:none}
 @media (prefers-reduced-motion:reduce){#vChat .bigc,#vChat .pill{animation:none}}
+
+/* Vita 2026-12-17: text that is still in progress (Thinking, Analyzing..., Making your video…) sweeps in
+   ycv/dark-blue #28B1DE instead of grey; the light band is the same blue at 35%. Finished lines stay grey. */
+.shim{background-image:linear-gradient(90deg,#28B1DE 0%,rgba(40,177,222,.35) 50%,#28B1DE 100%)}
 </style>
 <script>
 /* Added when this prototype was linked to ../ycv-launcher-prototype.html.
