@@ -832,10 +832,12 @@ var TOPICS = [
       ['Long Video to Clips',  'Cut my long video into short clips'],
       ['AI Video Editor',      'Edit my video with AI'],          /* Vita 2026-12-17 */
       ['AI Color',             'Give my video a new color look'],
+      /* Vita 2026-12-18: Video Repair, Remove BG and Mosaic Blur join the list (the same as the agent's VTOOLS) */
+      ['Video Repair',         'Repair my old, blurry video'],
+      ['Remove BG',            'Remove the background from my video'],
+      ['Mosaic Blur',          'Blur out the faces and plates in my video'],
       /* the launcher's own Video Editing features, names unchanged (Vita 2026-12-10).
          Hidden for now (Vita 2026-12-10: 先 hide) — move them out of this comment to show them again.
-      ["Mosaic Blur", "Blur out the faces and plates in my video"],
-      ["Remove BG", "Remove the background from my video"],
       ["Stabilize", "Stabilize my shaky video"],
       ["Frame Interpolation", "Make my video smoother with frame interpolation"],
       ["Speed", "Speed up the slow parts of my video"],
@@ -865,7 +867,9 @@ var TOPICS = [
       ['Image to Image',  'Make a new image from this photo in a watercolor style'],
       ['Motion Swap',     'Make me do the moves from this dance video'],
       ['Text to Video',   'Make a cinematic video of an old wizard in a dark cave'],
-      ['Text to Image',   'Create an image of a surfer riding a wave at sunset']   /* Vita 2026-12-15: Restyle Video removed */
+      ['Text to Image',   'Create an image of a surfer riding a wave at sunset'],   /* Vita 2026-12-15: Restyle Video removed */
+      ['Face Swap',       'Swap my face into this video'],   /* Vita 2026-12-18: + Face Swap, AI Animation (the same as the agent's QUICK['AI Creation']) */
+      ['AI Animation',    'Turn my video into an anime-style animation']
     ] },
   /* Vita 2026-12-17: the same seven as the agent's Beauty page (its QUICK['Beauty'] / quickPrompt); change both together */
   { l:'Beauty', subs:[
@@ -1150,7 +1154,7 @@ var AUTO_CLIP = LAUNCH + 'feature_intro_autoclip_travel_memo_480x640_1500kb.mp4'
 /* The iframe is versioned by the launcher's own URL: open the launcher with ?v=anything and
    the agent reloads with it. With no ?v, the build stamp below is used — bump it on release.
    ?fresh=1 adds a timestamp, for when the browser is holding on to an old copy. */
-var AGENT_BUILD = '20261218a';
+var AGENT_BUILD = '20261218i';
 var AGENT_SRC = 'ycv-ai-agent-prototype-main/index.html?embed=1&v='
               + ((location.search.match(/[?&]v=([^&]+)/) || [])[1]
                  /* opened from disk the browser keeps its own copy of the iframe, and a

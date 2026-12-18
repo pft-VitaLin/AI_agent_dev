@@ -409,7 +409,7 @@ input,textarea{font:inherit;color:inherit;border:0;outline:0;background:transpar
   border:0;border-radius:0;background:linear-gradient(rgba(73,198,239,.2),rgba(73,198,239,.2)) bottom/100% max(.5px,calc(var(--f)*.6)) no-repeat}
 #device #vChat #panel .choose > .opt:not(.arow) + .opt:not(.arow){margin-top:calc(var(--f)*-6)}
 #device #vChat #panel .choose > .opt:not(.arow):not(:has(+ .opt)){background:none}
-#device #vChat #panel .choose > .opt:not(.arow){opacity:.8}
+/* Vita 2026-12-18: option rows at full opacity (was 80%, dropped in Figma 2564:71128 too) — the 80% greyed out the #212127 labels */
 #device #vChat #panel .choose > .opt:not(.arow) .a{font-size:calc(var(--f)*11);line-height:calc(var(--f)*13);font-weight:500}
 #device #vChat #panel .choose > .opt:not(.arow) .b{font-size:calc(var(--f)*9);line-height:calc(var(--f)*11)}
 #device #vChat #panel .choose > .mrow:not(.on) .bar{background:none}   /* the progress line only shows while a preview plays, so it does not double the rule */
@@ -528,17 +528,19 @@ const VTICON = {'Video Enhance':'pe-icenhance','Object Removal':'pe-icremove','L
   const f = ({'Face Smoother':'smoother','Eye Bag Removal':'smoother','AI Repair':'restore-old-photo'})[l] || l.toLowerCase().replace(' & ','-').replace(/ /g,'-');
   window.IMG['tool-'+f] = AGI + 'tool-' + f + '.png'; VTICON[l] = 'tool-'+f; });
 VTICON['Object Removal@pe'] = 'tool-object-removal';
+['face-swap','video-repair'].forEach(f => { window.IMG['tool-'+f] = AGI + 'tool-' + f + '.png'; });   // Vita 2026-12-18: Figma Icon_face_swap / library btn_ycv_lobby_repair (dark, no tile)
+VTICON['Face Swap'] = 'tool-face-swap'; VTICON['Video Repair'] = 'tool-video-repair';
 window.IMG['tool-ai-animation'] = AGI + 'tool-ai-animation.svg';
 ['retouch','makeup','looks','face-reshape','body-reshape','ai-video-editor','ai-color'].forEach(f => { window.IMG['tool-'+f] = AGI + 'tool-' + f + '.svg'; });   // Figma Icon_retouch / Icon_makeup / Icon_looks
 VTICON['Face Retouch'] = 'tool-retouch'; VTICON['Face Reshape'] = 'tool-face-reshape'; VTICON['Body Reshape'] = 'tool-body-reshape'; VTICON['AI Video Editor'] = 'tool-ai-video-editor'; VTICON['AI Color'] = 'tool-ai-color';   // Vita 2026-12-17: the two reshape icons are the launcher tiles' own
  VTICON['Makeup'] = 'tool-makeup'; VTICON['Looks'] = 'tool-looks';   // Vita 2026-12-14: Figma Icon_ai_animation (Launcher_see_all 2135:193481)
-const VTOOLS = [['Video Enhance','1612677558337-83d8d4054860'],['Object Removal','1600298882438-de4298571be4'],['Lighting','1619896849560-f92c4330f1a6'],['Video Denoise','0182413178c72c4f98a4fe501ba1075b'],['Video Expansion','b33857bbd2e2004ee9d442e0f21adf3e'],['Long Video to Clips','1628501899963-43bb8e2423e1'],['AI Video Editor','1612677558337-83d8d4054860'],['AI Color','1619896849560-f92c4330f1a6']];   // Video Editing › tools
+const VTOOLS = [['Video Enhance','1612677558337-83d8d4054860'],['Object Removal','1600298882438-de4298571be4'],['Lighting','1619896849560-f92c4330f1a6'],['Video Denoise','0182413178c72c4f98a4fe501ba1075b'],['Video Expansion','b33857bbd2e2004ee9d442e0f21adf3e'],['Long Video to Clips','1628501899963-43bb8e2423e1'],['AI Video Editor','1612677558337-83d8d4054860'],['AI Color','1619896849560-f92c4330f1a6'],['Video Repair','tool-video-repair'],['Remove BG','tool-remove-bg'],['Mosaic Blur','tool-mosaic-blur']];   // Video Editing › tools   // Vita 2026-12-18: + Video Repair, Remove BG, Mosaic Blur (same list as the launcher)
 // Vita 2026-12-10: the launcher's Video Editing features join the tools, names unchanged.
 // Hidden for now (Vita: "Long Video to Clips 以下的先 hide") — set VE_EXTRA_ON = true to show them again.
 const VE_EXTRA_ON = false;
 if (VE_EXTRA_ON) VTOOLS.push(...['Mosaic Blur','Remove BG','Stabilize','Frame Interpolation','Speed','Reverse','Crop & Rotate','Filters','Effects','Stickers','Text','Adjust'].map(l => [l, 'tool-' + l.toLowerCase().replace(' & ','-').replace(/ /g,'-')]));
 QUICK['Beauty'] = [['Face Retouch','1765607476376-9574ea76b2ee'],['Face Reshape','1765607476376-9574ea76b2ee'],['Body Reshape','1713207524097-596f3c17afc3'],['Makeup','1695990190064-e8ca2ca16af6'],['Hair Color','1554519515-242161756769'],['Teeth Whitener','1706951413911-a4477e18ccd5'],['Looks','1713207524097-596f3c17afc3']];   // Vita 2026-12-14: Figma 08f s3 (2141:49396)   // YCV feature names
-QUICK['AI Creation'] = [['Image to Video','1755529905229-e0536cf889d7'],['Image to Image','25738c9c6650ccf970cf5b51c37e4639'],['Motion Swap','0863b4341051cfd6db19729489b25f4c'],['Text to Video','2d18f6d9329cdfbc7a67528c3920df6a'],['Text to Image','64e44afad80b896891e52b5ea1847931'],];   // create from scratch
+QUICK['AI Creation'] = [['Image to Video','1755529905229-e0536cf889d7'],['Image to Image','25738c9c6650ccf970cf5b51c37e4639'],['Motion Swap','0863b4341051cfd6db19729489b25f4c'],['Text to Video','2d18f6d9329cdfbc7a67528c3920df6a'],['Text to Image','64e44afad80b896891e52b5ea1847931'],['Face Swap','tool-face-swap'],['AI Animation','tool-ai-animation']];   // create from scratch   // Vita 2026-12-18: + Face Swap, AI Animation (same list as the launcher)
 const QFOR = {'Auto Edit':'For Auto Edit','Video Editing':'For video editing','AI Creation':'For AI creation','AI Shorts':'For AI Shorts','Beauty':'For beauty','Photo Editing':'For photo editing'};
 const QCAP = {'Auto Edit':'Pick a skill to get started','Video Editing':'Pick a tool, or create your own below','AI Creation':'Pick a tool, or create your own below','AI Shorts':'Pick a skill, or create your own below','Beauty':'Pick a tool, or create your own below','Photo Editing':'Pick a tool, or create your own below'};
 /* Vita 2026-12-17: the composer's hint per topic — the same lines as PH_TOPIC / the default in the launcher; change both together */
@@ -981,8 +983,8 @@ function quickPrompt(goal,l){
   if (goal==='Photo Book') return `Make a photo book in the “${l}” style`;
   if (goal==='Photo Editing') return ({'Boost Color':'Make the colors in my photo pop','Object Removal':'Remove the thing I don’t want in this shot','Enhance Quality':'Enhance the quality of my photo','Replace Background':'Replace the background in my photo','AI Lighting':'Relight this photo with warm sunset light','AI Repair':'Restore this old photo and fix the scratches'})[l];
   if (goal==='AI Shorts') return ({'Cinematic Ad':'Make a cinematic ad','Product Showcase Ad':'Make a product showcase ad','Demo & Solution Ad':'Make a demo & solution ad','UGC Demo':'Make a UGC demo','Unboxing Ad':'Make an unboxing ad','UGC Review':'Make a UGC review','Pro Sports':'Make a pro sports short','Action Short':'Make an action short','Dance Short':'Make a dance short'})[l] || `Make a ${l.toLowerCase()} short`;
-  if (goal==='AI Creation') return ({'Image to Video':'Turn this photo into a short video','Image to Image':'Make a watercolor image from this photo','Motion Swap':'Make me do the moves from this dance video','Text to Video':'A cinematic video of a wizard in a dark cave','Text to Image':'A surfer riding a wave at sunset','AI Animation':'Turn my video into an anime-style animation'})[l];
-  const VP = {'Daily vlog':'Make a daily vlog from my clips','Travel memo':'Make a travel memo from my clips','Destination Guide':SCN.guide.prompt,'Kids & family':SCN.kids.prompt,'Celebrate a moment':SCN.party.prompt,'Long Video to Clips':SCN.clips.prompt}; if (QMAP[l] && SCN[QMAP[l]] && !VP[l]) return SCN[QMAP[l]].prompt;
+  if (goal==='AI Creation') return ({'Image to Video':'Turn this photo into a short video','Image to Image':'Make a watercolor image from this photo','Motion Swap':'Make me do the moves from this dance video','Text to Video':'A cinematic video of a wizard in a dark cave','Text to Image':'A surfer riding a wave at sunset','AI Animation':'Turn my video into an anime-style animation','Face Swap':'Swap my face into this video'})[l];
+  const VP = {'Video Repair':'Repair my old, blurry video','Remove BG':'Remove the background from my video','Mosaic Blur':'Blur out the faces and plates in my video','Daily vlog':'Make a daily vlog from my clips','Travel memo':'Make a travel memo from my clips','Destination Guide':SCN.guide.prompt,'Kids & family':SCN.kids.prompt,'Celebrate a moment':SCN.party.prompt,'Long Video to Clips':SCN.clips.prompt}; if (QMAP[l] && SCN[QMAP[l]] && !VP[l]) return SCN[QMAP[l]].prompt;
   if (VP[l]) return VP[l];
   return ({'Product showcase':SCN.product.prompt,'Room tour video':SCN.room.prompt,'Long video to short clips':SCN.clips.prompt,'Travel highlights':'Make a travel highlights video from my clips','Unboxing reveal':'Make an unboxing reveal video from my clips'})[l] || `Make a ${l.toLowerCase()} from my clips`;
 }
@@ -3255,6 +3257,36 @@ body,#device{touch-action:manipulation}
 /* Vita 2026-12-17: text that is still in progress (Thinking, Analyzing..., Making your video…) sweeps in
    ycv/dark-blue #28B1DE instead of grey; the light band is the same blue at 35%. Finished lines stay grey. */
 .shim{background-image:linear-gradient(90deg,#28B1DE 0%,rgba(40,177,222,.35) 50%,#28B1DE 100%)}
+/* Vita 2026-12-18: the select card shadow uses shadow/card (Figma option A). Light = #212127 at 30%, 0 4 14,
+   the same as Figma; dark would be black 60% (the old link, main-text/m-text-alpha-30, turned white in dark mode).
+   This prototype has no dark mode, so only the light value is used. Was rgba(27,173,226,.12). */
+:root{--shadow-card:rgba(33,33,39,.30)}
+#device #vChat #panel .choose{box-shadow:0 calc(var(--f)*4) calc(var(--f)*14) var(--shadow-card)}
+/* Vita 2026-12-18 (trial, after a ChatGPT question card): the card floats — a 1px hairline with a touch of blue
+   (rgba(40,130,180,.18); Vita 2026-12-18, was #212127 10%), and three soft neutral shadows: a tight one under the edge (0 1 3, 6%), a lift (0 4 14, 8%) and a halo
+   that also shows above the card (0 -2 24, 8%). A 1px white inner line along the top adds a little depth. */
+#device #vChat #panel .choose{border:max(.5px,calc(var(--f)*1)) solid rgba(40,130,180,.18);
+  box-shadow:0 calc(var(--f)*1) calc(var(--f)*3) rgba(33,33,39,.06),0 calc(var(--f)*4) calc(var(--f)*14) rgba(33,33,39,.08),
+             0 calc(var(--f)*-2) calc(var(--f)*24) rgba(33,33,39,.08),inset 0 calc(var(--f)*1) 0 #fff}
+/* Vita 2026-12-18: the "Or type your own" field sits 16 in from the card edge, like the option rows (Figma 2564:71128 input wrap p 16); it was 8 */
+#device #vChat #panel .choose > .own{margin-left:calc(var(--f)*8);margin-right:calc(var(--f)*8)}
+/* Vita 2026-12-18: Next / Skip ends 16 in from the card edge, lined up with the field above (was 12),
+   and its label is SF Pro Semibold 11 like Figma 2564:71128 (was 12 / 600) */
+#device #vChat #panel .choose > .cwrap{padding-left:calc(var(--f)*8);padding-right:calc(var(--f)*8);padding-bottom:calc(var(--f)*6)}   /* Vita 2026-12-18: + 6 under the button, so it sits 16 from the bottom edge as from the side (was 10) */
+#device #vChat #panel .choose > .cwrap .cbtn{font-size:calc(var(--f)*11);font-weight:590}
+/* Vita 2026-12-18: option title and subline sit 2 apart, like the text frame of Figma option_panel_item 1847:338653 (was 1px) */
+#device #vChat #panel .choose > .opt:not(.arow) > div{gap:calc(var(--f)*2)}
+/* Vita 2026-12-18: the grabber is m-blue-alpha-20 (#49C6EF 20%, same as the card edge); 30% read too bright */
+#device #vChat #panel .choose .grab i{background:rgba(73,198,239,.2)}
+/* Vita 2026-12-18 (PM): single-select preference cards get the same outline Skip as multi select */
+/* Vita 2026-12-18: the two buttons under the agent's "Closed the options…" line — outline pills like Skip */
+#device #vChat .xask{display:flex;flex-wrap:wrap;gap:calc(var(--f)*6);margin-top:calc(var(--f)*8)}
+#device #vChat .xask button{height:calc(var(--f)*25);padding:0 calc(var(--f)*10);border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(rgba(73,198,239,.04),rgba(73,198,239,.04)),#fff;color:#28B1DE;box-shadow:inset 0 0 0 max(.5px,calc(var(--f)*.6)) #49C6EF;
+  font-size:calc(var(--f)*11);font-weight:590}
+#device #vChat .xask button:active{background:rgba(73,198,239,.1)}
+#device #vChat #panel .choose > .cwrap .cbtn.sskip{
+  background:linear-gradient(rgba(73,198,239,.04),rgba(73,198,239,.04)),#fff;color:#28B1DE;box-shadow:inset 0 0 0 max(.5px,calc(var(--f)*.6)) #49C6EF}
 </style>
 <script>
 /* Added when this prototype was linked to ../ycv-launcher-prototype.html.
@@ -7046,6 +7078,97 @@ document.addEventListener('click', function (e) {
     '#vChat .choose .t .pgb:disabled{opacity:.3;cursor:default}' +
     '#vChat .choose .t .pgb:not(:disabled):hover{color:#212127}';
   document.head.appendChild(css);
+})();
+/* Vita 2026-12-18: ✕ on a choice card closes it without an answer; the composer then says
+   "Or reply directly…" and a typed reply still answers the card. In case it was closed by mistake the
+   agent asks once, in one line with two buttons: Show options (the same card back, picks and all) and
+   the go-on answer — Confirm plan / Start making it on a go-ahead card, Keep the suggestion on a
+   single-select card (same as its Skip), Keep the plan on a multi-select card (same as its Skip).
+   Typing, sending or a new card takes the buttons away; the same card is never asked about twice.
+   (A floating "Show options" chip above the composer was tried first and taken out, user's call.) */
+(function () {
+  var panel = document.getElementById('panel'), msgs = document.getElementById('msgs'), ask = null;
+  function drop() { if (ask) { ask.remove(); ask = null; } }
+  function busy() { return typeof S !== 'undefined' && S.busy; }
+  function goOn(card) {
+    var go = Array.prototype.slice.call(card.querySelectorAll('.opt')).find(function (r) {
+      var a = r.querySelector('.a'); return a && /^(Confirm|Start making)/i.test(a.textContent.trim()); });
+    if (go) return { label: go.querySelector('.a').textContent.trim(), q: 'go with the current plan?', run: function () { go.click(); } };
+    if (card.querySelector('.opt.ms')) return { label: 'Keep the plan', q: 'keep the plan as it is?', run: function () {
+      card.querySelectorAll('.opt.ms.pick').forEach(function (r) { r.classList.remove('pick'); });
+      var i = card.querySelector('.own input'); if (i) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }
+      var g = card.querySelector('.cwrap .cbtn'); if (g) g.click(); } };
+    var sk = card.querySelector('.sskip');
+    if (sk) return { label: 'Keep the suggestion', q: 'keep my suggestion?', run: function () { sk.click(); } };
+    return null;
+  }
+  async function askBack(card) {
+    var g = goOn(card), c = agent();
+    await stream(c, 'Closed the options. Want to see them again, or ' + (g ? g.q : 'reply in your own words?'));
+    if (panel.querySelector('.choose') || (document.getElementById('cin') || {}).value) return;   // they already moved on
+    drop();
+    ask = line(c, '', 'xask');
+    function btn(label, fn) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.onclick = function () { if (busy() || panel.querySelector('.choose')) return; drop(); panel.appendChild(card); if (fn) setTimeout(fn, 0); };
+      ask.appendChild(b);
+    }
+    btn('Show options');
+    if (g) btn(g.label, g.run);
+  }
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest && e.target.closest('#panel .choose .xbtn');
+    if (!x) return;
+    var card = x.closest('.choose');
+    setTimeout(function () {
+      if (panel.contains(card) || panel.querySelector('.choose')) return;   // this ✕ went back to another card
+      var cin = document.getElementById('cin'); if (cin && !cin.value) cin.placeholder = 'Or reply directly…';
+      if (card.dataset.asked || card.classList.contains('i2va')) return;   // ask once; the i2v cards have their own Generate
+      card.dataset.asked = '1'; askBack(card);
+    }, 0);
+  }, true);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#cSend')) drop(); }, true);
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'cin' && e.target.value) drop(); }, true);
+  new MutationObserver(function () { if (panel.querySelector('.choose')) drop(); }).observe(panel, { childList: true });
+  new MutationObserver(function () { if (ask && !ask.isConnected) ask = null; }).observe(msgs, { childList: true });
+})();
+/* Vita 2026-12-18 (PM): single-select cards that ask a preference get a Skip button too. Skip takes the
+   agent's suggestion (the Recommended row, else the first one) and the chat shows "Skip".
+   Not on the plan and go-ahead cards (Review… / Choose how to proceed / Pick a step / Ready to make it),
+   where Skip has no clear meaning, and not on cards that already have their own button. */
+(function () {
+  var panel = document.getElementById('panel'), msgs = document.getElementById('msgs');
+  var NO = /^(Review|Ready to make|Choose how to proceed|Pick a step)/i;
+  function sayingSkip() {
+    var mo = new MutationObserver(function (list) {
+      list.forEach(function (m) { m.addedNodes.forEach(function (n) {
+        if (!mo || n.nodeType !== 1) return;
+        var u = n.matches('.me,.chose') ? n : n.querySelector && n.querySelector('.me,.chose');
+        if (!u) return;
+        var t = u.classList.contains('chose') ? (u.querySelector('.a') || u.querySelector('div') || u) : u;
+        t.textContent = 'Skip'; mo.disconnect(); mo = null;
+      }); });
+    });
+    mo.observe(msgs, { childList: true, subtree: true });
+    setTimeout(function () { if (mo) { mo.disconnect(); mo = null; } }, 3000);
+  }
+  function add(card) {
+    if (!card || card.dataset.sskip || card.querySelector('.opt.ms') || card.querySelector('.cwrap')) return;
+    var t = card.querySelector('.t'); if (!t || NO.test(t.textContent.trim())) return;
+    var rows = Array.prototype.slice.call(card.querySelectorAll('.opt:not(#oLang)'));
+    if (!rows.length) return;
+    card.dataset.sskip = '1';
+    var w = document.createElement('div'); w.className = 'cwrap';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cbtn sskip'; b.textContent = 'Skip';
+    w.appendChild(b); card.appendChild(w);
+    b.onclick = function () {
+      if (typeof S !== 'undefined' && S.busy) return;
+      var r = card.querySelector('.opt.rec') || rows[0];
+      sayingSkip(); r.click();
+    };
+  }
+  new MutationObserver(function () { setTimeout(function () { add(panel.querySelector('.choose')); }, 0); })
+    .observe(panel, { childList: true });
 })();
 </script>
 </body>
